@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confeitaria da Grazie · Além do doce, uma experiência</title>
+<meta name="description" content="Confeitaria da Grazie: sobremesas artesanais feitas com carinho. Catálogo de Natal 2026, encomendas até 18/12. Peça pelo WhatsApp.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* IDEA: toldo listrado verde e creme (as listras do catálogo de Natal) + cartão em nuvem + comanda de encomenda
+   COLOUR (do anúncio): verde-musgo #1f2e18, verde logo #3a4f2c, vinho #6b2b21, dourado #a87c25, creme #f6ecd7
+   TYPE: Fraunces (títulos e preços), Instrument Sans (texto), DM Mono (etiquetas) */
+:root{--bg:#fff;--blush:#f6ecd7;--blush2:#ead9b4;--pink:#3a4f2c;--pinkd:#6b2b21;--wine:#1f2e18;--deep:#1f2e18;--ink:#1f2a18;--soft:#5b6450;--line:#e8dcc0;--dark:#1f2e18;--gold:#a87c25;--vinho:#6b2b21}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(5vw,16px)}
+.h{font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"opsz" 144;line-height:.98;letter-spacing:-.025em;font-size:clamp(38px,10vw,78px);margin:0;text-wrap:balance}
+.h em{font-style:italic;font-weight:500;color:var(--gold)}
+.mono{font-family:"DM Mono",ui-monospace,monospace}
+.pill{display:inline-block;background:var(--pinkd);color:#fff;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;padding:6px 14px;border-radius:999px;transform:rotate(-3deg);margin-bottom:12px}
+.lead{color:var(--soft);font-size:17px;max-width:34em;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;border:1.5px solid var(--ink);background:none;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+.btn.fill{background:var(--vinho);border-color:var(--vinho);color:#fff}
+.btn.wa{background:#1f6b45;border-color:#1f6b45;color:#fff}
+.btn .ar{color:var(--pinkd)}.btn.fill .ar,.btn.wa .ar{color:#fff}
+
+/* topo */
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:70px}
+.logo{display:block;margin-right:auto;line-height:0}
+.logo img{height:46px;width:auto}
+.topwa{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:999px;background:#1f6b45;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.cartbtn{position:relative;width:44px;height:44px;border-radius:50%;background:var(--wine);color:#fff;border:0;display:grid;place-items:center}
+.cartbtn b{position:absolute;top:-4px;right:-4px;background:var(--pinkd);color:#fff;font:600 12px "DM Mono";min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;border:2px solid #fff;transform:scale(0);transition:transform .25s}
+.cartbtn b.on{transform:scale(1)}
+
+/* toldo + nuvem */
+.stripes{background:repeating-linear-gradient(90deg,var(--pink) 0 26px,#fff 26px 52px);padding:30px 0}
+.cloud{position:relative;background:#fff;border-radius:28px;margin:0 8px}
+.cloud .sx{position:absolute;top:22px;bottom:22px;width:18px;background:radial-gradient(circle at 50% 50%,#fff 17px,transparent 17.5px) 0 0/36px 36px repeat-y}
+.cloud .sx.l{left:-17px}.cloud .sx.r{right:-17px;background-position:-18px 0}
+.cloud.bl{background-color:var(--blush)}
+.cloud.bl .sx{background-image:radial-gradient(circle at 50% 50%,var(--blush) 17px,transparent 17.5px)}
+.cloud.bl{background-image:none}
+
+.hero{padding:14px 14px 28px}
+.hero .ph{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1/1}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:46% 55%}
+.badge{position:absolute;right:10px;top:10px;width:96px;height:96px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center}
+.badge svg{position:absolute;inset:0;animation:spin 18s linear infinite}
+.hero .ph .badge img{width:58%;height:auto;position:relative;object-fit:contain}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{margin-top:20px}
+.hero .btns{display:grid;gap:10px;margin-top:22px}
+@media(min-width:520px){.hero .btns{display:flex;flex-wrap:wrap}}
+@media(min-width:880px){
+ .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:28px}
+ .hero .ph{aspect-ratio:1/1}.badge{width:130px;height:130px;right:16px;top:16px}
+ .hero .txt{order:-1;padding-left:14px}}
+/* faixa nuvem rosa */
+.band{padding:26px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;background:var(--blush);border-radius:22px;padding:20px 6px}
+.facts>div+div{border-left:1px solid var(--blush2)}
+.facts strong{display:block;font:900 clamp(20px,5.6vw,30px)/1.05 "Fraunces";color:var(--deep)}
+.facts span{display:block;font-size:12.5px;color:var(--soft);margin-top:4px;line-height:1.3}
+
+.sec{padding:clamp(54px,9vw,96px) 0}
+
+/* pães */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;margin-top:26px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}}
+.card{position:relative;opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
+.card.in{opacity:1;transform:none}
+.card .im{display:block;width:100%;padding:0;border:0;background:var(--blush);position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1/1}
+.card .im img{width:100%;height:100%;object-fit:cover;object-position:40% 50%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.card:hover .im img{transform:scale(1.05)}
+.card .lb{position:absolute;left:8px;top:8px;background:#fff;color:var(--deep);border-radius:999px;padding:4px 9px;font:700 10.5px "Instrument Sans";text-transform:uppercase;letter-spacing:.03em}
+.card h3{font:700 clamp(16px,4.4vw,20px)/1.15 "Fraunces";letter-spacing:-.01em;margin:10px 0 2px}
+.card p{margin:0;font:12px/1.4 "DM Mono";color:var(--soft)}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.card .pr{font:900 20px/1 "Fraunces";white-space:nowrap}
+.card .pr.sc{font:500 13px "DM Mono";color:var(--soft)}
+.add{flex:none;min-height:40px;padding:0 13px;white-space:nowrap;border-radius:999px;border:0;background:var(--vinho);color:#fff;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}
+.add.done{background:var(--pink)}
+
+@media(max-width:400px){.card .pr{font-size:18px}.add{padding:0 11px;font-size:12.5px}}
+/* subtítulos de seção */
+.sub{font:900 clamp(24px,6vw,32px)/1.1 "Fraunces";letter-spacing:-.02em;margin:44px 0 0;display:flex;align-items:center;gap:14px}
+.sub::after{content:"";flex:1;height:1px;background:var(--line)}
+.sub+.grid{margin-top:18px}
+@media(min-width:900px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* buffet */
+.buf{padding:30px 20px 34px}
+.buf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 4px}
+.buf .two img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px}
+@media(min-width:880px){.buf{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:36px}.buf .two{margin:0;order:2}}
+
+/* prova */
+.print{margin:0;transform:rotate(-1.5deg)}
+.print img{width:100%;border-radius:22px;border:8px solid #fff;box-shadow:0 0 0 1px var(--line),0 22px 40px -20px rgba(31,46,24,.45)}
+.print figcaption{margin-top:12px;font:12px "DM Mono";color:var(--soft);text-align:center;transform:rotate(1.5deg)}
+.proof{display:grid;gap:18px;align-items:center}
+@media(min-width:880px){.proof{grid-template-columns:1fr 1fr;gap:40px}}
+.chat{background:var(--blush);border-radius:22px;padding:20px 14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:84%;padding:9px 13px 7px;border-radius:16px;font-size:15.5px;line-height:1.4}
+.bub time{display:block;text-align:right;font:11px "DM Mono";opacity:.6;margin-top:2px}
+.bub.me{align-self:flex-end;background:var(--pinkd);color:#fff;border-bottom-right-radius:4px}
+.bub.her{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.quote{font:italic 500 clamp(26px,6vw,40px)/1.15 "Fraunces";letter-spacing:-.015em;margin:0}
+.quote+p{margin:10px 0 0;font:13px "DM Mono";color:var(--soft)}
+
+.cta .cloud{padding:36px 22px 38px;text-align:center}
+.cta .btns{display:grid;gap:10px;margin-top:22px}
+@media(min-width:520px){.cta .btns{display:flex;justify-content:center}}
+
+footer{background:var(--wine);color:#f6ecd7;padding:48px 0 110px;font-size:14.5px}
+.fgrid{display:grid;gap:30px}
+@media(min-width:820px){.fgrid{grid-template-columns:1.4fr 1fr 1fr;gap:40px}}
+.fbrand{display:flex;gap:16px;align-items:center}
+.fbrand img{flex:none;width:84px;height:84px}
+.fbrand strong{font:700 22px/1.1 "Fraunces";color:#fff}
+.fbrand p{margin:6px 0 0;color:#dccfb0;max-width:24em}
+footer h4{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#d6b25e}
+footer p{margin:0 0 6px;color:#dccfb0}
+footer .fl{display:flex;align-items:center;gap:10px;min-height:40px;color:#fff;text-decoration:none;font-weight:600}
+footer .fl svg{color:#d6b25e}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:12.5px;color:#bfb28f}
+/* comanda */
+.scrim{position:fixed;inset:0;background:rgba(31,46,24,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+@media(min-width:760px){.sheet{left:auto;top:0;width:440px;max-height:none;border-radius:0;transform:translateX(105%)}.sheet.on{transform:none}}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}
+.sheet .hd h2{font:900 23px/1.1 "Fraunces";margin:0}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:none;font-size:18px}
+.sheet .bd{padding:18px}
+.rcpt{background:var(--blush);border-radius:12px;padding:14px 16px}
+.rcpt .t{font:12px "DM Mono";color:var(--soft);letter-spacing:.04em;border-bottom:1px dashed #d9c79c;padding-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.opt{min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid #d9c79c;background:#fff;font:500 13.5px "DM Mono"}
+.opt[aria-pressed=true]{border-color:var(--wine);background:var(--wine);color:#fff}
+.qty{display:inline-flex;align-items:center;border:1.5px solid #d9c79c;border-radius:999px;background:#fff}
+.qty button{width:38px;height:36px;border:0;background:none;font-size:18px}
+.qty output{min-width:22px;text-align:center;font-family:"DM Mono"}
+.ln{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border-bottom:1px dashed #d9c79c;padding:12px 0}
+.ln img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.ln strong{font:700 15px/1.2 "Fraunces"}
+.ln p{margin:2px 0 6px;font:12px "DM Mono";color:var(--soft)}
+.ln .v{font:14px "DM Mono";white-space:nowrap}
+textarea{width:100%;min-height:64px;border-radius:10px;border:1.5px solid #d9c79c;background:#fff;padding:10px;font-size:16px;resize:vertical;margin-top:12px}
+.est{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:12px}
+.est span{font:13px "DM Mono";color:var(--soft)}
+.est strong{font:900 34px/1 "Fraunces";text-align:right}
+.est strong.sc{font:italic 500 20px "Fraunces"}
+.sheet .btn{width:100%;margin-top:14px}
+.empty{text-align:center;padding:24px 0;color:var(--soft)}
+.toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-weight:600;z-index:60;transition:.3s;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.fab{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;transform:translateY(150%);transition:transform .35s;box-shadow:0 10px 26px rgba(31,46,24,.3);justify-content:space-between}
+.fab.on{transform:none}
+@media(min-width:760px){.fab{left:auto;right:24px;bottom:24px;width:340px}}
+.note{font:12px "DM Mono";color:var(--soft);margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+
+/* grazie */
+.hero .ph{background:var(--blush)}
+.hero .ph img.own{position:absolute;left:50%;bottom:0;width:auto;height:96%;transform:translateX(-50%);object-fit:contain;object-position:50% 100%}
+.hero .ph .gname{position:absolute;left:6%;bottom:2%;font:italic 500 clamp(76px,25vw,150px)/.8 "Fraunces";color:#d6b25e;letter-spacing:-.03em;font-variation-settings:"opsz" 144;z-index:0;pointer-events:none}
+.hero .ph img.own{z-index:1}.hero .ph .badge{z-index:2}
+.card .pr small{display:block;font:500 10.5px/1 "DM Mono";color:var(--soft);margin-bottom:3px}
+.sub+.lead{margin-top:10px}
+.dph{position:relative;background:#fff;border-radius:16px;overflow:hidden;aspect-ratio:4/5;margin:20px 0 4px}
+.dph img{position:absolute;left:50%;bottom:0;height:76%;width:auto;transform:translateX(-50%)}
+.dph span{position:absolute;left:6%;top:4%;font:italic 500 clamp(70px,22vw,120px)/.85 "Fraunces";color:var(--gold);letter-spacing:-.03em;font-variation-settings:"opsz" 144}
+@media(min-width:880px){.dph{margin:0;order:2;aspect-ratio:1/1}}
+.rules{list-style:none;margin:12px 0 0;padding:0;display:grid}
+.rules li{padding:11px 0;border-bottom:1px dashed #d9c79c;font-size:15.5px;line-height:1.4}
+.rules li:last-child{border-bottom:0}
+.rules b{font-family:"Fraunces";font-weight:700}
+.fbrand img.fl2{width:128px;height:auto}
+
+/* catálogo no visual dos stories da Grazie */
+.cat{position:relative;padding:14px;background:repeating-linear-gradient(90deg,#34502a 0 22px,#1f2e18 22px 44px)}
+.cat.wine{background:repeating-linear-gradient(90deg,#7d3528 0 22px,#5c2119 22px 44px)}
+.cat .inner{position:relative;background:#1f2e18;border-radius:30px;padding:clamp(48px,9vw,96px) 0;overflow:hidden}
+.cat.wine .inner{background:#5c2119}
+.cat .inner::before,.cat .inner::after{content:"";position:absolute;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g stroke='%23c9a244' stroke-width='2' stroke-linecap='round'><path d='M50 4V96M4 50H96M18 18L82 82M82 18L18 82'/></g><circle cx='50' cy='50' r='4' fill='%23c9a244'/></svg>") center/contain no-repeat;pointer-events:none}
+.cat .inner::before{width:74px;height:74px;right:18px;top:16px}
+.cat .inner::after{width:46px;height:46px;left:16px;bottom:16px;opacity:.8}
+.cat .h{color:#f6ecd7}
+.cat .h em{color:#d6b25e}
+.cat .lead{color:#dccfb0}
+.cat .pill{background:#c9a244;color:#1f2e18}
+.cat .sub{color:#d6b25e}
+.cat .sub::after{background:rgba(214,178,94,.35)}
+.cat .card .im{background:#2b4022;border-radius:16px}
+.cat.wine .card .im{background:#6e2a20}
+.cat .card h3{color:#e9c978}
+.cat .card p{color:#d8cba8}
+.cat .card .pr{display:inline-block;background:#3d5c2e;color:#f6ecd7;padding:7px 13px;border-radius:14px;font-size:18px}
+.cat.wine .card .pr{background:#b8862c}
+.cat .card .pr small{color:#cfe0c2;margin-bottom:2px}
+.cat.wine .card .pr small{color:#f6ecd7}
+.cat .card .pr.sc{background:none;padding:0;color:#d8cba8}
+.cat .card .row{flex-direction:column;align-items:flex-start;gap:9px}
+.cat .add{background:#c9a244;color:#1f2e18;width:100%;justify-content:center}
+.cat .add.done{background:#f6ecd7}
+.cat :focus-visible{outline-color:#c9a244}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inicio"><img src="img/logo-verde.png" alt="Confeitaria da Grazie" width="78" height="46"></a>
+  <a class="topwa waLink" href="#">WhatsApp</a>
+  <button class="cartbtn" id="openCart" aria-label="Abrir encomenda">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    <b id="count">0</b>
+  </button>
+</div></header>
+
+<div class="stripes" id="inicio"><div class="wrap">
+  <div class="cloud"><i class="sx l"></i><i class="sx r"></i>
+   <div class="hero">
+    <div class="ph">
+      <img class="own" src="img/grazie.png" alt="Grazie, dona da Confeitaria da Grazie, de dólmã verde e braços cruzados, sorrindo" width="459" height="586">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><defs><path id="c" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text fill="#fff" font-family="Instrument Sans" font-weight="700" font-size="8.3" letter-spacing="1.3"><textPath href="#c">NATAL 2026 · CONFEITARIA DA GRAZIE · </textPath></text></svg>
+        <img src="img/logo-creme.png" alt="">
+      </div>
+    </div>
+    <div class="txt">
+      <h1 class="h">Além do doce, uma <em>experiência.</em></h1>
+      <p class="lead">Sobremesas feitas com carinho e aquele toque de graça que só o Natal merece. Encomendas até 18/12.</p>
+      <div class="btns"><a class="btn fill" href="#natal">Ver o catálogo de Natal <span class="ar">→</span></a><a class="btn waLink" href="#">Pedir no WhatsApp <span class="ar">↗</span></a></div>
+    </div>
+   </div>
+  </div>
+</div></div>
+
+<section class="band"><div class="wrap facts">
+  <div><strong>18/12</strong><span>último dia para encomendar</span></div>
+  <div><strong>50%</strong><span>no pedido e 50% na entrega</span></div>
+  <div><strong>Pix</strong><span>cartão, dinheiro ou link</span></div>
+</div></section>
+
+<section class="sec cat" id="natal" style="padding:14px"><div class="inner"><div class="wrap">
+  <span class="pill">Presentes</span>
+  <h2 class="h">Para <em>presentear.</em></h2>
+  <p class="lead">Toque em adicionar e finalize no WhatsApp. A Grazie confirma o valor, a data e a retirada ou entrega.</p>
+  <div class="grid three" id="presentesGrid"></div>
+  <h3 class="sub">Para a mesa da ceia</h3>
+  <div class="grid three" id="mesaGrid"></div>
+</div></div></section>
+
+<section class="sec cat wine" id="sobremesas" style="padding:14px"><div class="inner"><div class="wrap">
+  <span class="pill">Sobremesas e bolos</span>
+  <h2 class="h">Para a ceia <em>ficar completa.</em></h2>
+  <p class="lead">Cada sobremesa tem aproximadamente 2 litros e serve em média de 12 a 15 pessoas.</p>
+  <h3 class="sub">Sobremesas</h3>
+  <div class="grid three" id="sobGrid"></div>
+  <h3 class="sub">Bolos natalinos</h3>
+  <div class="grid three" id="bolosGrid"></div>
+</div></div></section>
+
+<section class="sec" id="dona"><div class="wrap">
+  <div class="cloud bl"><i class="sx l"></i><i class="sx r"></i>
+    <div class="buf">
+      <div class="dph"><span aria-hidden="true">Grazie</span><img src="img/grazie.png" alt="Grazie, a confeiteira por trás de cada receita" loading="lazy" width="459" height="586"></div>
+      <div>
+        <span class="pill">A dona</span>
+        <h2 class="h" style="font-size:clamp(34px,8.5vw,60px)">Quem faz tudo isso é <em>a Grazie.</em></h2>
+        <p class="lead">Ela escolhe, prepara e decora cada item do catálogo. Opções artesanais e decoradas com charme, pensadas para celebrar com sabor e encantar a sua ceia ou presentear quem você ama.</p>
+        <a class="btn fill waLink" style="margin-top:20px;width:100%;max-width:360px" href="#">Falar com a Grazie <span class="ar">↗</span></a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap proof">
+  <div>
+    <p class="quote">“Feito com carinho e aquele toque de graça que só o Natal merece.”</p>
+    <p>Confeitaria da Grazie · Além do doce, uma experiência.</p>
+  </div>
+  <div class="rcpt"><div class="t">ENCOMENDAS · NATAL 2026</div>
+    <ul class="rules">
+      <li><b>Até 18/12.</b> As vagas são limitadas, por isso antecipe o seu pedido.</li>
+      <li><b>Retirada no local</b> ou entrega via Uber, com o custo do transporte por conta do cliente.</li>
+      <li><b>Para confirmar,</b> 50% do valor no ato do pedido e 50% na entrega.</li>
+      <li><b>Pagamento</b> em dinheiro, Pix, cartão de crédito ou link de pagamento.</li>
+      <li>Alterações no pedido podem modificar o valor final da encomenda.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="stripes cta"><div class="wrap">
+  <div class="cloud"><i class="sx l"></i><i class="sx r"></i>
+    <span class="pill">Faça sua encomenda</span>
+    <h2 class="h">Seu Natal fica mais <em>doce.</em></h2>
+    <p class="lead" style="margin-inline:auto">Escolha no catálogo, mande no WhatsApp e combine a retirada com a Grazie. Encomendas até 18/12.</p>
+    <div class="btns"><a class="btn fill" href="#natal">Montar minha encomenda <span class="ar">→</span></a><a class="btn wa waLink" href="#">Falar com a Grazie <span class="ar">↗</span></a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="fbrand"><img class="fl2" src="img/logo-creme.png" alt="Confeitaria da Grazie" width="128" height="76" loading="lazy"><div><strong>Confeitaria da Grazie</strong><p>Além do doce, uma experiência. Sobremesas artesanais feitas com carinho, sob encomenda.</p></div></div>
+    <div><h4>Fale com a Grazie</h4>
+      <a class="fl waLink" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19l1.3-3.8A8 8 0 1 1 9 18.6L5 19z"/></svg>(21) 99850-5864</a>
+      <a class="fl" href="https://www.instagram.com/confeitariadagrazie/" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg>@confeitariadagrazie</a></div>
+    <div><h4>Encomendas</h4><p>Somente até 18/12, vagas limitadas</p><p>50% no pedido e 50% na entrega</p><p>Retirada no local ou entrega via Uber</p></div>
+  </div>
+  <div class="legal"><span>© 2026 Confeitaria da Grazie · Imagens ilustrativas</span><span>Site por AM Tecnologia</span></div>
+</div></footer>
+
+<button class="btn fill fab" id="fab"><span>Ver minha encomenda · <span id="fabN"></span></span><span id="fabTot"></span></button>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="hd"><h2 id="shTitle"></h2><button class="x" id="close" aria-label="Fechar">✕</button></div>
+  <div class="bd" id="shBody"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const WA='5521998505864';
+const IG='confeitariadagrazie';
+const P=[
+ {id:'mini-guirlanda',g:'presentes',n:'Mini guirlanda de brownie',d:'Recheada com brigadeiro ou brigadeiro de ninho e doce de leite, decorada com confeitos natalinos',img:'mini-guirlanda',v:20},
+ {id:'pao-de-mel',g:'presentes',n:'Pão de mel',d:'Massa aromática, macia e delicada, recheado com doce de leite ou brigadeiro e cobertura de chocolate ao leite',img:'pao-de-mel',ops:[{n:'Unidade',v:10},{n:'Caixa com 2',v:18},{n:'Caixa com 3',v:25}],opl:'Quantidade'},
+ {id:'brownie',g:'presentes',n:'Brownie 5x5 60g',d:'Recheado com doce de leite, ninho ou brigadeiro. Acompanha linda caixa natalina',img:'brownie',v:14},
+ {id:'trufas',g:'presentes',n:'Trufas recheadas sortidas',d:'Bombons de chocolate ao leite recheados com doce de leite crocante, brigadeiro e ninho. Caixa com 4 unidades',img:'trufas',v:20},
+ {id:'brigadeiros',g:'presentes',n:'Brigadeiros de ninho personalizados',d:'Uma perfeição em forma de doce, em caixa para presentear',img:'brigadeiros',ops:[{n:'Caixa com 2 doces personalizados',v:12},{n:'Caixa com 4 (2 personalizados, 2 tradicionais)',v:18},{n:'Caixa com 6 (3 personalizados, 3 tradicionais)',v:22}],opl:'Caixa'},
+ {id:'arvore',g:'mesa',n:'Árvore de brigadeiro',d:'50 brigadeiros de chocolate 70% formando uma bela árvore decorativa de Natal',img:'arvore-brigadeiro',v:120},
+ {id:'rabanadas',g:'mesa',n:'Rabanadas tradicionais',d:'Fatias macias, douradas e finalizadas com uma generosa camada de açúcar e canela',img:'rabanadas',ops:[{n:'Unidade',v:7},{n:'10 unidades',v:70}],opl:'Quantidade'},
+ {id:'guirlanda',g:'mesa',n:'Guirlanda de brownie',d:'Brownie úmido, denso e com casquinha fina, cobertura de brigadeiro, ninho ou doce de leite e confeitos natalinos. Serve 10 a 12. Adicional de Nutella R$ 20',img:'guirlanda'},
+ {id:'surpresa-uva',g:'sobremesas',n:'Surpresa de uva',d:'Creme de ninho suave com uvas frescas e ganache de chocolate',img:'surpresa-uva',v:125},
+ {id:'torta-morango',g:'sobremesas',n:'Torta de morango',d:'Base crocante amanteigada, coberta por creme de ninho suave com morangos, finalizada com geleia de morango e chantilly',img:'torta-morango',v:140},
+ {id:'mousse-maracuja',g:'sobremesas',n:'Mousse de maracujá',d:'Base crocante amanteigada, mousse de maracujá finalizada com geleia de maracujá e chantilly',img:'mousse-maracuja',v:130},
+ {id:'mousse-limao',g:'sobremesas',n:'Mousse de limão',d:'Base crocante de biscoito amanteigada, mousse de limão e finalizada com chantilly',img:'mousse-limao',v:125},
+ {id:'bombom-morango',g:'sobremesas',n:'Bombom de morango',d:'Base de brigadeiro branco, coberta por morangos frescos e finalizada com ganache de chocolate ao leite',img:'bombom-morango',v:145},
+ {id:'bombom-oreo',g:'sobremesas',n:'Bombom de Oreo',d:'Base de brigadeiro branco, coberta por biscoito Oreo e camada de Nutella, finalizada com brigadeiro branco e biscoito Oreo',img:'bombom-oreo',v:150},
+ {id:'bolo-feliz-natal',g:'bolos',n:'Bolo Feliz Natal',d:'Tamanho P, 15 fatias, decorado em chantilly com tag Feliz Natal, massa branca e recheio tradicional',img:'bolo-feliz-natal',v:180},
+ {id:'nuvem-ninho',g:'bolos',n:'Nuvem de ninho',d:'Massa de baunilha ou chocolate com cobertura de creme de ninho',img:'nuvem-de-ninho',v:60},
+ {id:'bolotone',g:'bolos',n:'Bolotone',d:'Massa aromática com passas, frutas cristalizadas e castanhas',img:'bolotone',v:75}];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0=v=>'R$ '+v;
+const link=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+const price=(p,op)=>p.ops?(p.ops.find(o=>o.n==op)||p.ops[0]).v:p.v;
+const minPrice=p=>p.ops?Math.min(...p.ops.map(o=>o.v)):p.v;
+let cart=[];try{cart=JSON.parse(localStorage.getItem('grazie-cart1')||'[]').filter(x=>P.some(p=>p.id==x.id))}catch(e){}
+let obs='';
+
+const card=p=>`<article class="card">
+ <button class="im" data-open="${p.id}" aria-label="Ver ${esc(p.n)}"><img src="img/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy"></button>
+ <h3>${p.n}</h3><p>${p.d.length>78?esc(p.d.slice(0,p.d.lastIndexOf(' ',74)))+'…':esc(p.d)}</p>
+ <div class="row">${minPrice(p)?`<span class="pr">${p.ops?'<small>a partir de</small>':''}${brl0(minPrice(p))}</span>`:`<span class="pr sc">sob consulta</span>`}<button class="add" data-add="${p.id}">+ ${minPrice(p)?'Adicionar':'Pedir'}</button></div></article>`;
+['presentes','mesa','sobremesas','bolos'].forEach(g=>{const id={presentes:'presentesGrid',mesa:'mesaGrid',sobremesas:'sobGrid',bolos:'bolosGrid'}[g];$('#'+id).innerHTML=P.filter(p=>p.g==g).map(card).join('')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.card').forEach((el,i)=>{el.style.transitionDelay=(i%2)*80+'ms';io.observe(el)});
+
+const hello='Olá, Grazie! Vim pelo site e quero fazer uma encomenda de Natal.';
+document.querySelectorAll('.waLink').forEach(a=>{a.href=link(hello);a.target='_blank';a.rel='noopener'});
+
+/* carrinho */
+const key=(id,op)=>id+'|'+(op||'');
+function addItem(id,op,q=1){const k=key(id,op);const f=cart.find(x=>x.k==k);if(f)f.q+=q;else cart.push({k,id,op:op||null,q});save()}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-add]');
+ if(a){const p=P.find(x=>x.id==a.dataset.add);if(p.ops){showItem(p.id);return}addItem(p.id);a.classList.add('done');a.textContent='✓ Na encomenda';setTimeout(()=>{a.classList.remove('done');a.textContent='+ '+(minPrice(p)?'Adicionar':'Pedir')},1400);toast(p.n+' na encomenda');return}
+ const o=e.target.closest('[data-open]');if(o)showItem(o.dataset.open);
+});
+
+const sheet=$('#sheet'),scrim=$('#scrim');
+const open=(t,html)=>{$('#shTitle').textContent=t;$('#shBody').innerHTML=html;sheet.classList.add('on');scrim.classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('#close').focus(),60)};
+const close=()=>{sheet.classList.remove('on');scrim.classList.remove('on');document.body.style.overflow=''};
+$('#close').onclick=close;scrim.onclick=close;addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+
+function showItem(id){
+ const p=P.find(x=>x.id==id);let op=p.ops?p.ops[0].n:null,q=1;
+ open(p.n,`<img src="img/${p.img}.jpg" alt="${esc(p.n)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;margin-bottom:14px">
+ <div class="rcpt"><div class="t">${esc(p.d.toUpperCase())}</div>
+ ${p.ops?`<div class="opts" id="oOp" aria-label="${p.opl}">${p.ops.map((s,i)=>`<button class="opt" data-i="${i}" aria-pressed="${i==0}">${esc(s.n)}</button>`).join('')}</div>`:''}
+ <div class="est"><div class="qty"><button id="qm" aria-label="Menos">−</button><output id="qv">1</output><button id="qp" aria-label="Mais">+</button></div><strong id="est"></strong></div></div>
+ <button class="btn fill" id="addBtn">Colocar na encomenda <span class="ar">→</span></button>`);
+ const upd=()=>{$('#qv').textContent=q;const e=$('#est'),v=price(p,op);e.textContent=v?brl(v*q):'sob consulta';e.classList.toggle('sc',!v)};upd();
+ const g=$('#oOp');if(g)g.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;g.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o==b));op=p.ops[+b.dataset.i].n;upd()});
+ $('#qm').onclick=()=>{if(q>1)q--;upd()};$('#qp').onclick=()=>{q++;upd()};
+ $('#addBtn').onclick=()=>{addItem(p.id,op,q);close();toast(p.n+' na encomenda')};
+}
+
+const line=x=>{const p=P.find(y=>y.id==x.id);return price(p,x.op)};
+const total=()=>cart.reduce((s,x)=>s+(line(x)||0)*x.q,0);
+const quote=()=>cart.some(x=>!line(x));
+function save(){try{localStorage.setItem('grazie-cart1',JSON.stringify(cart))}catch(e){}const n=cart.reduce((s,x)=>s+x.q,0);const c=$('#count');c.textContent=n;c.classList.toggle('on',n>0);$('#fab').classList.toggle('on',n>0);$('#fabN').textContent=n+(n==1?' item':' itens');$('#fabTot').textContent=total()?brl(total())+(quote()?' +':''):'a orçar'}
+const waText=()=>'Olá, Grazie! Quero fazer esta encomenda de Natal pelo site:\n\n'+cart.map(x=>{const p=P.find(y=>y.id==x.id),v=line(x);return `• ${x.q}x ${p.n}${x.op?' ('+x.op+')':''} – ${v?brl(v*x.q):'sob consulta'}`}).join('\n')+(total()?`\n\nTotal: ${brl(total())}${quote()?' + itens sob consulta':''}`:'\n\nAguardo o orçamento.')+(obs?`\n\nObs.: ${obs}`:'');
+function showCart(){
+ if(!cart.length){open('Sua encomenda','<div class="empty"><p>Sua encomenda está vazia.</p><a class="btn fill" id="goShop" href="#natal">Ver o catálogo de Natal <span class="ar">→</span></a></div>');$('#goShop').onclick=close;return}
+ open('Sua encomenda',`<div class="rcpt"><div class="t">ENCOMENDA · NATAL 2026</div>`+cart.map((x,i)=>{const p=P.find(y=>y.id==x.id),v=line(x);return `<div class="ln"><img src="img/${p.img}.jpg" alt=""><div><strong>${p.n}</strong><p>${x.op?esc(x.op):(v?brl(v)+' cada':'sob consulta')}</p><div class="qty"><button data-m="${i}" aria-label="Menos">−</button><output>${x.q}</output><button data-p="${i}" aria-label="Mais">+</button></div></div><div class="v">${v?brl(v*x.q):'a orçar'}</div></div>`}).join('')+
+ `<textarea id="obs" placeholder="Data, horário e se é retirada ou entrega">${esc(obs)}</textarea>
+ <div class="est"><span>Total${quote()&&total()?'<br>+ itens sob consulta':''}</span><strong class="${total()?'':'sc'}">${total()?brl(total()):'a orçar'}</strong></div></div>
+ <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">Enviar encomenda no WhatsApp <span class="ar">↗</span></a>
+ <p class="note">A Grazie confirma o valor final, a data e a retirada ou entrega. Para confirmar, 50% no pedido e 50% na entrega.</p>`);
+ const b=$('#shBody');
+ b.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{const x=cart[+el.dataset.m];x.q--;if(x.q<1)cart.splice(+el.dataset.m,1);save();showCart()});
+ b.querySelectorAll('[data-p]').forEach(el=>el.onclick=()=>{cart[+el.dataset.p].q++;save();showCart()});
+ const send=$('#send');const refresh=()=>{send.href=link(waText())};refresh();
+ $('#obs').addEventListener('input',e=>{obs=e.target.value;refresh()});
+}
+$('#openCart').onclick=showCart;$('#fab').onclick=showCart;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
+save();
+}
+</script>
+</body>
+</html>
