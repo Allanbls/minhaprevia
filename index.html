@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confeitaria da Grazie · Além do doce, uma experiência</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Confeitaria da Grazie, além do doce, uma experiência"><meta property="og:description" content="Catálogo de Natal 2026 e agenda de dezembro. Peça pelo WhatsApp."><meta property="og:image" content="https://confeitariadagrazie.vercel.app/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Confeitaria da Grazie: sobremesas artesanais feitas com carinho. Catálogo de Natal 2026, encomendas até 18/12. Peça pelo WhatsApp.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,6 +219,25 @@ textarea{width:100%;min-height:64px;border-radius:10px;border:1.5px solid #d9c79
 .cat .add{background:#c9a244;color:#1f2e18;width:100%;justify-content:center}
 .cat .add.done{background:#f6ecd7}
 .cat :focus-visible{outline-color:#c9a244}
+
+/* docinhos + agenda */
+.dc .card .row{flex-direction:column;align-items:flex-start}.dc .card .add{width:100%}
+.dc .hd{margin-bottom:20px}
+.dc .big{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 0%;border-radius:26px}
+.dc .grid{margin-top:22px}
+@media(max-width:899px){.dc .grid .card:last-child{grid-column:1/-1}.dc .grid .card:last-child .im{aspect-ratio:16/10}}
+@media(min-width:880px){.dc .wrapg{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}.dc .big{aspect-ratio:1/1.1}}
+.ag{background:var(--blush);border-radius:28px;padding:26px 20px}
+.ag .cols{display:grid;gap:14px;margin-top:20px}
+.ag .bk{background:#fff;border-radius:20px;padding:16px 18px;border:1.5px solid var(--blush2)}
+.ag .bk b{display:inline-block;font:700 12px "Instrument Sans";letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--deep);padding:6px 12px;border-radius:999px}
+.ag .bk.ok b{background:var(--gold)}
+.ag .bk ul{list-style:none;margin:12px 0 0;padding:0;font:600 clamp(19px,5.4vw,24px)/1.5 "Fraunces"}
+.ag .bk li small{font:500 13px "DM Mono";color:var(--soft);margin-left:4px}
+.ag .dom{margin-top:14px;text-align:center;font:500 13.5px/1.5 "DM Mono";color:var(--deep)}
+.ag .dom strong{font-weight:700}
+.ag .btns{display:grid;margin-top:18px}
+@media(min-width:760px){.ag{padding:36px}.ag .cols{grid-template-columns:1fr 1fr}.ag .btns{display:flex;justify-content:center}}
 </style>
 </head>
 <body>
@@ -255,6 +275,28 @@ textarea{width:100%;min-height:64px;border-radius:10px;border:1.5px solid #d9c79
   <div><strong>50%</strong><span>no pedido e 50% na entrega</span></div>
   <div><strong>Pix</strong><span>cartão, dinheiro ou link</span></div>
 </div></section>
+
+<section class="sec dc" id="docinhos"><div class="wrap wrapg">
+  <img class="big" src="img/docinhos-caixa.jpg" alt="Caixa de docinhos de Nutella e Oreo com o selo da Confeitaria da Grazie" width="960" height="1350" loading="lazy">
+  <div>
+    <div class="hd"><span class="pill">Feito à mão</span>
+    <h2 class="h">A vida é melhor <em>com doce.</em></h2>
+    <p class="lead">Docinhos finos em caixa com o selo da Confeitaria da Grazie, para festas, presentes e para adoçar o dia. Consulte tamanhos e valores.</p></div>
+    <div class="grid three" id="docinhosGrid"></div>
+  </div>
+</div></section>
+
+<section class="sec" id="agenda" style="padding-top:0"><div class="wrap"><div class="ag">
+  <span class="pill">Dezembro 2026</span>
+  <h2 class="h">Agenda de <em>encomendas.</em></h2>
+  <p class="lead">Confira as datas disponíveis e garanta a sua com antecedência.</p>
+  <div class="cols">
+    <div class="bk"><b>Agenda fechada</b><ul><li>01 a 06/12</li><li>08 e 09/12</li><li>14 a 19/12</li><li>21 a 24/12 <small>produção de Natal</small></li></ul></div>
+    <div class="bk ok"><b>Datas disponíveis</b><ul><li>10, 11 e 12/12</li><li>26/12</li><li>28, 29 e 30/12</li></ul></div>
+  </div>
+  <p class="dom"><strong>Domingos sem atendimento:</strong> 06, 13, 20 e 27/12</p>
+  <div class="btns"><a class="btn wa" href="https://wa.me/5521998505864?text=Ol%C3%A1%2C%20Grazie!%20Quero%20consultar%20a%20disponibilidade%20para%20uma%20encomenda%20em%20dezembro." target="_blank" rel="noopener">Consultar disponibilidade <span class="ar">→</span></a></div>
+</div></div></section>
 
 <section class="sec cat" id="natal" style="padding:14px"><div class="inner"><div class="wrap">
   <span class="pill">Presentes</span>
@@ -338,6 +380,9 @@ textarea{width:100%;min-height:64px;border-radius:10px;border:1.5px solid #d9c79
 const WA='5521998505864';
 const IG='confeitariadagrazie';
 const P=[
+ {id:'docinhos-nutella',g:'docinhos',n:'Docinhos de Nutella',d:'Docinhos com cobertura de Nutella, na caixa da Confeitaria da Grazie. Consulte tamanhos e valores',img:'docinhos-nutella'},
+ {id:'docinhos-oreo',g:'docinhos',n:'Docinhos de Oreo',d:'Docinhos com biscoito Oreo, na caixa da Confeitaria da Grazie. Consulte tamanhos e valores',img:'docinhos-oreo'},
+ {id:'docinhos-gourmet',g:'docinhos',n:'Docinhos gourmet',d:'Amendoim com brigadeiro, doce de leite e dourados com creme. Consulte sabores e valores',img:'docinhos-gourmet'},
  {id:'mini-guirlanda',g:'presentes',n:'Mini guirlanda de brownie',d:'Recheada com brigadeiro ou brigadeiro de ninho e doce de leite, decorada com confeitos natalinos',img:'mini-guirlanda',v:20},
  {id:'pao-de-mel',g:'presentes',n:'Pão de mel',d:'Massa aromática, macia e delicada, recheado com doce de leite ou brigadeiro e cobertura de chocolate ao leite',img:'pao-de-mel',ops:[{n:'Unidade',v:10},{n:'Caixa com 2',v:18},{n:'Caixa com 3',v:25}],opl:'Quantidade'},
  {id:'brownie',g:'presentes',n:'Brownie 5x5 60g',d:'Recheado com doce de leite, ninho ou brigadeiro. Acompanha linda caixa natalina',img:'brownie',v:14},
@@ -370,7 +415,7 @@ const card=p=>`<article class="card">
  <button class="im" data-open="${p.id}" aria-label="Ver ${esc(p.n)}"><img src="img/${p.img}.jpg" alt="${esc(p.n)}" loading="lazy"></button>
  <h3>${p.n}</h3><p>${p.d.length>78?esc(p.d.slice(0,p.d.lastIndexOf(' ',74)))+'…':esc(p.d)}</p>
  <div class="row">${minPrice(p)?`<span class="pr">${p.ops?'<small>a partir de</small>':''}${brl0(minPrice(p))}</span>`:`<span class="pr sc">sob consulta</span>`}<button class="add" data-add="${p.id}">+ ${minPrice(p)?'Adicionar':'Pedir'}</button></div></article>`;
-['presentes','mesa','sobremesas','bolos'].forEach(g=>{const id={presentes:'presentesGrid',mesa:'mesaGrid',sobremesas:'sobGrid',bolos:'bolosGrid'}[g];$('#'+id).innerHTML=P.filter(p=>p.g==g).map(card).join('')});
+['docinhos','presentes','mesa','sobremesas','bolos'].forEach(g=>{const id={docinhos:'docinhosGrid',presentes:'presentesGrid',mesa:'mesaGrid',sobremesas:'sobGrid',bolos:'bolosGrid'}[g];$('#'+id).innerHTML=P.filter(p=>p.g==g).map(card).join('')});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.card').forEach((el,i)=>{el.style.transitionDelay=(i%2)*80+'ms';io.observe(el)});
 
