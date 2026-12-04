@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/gis-logos/(.*)",
+      "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
+    }
+  ]
+}
