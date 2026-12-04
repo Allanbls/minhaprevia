@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/gis-logos/(.*)",
+      "source": "/gis-logos/(.*)\\.zip",
       "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
     }
   ]
