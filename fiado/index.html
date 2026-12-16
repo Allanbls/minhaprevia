@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F2F2">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Fiado | AM Tecnologia</title>
+<meta name="claude:search" content="Caderno de fiado digital para comércio de bairro, com caixa de teclado numérico (primeiro o valor, depois o cliente), total de fiados do dia e uma tela de painel com gráficos: dívida total, fiado e pago nos últimos 7 dias, dívida mais antiga, quem mais deve e quem deve há mais tempo, cobrança por WhatsApp. Visual de contornos grossos e sombras duras em laranja, azul e cinza-escuro, feito para celular. Também chamado de controle de fiado ou caderneta digital.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+@font-face{font-family:Rubik;font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:800;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:800;font-style:italic;font-display:swap;src:url(assets/fonts/rubik-latin-800-italic.woff2) format("woff2")}
+
+:root{
+  --ink:#2B2A2A;--soft:#F5F2F2;--white:#fff;
+  --or:#FEB05D;--blue:#5A7ACD;--blue-ink:#3F5DB5;
+  --red:#E5505A;--red-d:#C23642;--green:#3BB273;--green-ink:#1F7A47;
+  --line:#cfc7c7;--ink-2:#5a5555;
+  --b:3px solid var(--ink);
+  --sh:6px 6px 0 var(--ink);--sh-s:4px 4px 0 var(--ink);
+  --ease:cubic-bezier(.16,1,.3,1);--pop:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--soft)}
+body{margin:0;background:var(--soft);color:var(--ink);font:400 16px/1.45 Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums lining-nums;font-kerning:normal;text-rendering:optimizeLegibility;min-height:100dvh}
+button,input{font-variant-numeric:inherit}
+p,.hint,.sub2,.sub,small{text-wrap:pretty}
+button,input,select,textarea{font-family:inherit;color:inherit}
+h1,h2{margin:0;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+h1{font-style:italic;font-weight:800;font-size:2rem;margin-bottom:16px}
+h2{font-weight:800;font-size:1.15rem;letter-spacing:-.02em;line-height:1.2}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 170px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;min-height:46px}
+.top img{height:34px;width:auto;display:block}
+
+.ib{height:46px;padding:0 18px;border-radius:999px;border:var(--b);background:#fff;font-weight:600;font-size:.95rem;box-shadow:var(--sh-s);cursor:pointer;transition:transform .18s var(--pop),box-shadow .18s}
+.ib:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:999px;border:var(--b);background:#fff;color:var(--ink);font:600 1.05rem/1 Rubik,sans-serif;text-decoration:none;box-shadow:var(--sh-s);cursor:pointer;transition:transform .18s var(--pop),box-shadow .18s}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.or{background:var(--or)}.btn.ink{background:var(--ink);color:#fff}.btn.gr{background:var(--green)}
+.btn.wide{width:100%}.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.danger{background:var(--red-d);color:#fff}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:var(--blue-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:.95rem}
+
+.total{background:var(--or);border:var(--b);border-radius:22px;box-shadow:var(--sh);padding:18px 18px 16px;margin-bottom:6px}
+.total.ok{background:var(--green)}
+.total small{display:block;font-weight:600;font-size:.88rem}
+.total .v{font-style:italic;font-weight:800;font-size:clamp(2.2rem,11vw,3rem);line-height:1.08;letter-spacing:-.03em;margin-top:2px;word-break:break-word}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem}
+.chip.bad{color:var(--red-d)}
+.meter{height:14px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--blue)}.meter.over i{background:var(--red-d)}
+.meter-l{display:flex;justify-content:space-between;font-size:.8rem;font-weight:500;margin-top:6px}
+
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 12px}
+.sec .ib{height:40px;padding:0 14px;font-size:.88rem;box-shadow:3px 3px 0 var(--ink)}
+.search{width:100%;margin:0 0 12px}
+
+.row{display:grid;grid-template-columns:42px 1fr auto 42px;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:11px;margin-bottom:10px;cursor:pointer;transition:transform .15s var(--pop)}
+.row:active{transform:scale(.985)}
+.av{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:.9rem;background:var(--soft)}
+.av.od{background:var(--red-d);color:#fff}
+.nm{min-width:0}.nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{display:block;font-size:.8rem;color:var(--ink-2);line-height:1.25;margin-top:1px}
+.nm small .bad{color:var(--red-d);font-weight:600}.nm small .ok{color:var(--green-ink);font-weight:600}
+.sd{font-weight:700;font-size:.95rem;text-align:right;white-space:nowrap}.sd.z{color:var(--green-ink);font-weight:600}
+.wa{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:var(--green);display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.wa:active{transform:scale(.92)}
+
+.card{background:#fff;border:var(--b);border-radius:20px;padding:16px;margin-bottom:12px}
+.empty{text-align:center;padding:28px 6px 10px}
+.empty h2{font-size:1.4rem;margin-bottom:10px}.empty p{margin:0 0 18px;color:var(--ink-2)}
+.empty .btn{margin-bottom:12px}
+
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:1fr auto;gap:1px 12px;padding:12px 2px;border-bottom:2px dashed var(--line);cursor:pointer}
+.hist li b{font-weight:600}.hist li small{grid-column:1/3;color:var(--ink-2);font-size:.82rem}
+.hist .v{font-weight:700}.hist .v.pagto{color:var(--green-ink)}
+.sub{margin:-8px 0 16px;color:var(--ink-2);font-weight:500}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--soft);border-top:2px solid var(--ink);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px)}
+.bar .in{max-width:520px;margin:0 auto;display:flex;gap:12px}.bar .btn{flex:1}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;background:var(--soft);border-top:var(--b);border-left:var(--b);border-right:var(--b);border-radius:26px 26px 0 0;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(43,42,42,.5)}
+dialog[open]{animation:up .3s var(--ease)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh{padding:12px 18px calc(env(safe-area-inset-bottom) + 22px)}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--ink);opacity:.25;margin:0 auto 14px}
+.foot{position:sticky;bottom:calc(-1 * (env(safe-area-inset-bottom) + 22px));margin:0 -18px;padding:10px 18px calc(env(safe-area-inset-bottom) + 22px);background:var(--soft)}
+.sh-t{font-style:italic;font-weight:800;font-size:1.5rem;letter-spacing:-.03em;margin-bottom:14px}
+.input{width:100%;font:500 1.05rem/1.3 Rubik,sans-serif;padding:14px 16px;border:var(--b);border-radius:16px;background:#fff}
+textarea.input{resize:vertical;min-height:150px}
+label.f{display:block;font-weight:600;font-size:.86rem;margin:16px 0 6px}
+.hint{font-size:.85rem;color:var(--ink-2);margin:6px 0 0}.err{font-size:.85rem;color:var(--red-d);font-weight:600;margin:8px 0 0}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;margin:14px 0}.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.two .btn{min-height:48px;font-size:.95rem;padding:0 10px}
+.stack{display:grid;gap:12px;margin-top:18px}
+
+.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;margin-top:10px;font-weight:600;font-size:1rem;cursor:pointer}
+.pick small{font-weight:500;color:var(--ink-2);white-space:nowrap}.pick.new{background:var(--or)}
+
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.who b{font-size:1.1rem}.who small{color:var(--ink-2);font-weight:500}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:var(--b);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:600 1rem/1 Rubik,sans-serif;padding:14px 8px;border:0;background:transparent;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}.seg button.on.g{background:var(--green);color:var(--ink)}
+.amt{background:var(--ink);color:var(--or);border:var(--b);border-radius:18px;padding:10px 18px;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;font-style:italic;font-weight:800;font-size:2.7rem;line-height:1.15;letter-spacing:-.03em;margin:12px 0 6px;overflow:hidden}
+.amt span{font-size:1.1rem;font-style:normal;font-weight:600;letter-spacing:0}
+.cf{border:3px solid var(--ink);border-radius:18px;background:#fff;margin:6px 0 12px;overflow:hidden}.cf>div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:2px solid var(--soft)}.cf span{font-weight:600}.cf b{font-size:1.15rem}.cf .gg{color:var(--green-ink)}.cf .nw{background:var(--or);border-bottom:0}.cf .nw b{font-size:1.4rem}
+.warn{background:#fff;border:2px solid var(--red-d);color:var(--red-d);border-radius:14px;padding:10px 12px;font-weight:600;font-size:.88rem;text-align:center;margin:6px 0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.k{font:600 1.4rem/1 Rubik,sans-serif;height:50px;border:2px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer}
+.k:active{background:var(--or)}.k.sm{font-size:.95rem}
+.prom{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.pc{font:600 .88rem/1 Rubik,sans-serif;padding:12px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
+.pc.on{background:var(--ink);color:#fff}
+
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.three button{font-size:.82rem;padding:12px 4px}
+.chart-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.rng{display:flex;gap:6px}.rng .pc{padding:8px 11px;font-size:.78rem}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;font-weight:500;margin-bottom:8px}
+.sw{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);border-radius:4px;margin-right:6px;vertical-align:-2px;background:var(--or)}.sw.gr{background:var(--green)}
+.card svg{display:block;width:100%;height:auto}
+.ins{list-style:none;margin:12px 0 0;padding:0}
+.ins li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 2px;border-bottom:2px dashed var(--line);cursor:pointer}
+.ins li:last-child{border-bottom:0}.ins b{font-weight:600}
+.ins small{display:block;color:var(--ink-2);font-size:.8rem}.ins small.bad{color:var(--red-d);font-weight:600}
+.ins .v{font-weight:700;white-space:nowrap}
+.mini{height:8px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:6px}.mini i{display:block;height:100%;background:var(--or)}
+.pick em{display:block;font-style:normal;font-size:.8rem;font-weight:600;color:var(--red-d)}
+.pick.over{border-color:var(--red-d)}.pick.arm{border-width:3px}
+.stats{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.stat{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px}
+.stat small{display:block;font-size:.8rem;font-weight:600;color:var(--ink-2)}.stat b{font-size:1.05rem;font-weight:700;white-space:nowrap}.stat b.g{color:var(--green-ink)}
+.vd.gn{background:var(--green)}.vd.rd{background:var(--red-d);color:#fff}.vd.rd small{color:#fff}.vd .btn{color:var(--ink)}
+.hbr{display:flex;align-items:center;gap:10px}.hbr .hb{flex:1;min-width:0}.wa.sm{width:38px;height:38px;flex:none}.wa.sm svg{width:20px;height:20px}
+.hv{font-size:1.15rem;font-weight:800}.hv.g{color:var(--green-ink)}.hb-s{font-size:.78rem;color:#6b6868;margin-top:-2px}.al{font-style:normal;color:var(--red-d);font-weight:700}.hb-t span{white-space:nowrap}
+.ht{margin:14px 0 4px}.seg.three button{font-size:.84rem;padding-left:4px;padding-right:4px}
+.row.tr{cursor:pointer}.sd.g{color:var(--green-ink)}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.k3 .kpi{padding:10px 11px;border-radius:16px}.k3 .kpi small{font-size:.8rem}.k3 .n{font-size:1.02rem!important;white-space:nowrap}.k3 .sub2{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.kpi{background:#fff;border:var(--b);border-radius:20px;padding:14px 16px;min-width:0}
+.kpi small{display:block;font-weight:600;font-size:.82rem;color:var(--ink-2)}
+.kpi .n{font-style:italic;font-weight:800;font-size:clamp(1.25rem,6vw,1.7rem);line-height:1.12;letter-spacing:-.03em;margin-top:3px;word-break:break-word}
+.kpi.or{background:var(--or);box-shadow:var(--sh)}.kpi.or small{color:var(--ink)}
+.kpi.full{grid-column:1/3}.kpi .sub2{font-size:.82rem;font-weight:500;margin-top:4px}
+.kpi.big .n{font-size:clamp(2rem,10vw,2.6rem)}
+.hb{padding:8px 0;cursor:pointer}.hb-t{display:flex;justify-content:space-between;gap:10px}.hb-t b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-t span{font-weight:700;white-space:nowrap}
+.hb-b{height:16px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:5px}
+.hb-b i{display:block;height:100%;background:var(--or);border-right:2px solid var(--ink)}.hb-b i.bad{background:var(--red)}
+.pn h2{margin-bottom:4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:50;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;display:flex;gap:16px;align-items:center;font-weight:500;max-width:calc(100% - 36px);white-space:nowrap}
+.toast button{background:none;border:0;color:var(--or);font:700 1rem Rubik,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+/* ---------- movimento (AnimatedWebs): entrada em cascata, números e barras que crescem ---------- */
+.rcs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}
+.pick.rc{margin-top:0;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px}
+.pick.rc small{font-size:.8rem;font-weight:500;white-space:nowrap}
+.lbl{font-size:.78rem;font-weight:600;color:var(--ink-2);margin:12px 0 2px}
+.rep{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.rep span{font-size:.8rem;font-weight:600;color:var(--ink-2)}
+.rep .pc{padding:9px 12px}
+.fila{background:#fff;border:var(--b);border-radius:20px;padding:16px;margin:10px 0 14px}.fila b{font-size:1.15rem}.fila .big{font-style:italic;font-weight:800;font-size:2rem;letter-spacing:-.03em;margin:4px 0}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes growX{from{transform:scaleX(0)}}
+@keyframes pulse{50%{transform:scale(1.045)}}
+.mv .total,.mv .card,.mv .kpi{animation:rise .25s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
+.card svg rect{transform-box:fill-box;transform-origin:bottom;animation:growY .4s var(--ease) both;animation-delay:calc(var(--i,0)*20ms)}
+.hb-b i,.meter i{transform-origin:left;animation:growX .45s var(--ease) both}
+.num-done{animation:pulse .35s var(--pop)}
+.row:active,.hb:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="bar" id="bar" hidden><div class="in" id="barin"></div></div>
+<div class="toast" id="toast" hidden></div>
+<dialog id="dlg" aria-label="Painel"></dialog>
+<noscript>Ative o JavaScript para usar o Fiado.</noscript>
+
+<script>
+(()=>{
+'use strict';
+/* ---------- utilidades ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const fmt=c=>nf.format(c/100);
+const z2=n=>String(n).padStart(2,'0');
+const isoDay=d=>d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());
+const today=()=>isoDay(new Date());
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return isoDay(d)};
+const brDate=s=>s.slice(8,10)+'/'+s.slice(5,7);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const first=n=>(n||'').trim().split(/\s+/)[0]||'';
+const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const parseMoney=s=>{s=String(s||'').replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)&&n>0?Math.round(n*100):0};
+const digits=s=>String(s||'').replace(/\D/g,'');
+const fmtPhone=p=>{const d=digits(p);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return p};
+const waPhone=p=>{let d=digits(p);if(!d)return '';if(d.length<=11)d='55'+d;return d};
+const waLink=(c,t)=>'https://wa.me/'+waPhone(c.phone)+'?text='+encodeURIComponent(t);
+const when=iso=>{const d=new Date(iso),h=z2(d.getHours())+':'+z2(d.getMinutes());return isoDay(d)===today()?'Hoje, '+h:z2(d.getDate())+'/'+z2(d.getMonth()+1)+', '+h};
+const dayDiff=iso=>{const a=new Date(iso);a.setHours(0,0,0,0);const b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)};
+
+/* ---------- dados (guardados no próprio aparelho) ---------- */
+const KEY='fiado.v1';
+const DEF={shop:''};
+let db={clients:[],entries:[],settings:{...DEF}};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);db={clients:o.clients||[],entries:o.entries||[],settings:{...DEF,...(o.settings||{})}}}}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function save(){persist();try{localStorage.setItem('fiado.dirty','1')}catch(e){}schedulePush()}
+const getClient=id=>db.clients.find(c=>c.id===id);
+function stats(){const bal={},last={};for(const e of db.entries){bal[e.clientId]=(bal[e.clientId]||0)+(e.type==='compra'?e.amount:-e.amount);if(e.type==='compra'&&(!last[e.clientId]||e.date>last[e.clientId]))last[e.clientId]=e.date}return{bal,last}}
+const balOf=id=>stats().bal[id]||0;
+
+/* ---------- mensagens ---------- */
+function sign(){const s=db.settings.shop;return s?`\n\nObrigado! ${s}`:'\n\nObrigado!'}
+function msgCobranca(c){const b=balOf(c.id),d=oldMap()[c.id]||0;
+  let t=`Oi, ${first(c.name)}! Tudo bem? `;
+  t+=d>7?`Passando para lembrar do seu fiado de ${fmt(b)}, que está em aberto há ${d} dias. Consegue acertar hoje?`:`Passando para lembrar do seu saldo de ${fmt(b)} no fiado.`;
+  return t+sign()}
+function msgExtrato(c){const b=balOf(c.id);const es=db.entries.filter(e=>e.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  let t=`Extrato do fiado de ${c.name}\nSaldo: ${fmt(b)}\n`;
+  if(es.length){t+='\nÚltimos lançamentos:\n'+es.map(e=>{const d=new Date(e.date);return `${z2(d.getDate())}/${z2(d.getMonth()+1)} ${e.type==='compra'?'compra':'pagamento'} ${fmt(e.amount)}${e.note?' ('+e.note+')':''}`}).join('\n')}
+  return t+sign()}
+
+/* ---------- ícones ---------- */
+const WA='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.4-4.6A8.5 8.5 0 1 1 8.2 19.2z"/><path d="M9 9.2c.3 2.4 2.4 4.5 4.8 4.8l1.1-1.2-1.9-1-.8.6c-.8-.4-1.5-1.1-1.9-1.9l.6-.8-1-1.9z" fill="currentColor" stroke="none"/></svg>';
+
+/* ---------- peças de tela ---------- */
+const app=$('#app'),bar=$('#bar'),barin=$('#barin'),dlg=$('#dlg');
+const state={q:''};
+function setBar(html){if(html){barin.innerHTML=html;bar.hidden=false}else bar.hidden=true}
+
+function rowHTML(c,b,last,days){
+  const od=b>0&&days>LATE;let meta;
+  if(b<=0)meta='<span class="ok">Em dia</span>';
+  else if(od)meta=`<span class="bad">Devendo há ${days} dias</span>${c.cobrado?` · ${cobTxt(c)}`:''}`;
+  else if(last){const d=dayDiff(last);meta=d<=0?'Comprou hoje':`Última compra há ${d} ${d===1?'dia':'dias'}`}else meta='Sem compras';
+  const wa=b>0?`<a class="wa" data-stop data-cob="${c.id}" href="${esc(waLink(c,msgCobranca(c)))}" target="_blank" rel="noopener" aria-label="Cobrar ${esc(c.name)} pelo WhatsApp">${WA}</a>`:'<span></span>';
+  return `<div class="row" data-go="${c.id}" role="button" tabindex="0"><div class="av${od?' od':''}">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${meta}</small></div><div class="sd${b<=0?' z':''}">${b>0?fmt(b):'R$ 0'}</div>${wa}</div>`}
+
+function todayRows(type){
+  const es=db.entries.filter(e=>e.type===type&&dayDiff(e.date)===0).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!es.length)return `<p class="hint" style="text-align:center;margin-top:22px">${type==='compra'?'Nenhum fiado lançado hoje.':'Ninguém pagou fiado hoje ainda.'}</p>`;
+  return es.map(e=>{const c=getClient(e.clientId);if(!c)return '';
+    return `<div class="row tr" data-go="${c.id}" role="button" tabindex="0"><div class="av">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="sd${type==='pagto'?' g':''}" style="grid-column:3/5">${type==='compra'?'+':'−'} ${fmt(e.amount)}</div></div>`}).join('')}
+function viewHome(){
+  const {bal}=stats(),owing=db.clients.filter(c=>(bal[c.id]||0)>0),total=owing.reduce((s,c)=>s+bal[c.id],0);
+  const late=lateList(),lateTotal=openPurchases().filter(x=>x.rest>0&&dayDiff(x.e.date)>LATE).reduce((s,x)=>s+x.rest,0);
+  const hoje={c:0,p:0,nc:0,np:0};for(const e of db.entries){if(dayDiff(e.date)===0){hoje[e.type==='compra'?'c':'p']+=e.amount;hoje[e.type==='compra'?'nc':'np']++}}
+  const ht=db.clients.length?(state.ht||'c'):'k';
+  app.innerHTML=`
+  <div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"><div style="display:flex;gap:8px"><button class="ib" data-act="painel" style="padding:0 14px">Painel</button><button class="ib" data-act="settings" style="padding:0 14px">Ajustes</button></div></div>
+  <div class="total"><small>Fiado de hoje</small><div class="v" data-cents="${hoje.c}">${fmt(hoje.c)}</div>
+    <div class="stats"><div class="stat" data-ht="p" role="button" tabindex="0" style="cursor:pointer"><small>Recebido hoje</small><b class="g" data-cents="${hoje.p}">${fmt(hoje.p)}</b></div></div>
+  </div>
+  ${db.clients.length?(ht==='c'?`<div class="sec"><h2>Fiados de hoje (${hoje.nc})</h2><b class="hv">${fmt(hoje.c)}</b></div>`:`<button class="ib" data-ht="c" style="margin-bottom:10px">← Fiados de hoje</button>${ht==='p'?`<div class="sec"><h2>Recebidos hoje (${hoje.np})</h2><b class="hv g">${fmt(hoje.p)}</b></div>`:''}`):''}
+  ${ht==='k'?`<div id="due"></div>
+  <div class="sec"><h2 id="lt">Clientes</h2><button class="ib" data-act="newclient">+ Cliente</button></div>
+  ${db.clients.length>4?'<input id="q" class="input search" type="search" placeholder="Buscar cliente" autocomplete="off">':''}
+  <div id="list"></div>`:`<div id="list">${todayRows(ht==='c'?'compra':'pagto')}</div><button class="link" data-ht="k" style="display:block;margin:14px auto 0">Ver todos os clientes (${db.clients.length})</button>`}`;
+  if(ht==='k'){const q=$('#q');if(q){q.value=state.q;q.addEventListener('input',()=>{state.q=q.value;fillList()})}fillList()}
+  setBar(`<button class="btn ink" data-act="caixa" data-type="compra">Fiado</button><button class="btn gr" data-act="caixa" data-type="pagto">Recebi</button>`);
+}
+function fillList(){
+  const {bal,last}=stats(),q=state.q.trim().toLowerCase(),o=oldMap();
+  const rows=db.clients.map(c=>({c,b:bal[c.id]||0,l:last[c.id],d:o[c.id]||0}));
+  const due=rows.filter(x=>x.b>0&&x.d>LATE).sort((a,b)=>b.d-a.d);
+  const dueEl=$('#due');
+  if(dueEl)dueEl.innerHTML=(!q&&due.length)?`<div class="sec"><h2>Atrasados (+${LATE} dias)</h2>${dueList().length>1?`<button class="ib" data-act="fila">Cobrar todos (${dueList().length})</button>`:''}</div>`+due.map(x=>rowHTML(x.c,x.b,x.l,x.d)).join(''):'';
+  let main=rows.filter(x=>!q||x.c.name.toLowerCase().includes(q));
+  if(!q&&due.length){const ids=new Set(due.map(x=>x.c.id));main=main.filter(x=>!ids.has(x.c.id))}
+  main.sort((a,b)=>b.b-a.b||a.c.name.localeCompare(b.c.name));
+  const lt=$('#lt');if(lt)lt.textContent=(!q&&due.length)?'Demais clientes':'Clientes';
+  let html=main.map(x=>rowHTML(x.c,x.b,x.l,x.d)).join('');
+  if(!db.clients.length)html=`<div class="empty"><h2>Seu caderno está vazio</h2><p>Cadastre o primeiro cliente e lance a primeira compra. Leva menos de um minuto.</p><button class="btn or wide" data-act="newclient">Cadastrar primeiro cliente</button><button class="link" data-act="demo">Ver com exemplos</button></div>`;
+  else if(!main.length&&!(!q&&due.length))html='<p class="hint" style="text-align:center;margin-top:18px">Nenhum cliente com esse nome.</p>';
+  $('#list').innerHTML=html;
+}
+
+function viewClient(id){
+  const c=getClient(id),b=balOf(id),days=oldMap()[id]||0;
+  const es=db.entries.filter(e=>e.clientId===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const pct=c.limit>0?Math.min(100,Math.round(Math.max(b,0)/c.limit*100)):0,over=c.limit>0&&b>c.limit;
+  app.innerHTML=`
+  <div class="top"><button class="ib" data-act="home">← Voltar</button><button class="ib" data-act="edit">Editar</button></div>
+  <h1>${esc(c.name)}</h1>
+  <p class="sub">${c.phone?esc(fmtPhone(c.phone)):'Sem WhatsApp cadastrado'}</p>
+  <div class="total${b<=0?' ok':''}"><small>${b>0?'Deve':b<0?'Crédito do cliente':'Saldo'}</small><div class="v">${b>0?fmt(b):b<0?fmt(-b):'Em dia'}</div>
+    ${c.limit>0?`<div class="meter${over?' over':''}" role="img" aria-label="Limite usado ${pct}%"><i style="width:${pct}%"></i></div><div class="meter-l"><span>Limite ${fmt(c.limit)}</span><span>${over?'Passou do limite':pct+'% usado'}</span></div>`:''}
+    ${b>0&&days>0?`<div class="chips"><span class="chip${days>LATE?' bad':''}">Devendo há ${days} ${days===1?'dia':'dias'}</span>${c.cobrado?`<span class="chip">${cobTxt(c)}</span>`:''}</div>`:''}</div>
+  ${b>0?`<div class="stack"><button class="btn ink wide" data-act="cobrar">Cobrar no WhatsApp</button><button class="btn gr wide" data-act="quitar">Recebi tudo, ${fmt(b)}</button></div>`:''}
+  <div class="sec"><h2>Histórico</h2></div>
+  ${es.length?`<p class="hint" style="margin:0 0 4px">* Toque em um lançamento para corrigir o valor ou apagar.</p><ul class="hist">${es.map(e=>`<li data-e="${e.id}"><b>${e.type==='compra'?'Fiado':'Pagamento'}</b><span class="v ${e.type}">${e.type==='compra'?'+':'−'} ${fmt(e.amount)}</span><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></li>`).join('')}</ul>`:'<p class="hint">Nenhum lançamento ainda.</p>'}`;
+  setBar(`<button class="btn ink" data-act="compra" data-id="${id}">Fiado</button><button class="btn gr" data-act="pagto" data-id="${id}">Recebi</button>`);
+}
+
+
+/* movimento: cascata + contagem dos números (respeita prefers-reduced-motion) */
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function motion(root){
+  root=root||app;if(REDUCE)return;
+  root.classList.add('mv');
+  root.querySelectorAll('.total,.card,.kpi').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));
+  root.querySelectorAll('.card svg rect').forEach((el,i)=>el.style.setProperty('--i',i));
+  root.querySelectorAll('[data-cents]').forEach(el=>{
+    const to=+el.dataset.cents;if(!to)return;const t0=performance.now(),D=400;
+    const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(to*e));if(k<1)requestAnimationFrame(step);else{el.textContent=fmt(to);el.classList.add('num-done')}};
+    el.textContent=fmt(0);requestAnimationFrame(step)});
+}
+function route(){
+  if(!ready)return;
+  const m=location.hash.match(/^#\/c\/(.+)$/);
+  if(location.hash==='#/painel')viewPainel();
+  else if(m&&getClient(m[1]))viewClient(m[1]);else{if(m)location.hash='#/';viewHome()}
+  window.scrollTo(0,0);motion();
+}
+
+/* ---------- painéis (sheets) ---------- */
+function openSheet(html,after){dlg.innerHTML='<div class="sh"><div class="grab"></div>'+html+'</div>';if(!dlg.open)dlg.showModal();if(after)after()}
+function closeSheet(){if(dlg.open)dlg.close()}
+dlg.addEventListener('click',e=>{if(e.target===dlg)closeSheet()});
+function armed(btn,label,fn){if(btn.dataset.armed){fn();return}btn.dataset.armed='1';const old=btn.textContent;btn.textContent=label;btn.classList.add('danger');setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=old;btn.classList.remove('danger')}},3500)}
+let tt;function toast(msg,undo){const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span>`+(undo?'<button>Desfazer</button>':'');el.hidden=false;const bt=el.querySelector('button');if(bt)bt.addEventListener('click',()=>{undo();el.hidden=true});clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},6000)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+
+/* --- lançar (estilo caixa: primeiro o valor, depois o cliente) --- */
+let L=null,afterClient=null;
+function openLancar(cid,type){L={cid:cid||null,type:type||'compra',digits:'',note:'',promise:null,pk:'none',q:'',armed:null};renderEntry()}
+const valorL=()=>parseInt(L.digits||'0',10);
+function overLimit(c,n){return L.type==='compra'&&c.limit>0&&n>0&&balOf(c.id)+n>c.limit}
+function renderPick(){
+  const many=db.clients.length>3;
+  openSheet(`<div class="who"><b>${L.type==='compra'?'Fiado':'Recebi'} de ${fmt(valorL())}</b><button class="link" data-act="backval">← Corrigir valor</button></div>
+  <h2 class="sh-t">Quem é o cliente?</h2>
+  <button class="btn or wide" id="newc" data-newname="" style="margin-bottom:12px">+ Cadastrar novo cliente</button>
+  ${many?`<input id="qp" class="input" placeholder="Buscar cliente" autocomplete="off" value="${esc(L.q)}">`:''}
+  <div id="pl"></div>`,()=>{fillPick();const q=$('#qp');if(q&&db.clients.length>12)setTimeout(()=>q.focus(),60);if(q)q.addEventListener('input',e=>{L.q=e.target.value;L.armed=null;const v=L.q.trim(),nb=$('#newc');nb.textContent=v?`+ Cadastrar “${v}”`:'+ Cadastrar novo cliente';nb.dataset.newname=v;fillPick()})})}
+function fillPick(){
+  const {bal,last}=stats(),q=L.q.trim().toLowerCase(),n=valorL(),isC=L.type==='compra';
+  const list=db.clients.filter(c=>!q||c.name.toLowerCase().includes(q));
+  const fr={};for(const e of db.entries)if(e.type==='compra'&&dayDiff(e.date)<=60)fr[e.clientId]=(fr[e.clientId]||0)+1;
+  list.sort(isC?((a,b)=>(fr[b.id]||0)-(fr[a.id]||0)||(last[b.id]||'').localeCompare(last[a.id]||'')||a.name.localeCompare(b.name)):((a,b)=>Math.max(bal[b.id]||0,0)-Math.max(bal[a.id]||0,0)||a.name.localeCompare(b.name)));
+  const mk=(c,cls)=>{const b=bal[c.id]||0,over=overLimit(c,n),arm=L.armed===c.id;
+    return `<button class="pick${cls||''}${over?' over':''}${arm?' arm':''}" data-pick="${c.id}"><span>${esc(c.name)}${arm?'<em>Toque de novo para lançar mesmo assim</em>':over?'<em>Passa do limite de '+fmt(c.limit)+'</em>':''}</span><small>${b>0?'deve '+fmt(b):'em dia'}</small></button>`};
+  const rec=(!q&&db.clients.length>4)?list.filter(c=>isC?!!fr[c.id]:(bal[c.id]||0)>0).slice(0,4):[];
+  const rs=new Set(rec.map(c=>c.id));
+  let h=rec.length?`<div class="lbl">${isC?'Mais frequentes':'Mais devem'}</div><div class="rcs">${rec.map(c=>mk(c,' rc')).join('')}</div><div class="lbl">Todos</div>`:'';
+  h+=list.filter(c=>!rs.has(c.id)).map(c=>mk(c)).join('');
+  if(!db.clients.length)h='<p class="hint" style="text-align:center;margin-top:14px">Nenhum cliente cadastrado ainda.</p>';
+  else if(!list.length)h='<p class="hint" style="text-align:center;margin-top:14px">Nenhum cliente com esse nome. Toque em cadastrar acima.</p>';
+  $('#pl').innerHTML=h;
+}
+function renderConfirm(){
+  const c=getClient(L.cid),n=valorL(),b=balOf(c.id),isC=L.type==='compra',nb=isC?b+n:b-n,over=isC&&c.limit>0&&nb>c.limit;
+  openSheet(`<div class="who"><b>${esc(c.name)}</b><button class="link" data-act="pickother">← Trocar cliente</button></div>
+  <h2 class="sh-t">${isC?'Confirmar fiado':'Confirmar recebimento'}</h2>
+  <div class="cf"><div><span>Deve agora</span><b>${fmt(b)}</b></div><div><span>${isC?'Novo fiado':'Recebido'}</span><b class="${isC?'':'gg'}">${isC?'+':'−'} ${fmt(n)}</b></div><div class="nw"><span>${nb<0?'Crédito do cliente':'Vai ficar devendo'}</span><b>${fmt(Math.abs(nb))}</b></div></div>
+  ${over?`<div class="warn">Passa do limite de ${fmt(c.limit)}</div>`:''}
+  <div class="foot"><button class="btn wide ${isC?'ink':'gr'}" data-act="confirm">${isC?(over?'Lançar mesmo assim':'Confirmar fiado'):'Confirmar recebimento'}</button></div>`)}
+function renderEntry(){
+  const c=L.cid?getClient(L.cid):null,b=c?balOf(c.id):0,isC=L.type==='compra';
+  openSheet(`
+  ${c?`<div class="who"><b>${esc(c.name)}</b><small>${b>0?'deve '+fmt(b):'em dia'}</small></div>`:`<div class="who"><b>Caixa</b><small>1 valor › 2 cliente</small></div>`}
+  <div class="seg"><button data-type="compra" class="${isC?'on':''}">Fiado</button><button data-type="pagto" class="${!isC?'on g':''}">Recebi</button></div>
+  <div class="amt" aria-live="polite"><span>R$</span><b id="amt">0,00</b></div>
+  ${(()=>{if(!c||!isC)return '';const seen=new Set(),r=[];for(const e of db.entries.filter(x=>x.clientId===c.id&&x.type==='compra').sort((a,b)=>b.date.localeCompare(a.date))){if(seen.has(e.amount))continue;seen.add(e.amount);r.push(e);if(r.length>=3)break}
+    return r.length?`<div class="rep"><span>Repetir:</span>${r.map(e=>`<button class="pc" data-rep="${e.amount}">${fmt(e.amount)}</button>`).join('')}</div>`:''})()}
+  <div class="warn" id="warn" hidden></div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="k" data-k="${n}">${n}</button>`).join('')}
+    <button class="k sm" data-k="${c&&!isC?'total':'00'}">${c&&!isC?'Total':'00'}</button><button class="k" data-k="0">0</button><button class="k" data-k="del" aria-label="Apagar">⌫</button></div>
+  <div style="height:14px"></div>
+  <div class="foot"><button class="btn wide ${isC?'ink':'gr'}" id="ok" disabled>Digite o valor</button>${c?'<div style="text-align:center;margin-top:6px"><button class="link" data-act="pickother">Trocar cliente</button></div>':''}</div>`,()=>{
+    refreshEntry()});
+}
+function refreshEntry(){
+  const c=L.cid?getClient(L.cid):null,n=valorL(),isC=L.type==='compra';
+  $('#amt').textContent=(n/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const w=$('#warn');let msg='';
+  if(c){const b=balOf(c.id);
+    if(isC&&c.limit>0&&n>0&&b+n>c.limit)msg=`Passa do limite de ${fmt(c.limit)}`;
+    if(!isC&&n>b&&n>0)msg=b>0?`Valor maior que a dívida (${fmt(b)}). O resto fica como crédito.`:'Este cliente não deve nada. O valor fica como crédito.'}
+  w.hidden=!msg;w.textContent=msg;
+  const ok=$('#ok');ok.disabled=n===0;
+  ok.textContent=n===0?'Digite o valor':!c?'Escolher cliente  →':isC?(msg?`Lançar mesmo assim, ${fmt(n)}`:`Lançar fiado de ${fmt(n)}`):`Receber ${fmt(n)}`;
+}
+function commitEntry(){
+  const c=getClient(L.cid),n=valorL();if(!c||!n)return;
+  const prev=c.promise,type=L.type,e={id:uid(),clientId:c.id,type,amount:n,note:L.note.trim(),date:new Date().toISOString()};
+  db.entries.push(e);
+  if(type==='compra'&&L.promise)c.promise=L.promise;
+  if(type==='pagto'&&balOf(c.id)<=0)c.promise=null;
+  save();closeSheet();route();
+  toast(type==='compra'?`Fiado lançado: ${fmt(n)}`:`Recebido: ${fmt(n)}`,()=>{db.entries=db.entries.filter(x=>x.id!==e.id);c.promise=prev;save();route()});
+}
+
+/* --- cliente (novo / editar) --- */
+function openClientForm(id,name){
+  const c=id?getClient(id):{name:name||'',phone:'',limit:0,promise:null};
+  openSheet(`<h2 class="sh-t">${id?'Editar cliente':'Novo cliente'}</h2>
+  <label class="f" for="cn">Nome</label><input id="cn" class="input" value="${esc(c.name)}" autocomplete="off" maxlength="60">
+  <label class="f" for="cp">WhatsApp (com DDD)</label><input id="cp" class="input" type="tel" inputmode="tel" placeholder="(11) 90000-0000" value="${esc(c.phone?fmtPhone(c.phone):'')}">
+  <label class="f" for="cl">Limite de fiado (opcional)</label><input id="cl" class="input" inputmode="decimal" placeholder="Ex.: 200,00" value="${c.limit>0?(c.limit/100).toFixed(2).replace('.',','):''}">
+  <p class="hint">Se passar do limite, o app só avisa. Quem decide é você.</p>
+  <p class="err" id="ce" hidden></p>
+  <div class="stack"><button class="btn or wide" id="cs">Salvar</button>${id?'<button class="btn wide" id="cx">Excluir cliente</button>':''}</div>`,()=>{
+    $('#cs').addEventListener('click',()=>{
+      const nm=$('#cn').value.trim();if(!nm){const e=$('#ce');e.textContent='Digite o nome do cliente.';e.hidden=false;return}
+      const ph=digits($('#cp').value),lim=parseMoney($('#cl').value),pr=id?getClient(id).promise:null;
+      let cl;if(id){cl=getClient(id);Object.assign(cl,{name:nm,phone:ph,limit:lim,promise:pr})}
+      else{cl={id:uid(),name:nm,phone:ph,limit:lim,promise:null,createdAt:new Date().toISOString()};db.clients.push(cl)}
+      save();const cb=afterClient;afterClient=null;
+      if(cb){cb(cl)}else{closeSheet();route()}
+    });
+    const x=$('#cx');if(x)x.addEventListener('click',()=>armed(x,'Toque de novo para excluir',()=>{db.clients=db.clients.filter(k=>k.id!==id);db.entries=db.entries.filter(e=>e.clientId!==id);save();closeSheet();location.hash='#/';route()}));
+  });
+}
+
+/* --- receber tudo em 1 toque --- */
+function quitar(id){
+  const c=getClient(id),n=balOf(id);if(!c||n<=0)return;
+  const prev=c.promise,e={id:uid(),clientId:id,type:'pagto',amount:n,note:'',date:new Date().toISOString()};
+  db.entries.push(e);c.promise=null;save();route();
+  toast(`Recebido: ${fmt(n)}`,()=>{db.entries=db.entries.filter(x=>x.id!==e.id);c.promise=prev;save();route()});
+}
+/* --- fila de cobrança: um cliente por vez, mensagem pronta --- */
+let Q=null;
+const LATE=7;
+function oldMap(){const o={};for(const x of openPurchases()){if(x.rest>0){const d=dayDiff(x.e.date);if(!(x.c.id in o)||d>o[x.c.id])o[x.c.id]=d}}return o}
+function lateList(){const {bal}=stats(),o=oldMap();return db.clients.filter(c=>(bal[c.id]||0)>0&&(o[c.id]||0)>LATE).map(c=>({c,b:bal[c.id],days:o[c.id]})).sort((a,b)=>b.days-a.days)}
+const cobDays=c=>c.cobrado?dayDiff(c.cobrado):null;
+const recentCob=c=>{const d=cobDays(c);return d!==null&&d<3};
+const cobTxt=c=>{const d=cobDays(c);return d===null?'':d<=0?'Cobrado hoje':`Cobrado há ${d} ${d===1?'dia':'dias'}`};
+function dueList(){return lateList().map(x=>x.c).filter(c=>!recentCob(c))}
+function openFila(){Q={ids:dueList().map(c=>c.id),i:0,sent:0};renderFila()}
+function renderFila(){
+  const ids=Q.ids.filter(id=>getClient(id));
+  if(Q.i>=ids.length){openSheet(`<h2 class="sh-t">Fila terminada</h2><p class="hint">${Q.sent} ${Q.sent===1?'cobrança aberta':'cobranças abertas'} no WhatsApp.</p><div class="stack"><button class="btn or wide" data-act="fclose">Fechar</button></div>`);return}
+  const c=getClient(ids[Q.i]),b=balOf(c.id),od=oldMap()[c.id]||0;
+  openSheet(`<div class="who"><b>Cobrança ${Q.i+1} de ${ids.length}</b><button class="link" data-act="fclose">Sair</button></div>
+  <div class="fila"><b>${esc(c.name)}</b><div class="big">${fmt(b)}</div><small>Devendo há ${od} ${od===1?'dia':'dias'}${c.phone?'':' · sem WhatsApp cadastrado'}</small></div>
+  <div class="stack"><a class="btn or wide" data-fsent data-cob="${c.id}" target="_blank" rel="noopener" href="${waLink(c,msgCobranca(c))}">Abrir WhatsApp</a>
+  <button class="btn ink wide" data-act="fnext">Próximo →</button><button class="link" data-act="fnext" style="margin:0 auto">Pular este</button></div>`);
+}
+/* --- cobrar --- */
+let C=null;
+const buildMsg=()=>{const c=getClient(C.id);return C.mode==='extrato'?msgExtrato(c):msgCobranca(c)};
+function openCobrar(id){C={id,mode:'cobranca'};renderCobrar()}
+function syncSend(){const c=getClient(C.id);$('#send').href=waLink(c,$('#msg').value)}
+function renderCobrar(){
+  const c=getClient(C.id);
+  openSheet(`<h2 class="sh-t">Cobrar ${esc(first(c.name))}</h2>
+  <div class="seg"><button data-cm="cobranca" class="${C.mode==='cobranca'?'on':''}">Cobrança</button><button data-cm="extrato" class="${C.mode==='extrato'?'on':''}">Extrato</button></div>
+  <label class="f" for="msg">Mensagem (você pode editar)</label><textarea id="msg" class="input" rows="8"></textarea>
+  ${c.phone?'':'<p class="hint">Sem WhatsApp cadastrado: você escolhe o contato ao abrir.</p>'}
+  <div class="stack"><a id="send" data-cob="${C.id}" class="btn or wide" target="_blank" rel="noopener">Abrir WhatsApp</a></div>
+  <div class="two"><button class="btn" data-copy="msg">Copiar mensagem</button></div>`,()=>{
+    $('#msg').value=buildMsg();syncSend();
+    $('#msg').addEventListener('input',syncSend);
+  });
+}
+
+/* --- ajustes --- */
+function openSettings(){
+  const s=db.settings;
+  openSheet(`<h2 class="sh-t">Ajustes</h2>
+  <button class="btn or wide" id="demo2" style="margin-bottom:6px">Carregar clientes de exemplo</button>
+  <label class="f" for="sn">Nome do seu comércio</label><input id="sn" class="input" value="${esc(s.shop)}" placeholder="Ex.: Padaria Central" maxlength="40">
+  <p class="hint">Aparece no final das mensagens de cobrança.</p>
+  <label class="chk" style="margin-top:14px"><input type="checkbox" id="oc" ${s.openCaixa?'checked':''}> Abrir o app já no caixa (teclado de valor)</label>
+  <p class="err" id="se" hidden></p>
+  <div class="stack"><button class="btn or wide" id="ss">Salvar</button></div>
+  <div class="stack" style="margin-top:26px"><h2>Minha conta</h2><p class="hint" style="margin:-6px 0 0">${esc(loja?loja.pessoa+' · '+loja.nome:'')}</p><button class="btn wide" id="pw">Trocar senha</button><button class="btn wide" id="lo">Sair</button></div>
+  <div class="stack" style="margin-top:26px"><h2>Cópia de segurança</h2>
+    <p class="hint" style="margin:-6px 0 0">Seus dados ficam salvos na sua conta e também neste aparelho. Baixe uma cópia de vez em quando.</p>
+    <button class="btn wide" id="ex">Baixar cópia</button>
+    <label class="btn wide" style="cursor:pointer">Restaurar cópia<input type="file" id="im" accept="application/json,.json" hidden></label>
+    <button class="btn wide" id="wipe">Apagar tudo</button></div>`,()=>{
+    $('#ss').addEventListener('click',()=>{
+      Object.assign(db.settings,{openCaixa:$('#oc').checked,shop:$('#sn').value.trim()});
+      save();closeSheet();route();toast('Ajustes salvos');
+    });
+    $('#pw').addEventListener('click',()=>viewChange(true));
+    $('#lo').addEventListener('click',logout);
+    $('#ex').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='fiado-copia-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+    $('#im').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.clients)||!Array.isArray(o.entries))throw 0;db={clients:o.clients,entries:o.entries,settings:{...DEF,...(o.settings||{})}};save();closeSheet();location.hash='#/';route();toast('Cópia restaurada')}catch(_){const x=$('#se');x.textContent='Esse arquivo não é uma cópia do Fiado.';x.hidden=false}};r.readAsText(f)});
+    const d2=$('#demo2');d2.addEventListener('click',()=>db.clients.length?armed(d2,'Toque de novo: substitui os dados atuais',()=>{closeSheet();location.hash='#/';loadDemo()}):(closeSheet(),location.hash='#/',loadDemo()));
+    const w=$('#wipe');w.addEventListener('click',()=>armed(w,'Toque de novo para apagar tudo',()=>{db={clients:[],entries:[],settings:{...DEF}};save();closeSheet();location.hash='#/';route()}));
+  });
+}
+
+/* --- lançamento (apagar) --- */
+function openEntry(id){
+  const e=db.entries.find(x=>x.id===id);if(!e)return;const c=getClient(e.clientId);
+  openSheet(`<h2 class="sh-t">${e.type==='compra'?'Compra':'Pagamento'} de ${fmt(e.amount)}</h2>
+  <p class="sub" style="margin:-6px 0 8px">${esc(c.name)} · ${when(e.date)}</p>${e.note?`<p>${esc(e.note)}</p>`:''}
+  <label class="f" for="ev">Valor (R$)</label><input id="ev" class="input" inputmode="decimal" autocomplete="off" value="${(e.amount/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}">
+  <div class="stack" style="margin-top:12px"><button class="btn ink wide" id="sv">Salvar valor</button><button class="btn wide" id="de">Apagar lançamento</button></div>`,()=>{
+    $('#sv').addEventListener('click',()=>{const n=Math.round(parseFloat(($('#ev').value||'').replace(/\./g,'').replace(',','.'))*100);if(!(n>0)||n>999999999){$('#ev').focus();return}const old=e.amount;e.amount=n;save();closeSheet();route();toast('Valor corrigido: '+fmt(n),()=>{e.amount=old;save();route()})});
+    const d=$('#de');d.addEventListener('click',()=>armed(d,'Toque de novo para apagar',()=>{db.entries=db.entries.filter(x=>x.id!==id);save();closeSheet();route();toast('Lançamento apagado')}));
+  });
+}
+
+/* --- exemplos --- */
+function loadDemo(){
+  if(db.clients.length){db={clients:[],entries:[],settings:db.settings}}
+  const ago=(n,h)=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(h||8+Math.floor(Math.random()*9),15,0,0);return d.toISOString()};
+  const mk=(name,phone,limit,promise)=>({id:uid(),name,phone,limit,promise,createdAt:ago(40)});
+  const C={
+    maria:mk('Maria Aparecida','11990000001',20000,inDays(-2)),joao:mk('Seu João','11990000002',0,inDays(0)),carlos:mk('Carlos Eduardo','11990000003',15000,inDays(5)),
+    ana:mk('Ana Paula','11990000004',0,null),neide:mk('Dona Neide','11990000005',20000,null),roberto:mk('Roberto Lima','',0,inDays(-6)),
+    lucia:mk('Lúcia Fernandes','11990000006',10000,inDays(3)),pedro:mk('Pedro Henrique','11990000007',0,inDays(-1)),rita:mk('Dona Rita','11990000008',30000,inDays(7)),
+    marcos:mk('Marcos Vinícius','11990000009',0,null),sueli:mk('Sueli Santos','11990000010',15000,inDays(0)),tiago:mk('Tiago Oliveira','11990000011',0,inDays(-9)),
+    bia:mk('Beatriz Souza','11990000012',8000,null),jorge:mk('Seu Jorge','11990000013',25000,inDays(10)),fer:mk('Fernanda Costa','11990000014',12000,inDays(-4)),kleber:mk('Kleber Alves','11990000015',0,inDays(2))};
+  db.clients.push(...Object.values(C));
+  const en=(k,type,amount,days,note)=>db.entries.push({id:uid(),clientId:C[k].id,type,amount,note:note||'',date:ago(days)});
+  en('maria','compra',4590,12,'pão, leite, café');en('maria','compra',3250,6,'frios');en('maria','pagto',2000,3);
+  en('joao','compra',12800,9,'compra do mês');en('joao','pagto',5000,4);
+  en('carlos','compra',6790,2,'lanche da semana');en('carlos','compra',2500,1,'salgados');
+  en('ana','compra',3000,3,'refrigerante');en('ana','pagto',3000,2);
+  en('neide','compra',9800,14,'mercado');en('neide','compra',8840,1,'carne e arroz');
+  en('roberto','compra',7400,14,'gás e água');
+  en('lucia','compra',2200,10,'pão e leite');en('lucia','compra',2200,5,'pão e leite');en('lucia','compra',3100,0,'frios');
+  en('pedro','compra',5600,8,'marmitas');en('pedro','pagto',2000,5);en('pedro','compra',1800,0,'refrigerante');
+  en('rita','compra',14500,13,'compra do mês');en('rita','pagto',14500,7);en('rita','compra',6200,2,'hortifruti');
+  en('marcos','compra',1500,6,'salgado e café');en('marcos','compra',1500,3,'salgado e café');en('marcos','compra',1500,0,'salgado e café');
+  en('sueli','compra',8900,11,'cesta básica');en('sueli','pagto',4000,6);en('sueli','compra',2700,1,'padaria');
+  en('tiago','compra',4200,13,'gás');en('tiago','compra',3500,9,'bebidas');
+  en('bia','compra',1900,4,'pão de queijo');en('bia','pagto',1900,3);en('bia','compra',2400,0,'lanche');
+  en('jorge','compra',11800,12,'churrasco');en('jorge','compra',4300,4,'carvão e bebida');en('jorge','pagto',5000,1);
+  en('fer','compra',6400,7,'padaria e leite');en('fer','compra',3800,3,'marmita');en('fer','pagto',2000,1);
+  en('kleber','compra',2800,5,'lanche');en('kleber','compra',2800,2,'lanche');en('kleber','compra',4500,0,'bebidas');
+  en('maria','pagto',1500,0);en('sueli','pagto',2000,0);en('carlos','pagto',2500,0);
+  save();route();
+}
+
+
+/* ---------- gráfico e listas da tela inicial ---------- */
+state.range='d';
+const short=c=>{const r=c/100;return r>=1000?(r/1000).toFixed(1).replace('.',',').replace(',0','')+'k':String(Math.round(r))};
+function oldestOpen(id){const es=db.entries.filter(e=>e.clientId===id).sort((a,b)=>a.date.localeCompare(b.date));let paid=es.filter(e=>e.type==='pagto').reduce((s,e)=>s+e.amount,0);for(const e of es){if(e.type!=='compra')continue;if(paid>=e.amount){paid-=e.amount;continue}return e.date}return null}
+function chartHTML(){
+  const mode=state.range||'d',B=[],t0=new Date();t0.setHours(0,0,0,0);
+  const MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],DN=['dom','seg','ter','qua','qui','sex','sáb'];
+  let n,idxOf;
+  if(mode==='d'){n=7;for(let i=n-1;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);B.push({lab:i===0?'hoje':DN[d.getDay()],c:0,p:0})}idxOf=df=>df<=6?6-df:-1}
+  else if(mode==='w'){n=4;for(let i=n-1;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i*7-6);B.push({lab:brDate(isoDay(d)),c:0,p:0})}idxOf=df=>df<=27?3-Math.floor(df/7):-1}
+  else{n=6;for(let i=n-1;i>=0;i--){const d=new Date(t0.getFullYear(),t0.getMonth()-i,1);B.push({lab:MN[d.getMonth()],c:0,p:0,y:d.getFullYear(),m:d.getMonth()})}}
+  for(const e of db.entries){const df=dayDiff(e.date);if(df<0)continue;let idx;
+    if(mode==='m'){const d=new Date(e.date);idx=B.findIndex(x=>x.y===d.getFullYear()&&x.m===d.getMonth())}else idx=idxOf(df);
+    if(idx<0)continue;B[idx][e.type==='compra'?'c':'p']+=e.amount}
+  const tc=B.reduce((s,x)=>s+x.c,0),tp=B.reduce((s,x)=>s+x.p,0);
+  const W=340,H=150,top=22,bot=26,pad=6,iw=W-2*pad,ih=H-top-bot,M=Math.max(1,...B.map(x=>Math.max(x.c,x.p))),gw=iw/n,bw=Math.min(24,(gw-10)/2);
+  let svg='';
+  B.forEach((x,i)=>{const cx=pad+gw*i+gw/2;
+    [['c',cx-bw-1,'#FEB05D'],['p',cx+1,'#3BB273']].forEach(([k,bx,fill])=>{const v=x[k];if(!v)return;const h=Math.max(3,v/M*ih),y=top+ih-h;
+      svg+=`<rect x="${bx.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" stroke="#2B2A2A" stroke-width="2"/><text x="${(bx+bw/2).toFixed(1)}" y="${(y-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#2B2A2A">${short(v)}</text>`});
+    svg+=`<text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="${x.lab==='hoje'?700:500}" fill="#2B2A2A">${esc(x.lab)}</text>`});
+  svg+=`<line x1="${pad}" x2="${W-pad}" y1="${top+ih}" y2="${top+ih}" stroke="#2B2A2A" stroke-width="2"/>`;
+  const per=mode==='d'?'nos últimos 7 dias':mode==='w'?'nas últimas 4 semanas':'nos últimos 6 meses';
+  return `<div class="card"><div class="chart-h"><h2>Fiado e recebido</h2><div class="rng">${[['d','Dia'],['w','Semana'],['m','Mês']].map(([k,l])=>`<button class="pc${mode===k?' on':''}" data-range="${k}">${l}</button>`).join('')}</div></div>
+  <div class="leg"><span><i class="sw"></i>Fiado <b>${fmt(tc)}</b></span><span><i class="sw gr"></i>Recebido <b>${fmt(tp)}</b></span></div>
+  ${tc+tp?`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de barras: fiado lançado ${fmt(tc)} e recebido ${fmt(tp)} ${per}">${svg}</svg>`:`<p class="hint" style="text-align:center;padding:24px 0">Sem movimento ${per}.</p>`}</div>`;
+}
+function openPurchases(){
+  const by={},out=[];for(const e of db.entries)(by[e.clientId]=by[e.clientId]||[]).push(e);
+  for(const id in by){const c=getClient(id);if(!c)continue;const es=by[id].sort((a,b)=>a.date.localeCompare(b.date));let paid=es.filter(e=>e.type==='pagto').reduce((s,e)=>s+e.amount,0);
+    for(const e of es){if(e.type!=='compra')continue;const cover=Math.min(paid,e.amount);paid-=cover;out.push({c,e,paid:cover,rest:e.amount-cover})}}
+  return out}
+function hbars(rows,max){return rows.map(r=>`<div class="hb" data-go="${r.id}"><div class="hb-t"><b>${esc(r.name)}</b><span>${r.label}</span></div><div class="hb-b"><i class="${r.bad?'bad':''}" style="width:${r.val>0?Math.max(4,Math.round(r.val/max*100)):0}%"></i></div></div>`).join('')}
+const dn=n=>`${n} ${n===1?'dia':'dias'}`;
+const dmy=iso=>{const d=new Date(iso);return z2(d.getDate())+'/'+z2(d.getMonth()+1)};
+function painelData(){
+  const {bal}=stats(),owing=db.clients.map(c=>({c,b:bal[c.id]||0})).filter(x=>x.b>0),OP=openPurchases();
+  const open=OP.filter(x=>x.rest>0).sort((a,b)=>a.e.date.localeCompare(b.e.date)),seen=new Set(),tempo=[];
+  for(const x of open){if(seen.has(x.c.id))continue;seen.add(x.c.id);tempo.push({id:x.c.id,c:x.c,name:x.c.name,date:x.e.date,days:dayDiff(x.e.date),b:bal[x.c.id]||0})}
+  const ag=[0,0,0,0];for(const x of open){const d=dayDiff(x.e.date);ag[d<=7?0:d<=14?1:d<=30?2:3]+=x.rest}
+  return {owing,OP,old:open[0],tempo,ag}
+}
+const waBtn=c=>`<a class="wa sm" data-cob="${c.id}" href="${esc(waLink(c,msgCobranca(c)))}" target="_blank" rel="noopener" aria-label="Cobrar ${esc(c.name)} pelo WhatsApp">${WA}</a>`;
+function rankRows(rows,max){return rows.map(r=>`<div class="hbr"><div class="hb" data-go="${r.c.id}"><div class="hb-t"><b>${esc(r.c.name)}</b><span>${r.label}</span></div>${r.sub?`<div class="hb-s">${r.sub}</div>`:''}<div class="hb-b"><i class="${r.bad?'bad':''}" style="width:${r.val>0?Math.max(4,Math.round(r.val/max*100)):0}%"></i></div></div>${waBtn(r.c)}</div>`).join('')}
+function viewPainel(){
+  const {owing,OP,old,tempo,ag}=painelData(),o=oldMap();
+  const in7=OP.filter(x=>dayDiff(x.e.date)<=6),f7=in7.reduce((s,x)=>s+x.e.amount,0),p7=in7.reduce((s,x)=>s+x.paid,0),pct7=f7?Math.round(p7/f7*100):0;
+  const tot=ag.reduce((a,b)=>a+b,0),lt=ag[1]+ag[2]+ag[3],lp=tot?Math.round(lt/tot*100):0,nl=dueList().length;
+  const st=!tot?['gn','Sem fiado em aberto']:lp<15?['gn','Fiado sob controle']:lp<35?['or','Atenção: fiado atrasando']:['rd','Você está perdendo dinheiro'];
+  const top=owing.slice().sort((a,b)=>b.b-a.b),tp=tempo;
+  const t1=state.all1?top:top.slice(0,5),t2=state.all2?tp:tp.slice(0,5);
+  const more=(k,n,on)=>n>5?`<button class="link" data-all="${k}" style="display:block;margin:10px auto 0">${on?'Ver menos':'Ver todos ('+n+')'}</button>`:'';
+  const agL=['Até 7 dias','8 a 14 dias','15 a 30 dias','Mais de 30 dias'],agM=Math.max(1,...ag);
+  const al=d=>d>LATE?` <em class="al">${d} dias</em>`:'';
+  app.innerHTML=`
+  <div class="top"><button class="ib" data-act="home">← Voltar</button></div>
+  ${db.entries.length?`
+  <div class="kpi big vd ${st[0]}"><small>${st[1]}</small><div class="n" data-cents="${tot}">${fmt(tot)}</div><div class="sub2">${tot?`é o total que os clientes devem. ${lt>0?`${fmt(lt)} (${lp}%) estão há mais de ${LATE} dias.`:`Nada passou de ${LATE} dias.`}`:'Ninguém está devendo.'}</div>${nl?`<button class="btn wide" data-act="fila" style="margin-top:12px;min-height:46px">Cobrar quem está atrasado (${nl})</button>`:''}</div>
+  <div class="k3">
+    <div class="kpi"><small>Fiado 7 dias</small><div class="n" data-cents="${f7}">${fmt(f7)}</div></div>
+    <div class="kpi"><small>Pago dos 7 dias</small><div class="n" data-cents="${p7}">${fmt(p7)}</div><div class="sub2">${pct7}% do fiado</div></div>
+    <div class="kpi"><small>Mais antiga</small>${old?`<div class="n">${dn(dayDiff(old.e.date))}</div><div class="sub2">${esc(old.c.name)}</div>`:'<div class="n">—</div>'}</div>
+  </div>
+  <div id="chart">${chartHTML()}</div>
+  <div class="card pn"><h2>Há quanto tempo o dinheiro está parado</h2>${hbars(ag.map((v,i)=>({id:'',name:agL[i],val:v,label:fmt(v),bad:i>=1})),agM).replace(/ data-go=""/g,'')}</div>
+  <div class="card pn"><h2>Maiores fiados</h2>${top.length?rankRows(t1.map(x=>({c:x.c,val:x.b,bad:(o[x.c.id]||0)>LATE,label:fmt(x.b)+al(o[x.c.id]||0)})),top[0].b)+more(1,top.length,state.all1):'<p class="hint">Ninguém está devendo.</p>'}</div>
+  <div class="card pn"><h2>Devendo há mais tempo</h2>${tp.length?rankRows(t2.map(x=>({c:x.c,val:x.days,bad:x.days>LATE,label:`${dn(x.days)} · ${fmt(x.b)}`,sub:'Fiado de '+dmy(x.date)})),Math.max(1,tp[0].days))+more(2,tp.length,state.all2):'<p class="hint">Ninguém está devendo.</p>'}</div>`
+  :`<div class="empty"><h2>O painel começa no primeiro fiado</h2><p>Lance um fiado e os dados aparecem aqui.</p></div>`}`;
+  setBar(`<button class="btn ink" data-act="caixa" data-type="compra">Fiado</button><button class="btn gr" data-act="caixa" data-type="pagto">Recebi</button>`);
+}
+
+/* ---------- eventos ---------- */
+function act(a,el){
+  switch(a){
+    case 'home':location.hash='#/';break;
+    case 'painel':location.hash='#/painel';break;
+    case 'settings':openSettings();break;
+        case 'newclient':afterClient=null;openClientForm();break;
+    case 'demo':loadDemo();break;
+    case 'lancar':openLancar();break;
+    case 'quitar':{const m=location.hash.match(/^#\/c\/(.+)$/);if(m)armed(el,'Toque de novo: receber '+fmt(balOf(m[1])),()=>quitar(m[1]))}break;
+    case 'fila':openFila();break;
+    case 'fnext':Q.i++;renderFila();break;
+    case 'fclose':closeSheet();route();break;
+    case 'caixa':openLancar(null,el.dataset.type);break;
+    case 'confirm':commitEntry();break;
+    case 'backval':L.cid=null;L.armed=null;renderEntry();break;
+    case 'compra':case 'pagto':openLancar(el.dataset.id,a);break;
+    case 'edit':{const m=location.hash.match(/^#\/c\/(.+)$/);if(m)openClientForm(m[1])}break;
+    case 'cobrar':{const m=location.hash.match(/^#\/c\/(.+)$/);if(m)openCobrar(m[1])}break;
+    case 'pickother':L.cid=null;L.armed=null;renderPick();break;
+  }
+}
+function onClick(e){
+  if(e.target.closest('[data-stop]'))return;
+  const a=e.target.closest('[data-act]');if(a){act(a.dataset.act,a);return}
+    const rg=e.target.closest('[data-range]');if(rg){state.range=rg.dataset.range;const ch=$('#chart');if(ch){ch.innerHTML=chartHTML();ch.querySelectorAll('.card svg rect').forEach((el,i)=>el.style.setProperty('--i',i))}return}
+  const al=e.target.closest('[data-all]');if(al){const k='all'+al.dataset.all;state[k]=!state[k];const y=window.scrollY;viewPainel();window.scrollTo(0,y);return}
+  const ht=e.target.closest('[data-ht]');if(ht){state.ht=ht.dataset.ht;viewHome();return}
+  const g=e.target.closest('[data-go]');if(g){location.hash='#/c/'+g.dataset.go;return}
+  const h=e.target.closest('[data-e]');if(h){openEntry(h.dataset.e)}
+}
+app.addEventListener('click',onClick);bar.addEventListener('click',onClick);
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-go]')){e.preventDefault();location.hash='#/c/'+e.target.dataset.go}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cob]');if(a){const c=getClient(a.dataset.cob);if(c){c.cobrado=new Date().toISOString();save()}}},true);
+dlg.addEventListener('click',e=>{
+  const t=e.target;
+  const a=t.closest('[data-act]');if(a){act(a.dataset.act,a);return}
+  let x;
+  if((x=t.closest('[data-pick]'))){
+    const id=x.dataset.pick,c=getClient(id);
+    if(!valorL()){L.cid=id;renderEntry();return}
+    L.cid=id;renderConfirm();return}
+  if((x=t.closest('[data-newname]'))){afterClient=cl=>{L.cid=cl.id;if(valorL())commitEntry();else renderEntry()};openClientForm(null,x.dataset.newname);return}
+  if((x=t.closest('[data-type]'))){L.type=x.dataset.type;L.promise=null;L.pk='none';renderEntry();return}
+  if((x=t.closest('[data-k]'))){
+    const k=x.dataset.k;
+    if(k==='del')L.digits=L.digits.slice(0,-1);
+    else if(k==='total'){if(L.cid)L.digits=String(Math.max(balOf(L.cid),0))}
+    else if(L.digits.length+k.length<=9)L.digits=(L.digits+k).replace(/^0+/,'');
+    refreshEntry();return}
+  if((x=t.closest('[data-rep]'))){L.digits=String(+x.dataset.rep);renderEntry();return}
+  if(t.closest('[data-fsent]')){Q.sent++}
+  if((x=t.closest('[data-pr]'))){
+    const k=x.dataset.pr;L.pk=k;L.promise=(k==='none')?null:(k==='date'?null:inDays(parseInt(k,10)));
+    const keep=L.digits;renderEntry();L.digits=keep;refreshEntry();return}
+  if(t.closest('#ok')){if(L.cid)commitEntry();else if(valorL())renderPick();return}
+  if((x=t.closest('[data-cm]'))){C.mode=x.dataset.cm;renderCobrar();return}
+  if((x=t.closest('[data-copy]'))){
+    const txt=$('#msg').value,old=x.textContent;
+    copyText(txt).then(ok=>{x.textContent=ok?'Copiado':'Não consegui copiar';setTimeout(()=>{x.textContent=old},1600)});return}
+});
+dlg.addEventListener('close',()=>{L=L&&null;afterClient=null});
+window.addEventListener('hashchange',()=>{if(!dlg.open)route()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!ready)return;pull().then(ch=>{if(ch&&!dlg.open)route()})});
+
+
+/* ---------- login e sincronização (Supabase) ---------- */
+const SB='https://esvbpaxtrbhvwhgrzytp.supabase.co',SK='sb_publishable_pkg0X-hmXnuX-PJiiNq99w_j-zX0kUf',AK='fiado.auth',DOM='@fiado.amtecnologiabr.com.br',DEFPW='fiado231';
+const slug=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+let au=null,loja=null,ready=false,pushT;
+try{au=JSON.parse(localStorage.getItem(AK))}catch(e){}
+const setAu=a=>{au=a;try{a?localStorage.setItem(AK,JSON.stringify(a)):localStorage.removeItem(AK)}catch(e){}};
+const pack=j=>({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,user:j.user});
+async function sbAuth(path,body,method,tok){
+  const r=await fetch(SB+'/auth/v1/'+path,{method:method||'POST',headers:{apikey:SK,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok){j.status=r.status;throw j}return j}
+async function token(){if(!au)throw {status:401};if(Date.now()>au.exp){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:au.refresh_token});setAu(pack(j))}return au.access_token}
+async function rest(path,opt){opt=opt||{};const t=await token();
+  const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{apikey:SK,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok)throw {status:r.status};const x=await r.text();return x?JSON.parse(x):null}
+const isDirty=()=>localStorage.getItem('fiado.dirty')==='1';
+function schedulePush(){if(!loja)return;clearTimeout(pushT);pushT=setTimeout(push,800)}
+async function push(){if(!loja)return;const at=new Date().toISOString();
+  try{await rest('fiado_dados?on_conflict=loja_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({loja_id:loja.id,data:db,updated_at:at})});
+    localStorage.removeItem('fiado.dirty');localStorage.setItem('fiado.rev',at)}catch(e){}}
+function adopt(d){db={clients:d.clients||[],entries:d.entries||[],settings:{...DEF,...(d.settings||{})}};persist()}
+async function pull(){if(!loja||isDirty())return false;
+  try{const r=await rest('fiado_dados?select=data,updated_at&loja_id=eq.'+loja.id);const m=r&&r[0];
+    if(m&&m.updated_at!==localStorage.getItem('fiado.rev')&&m.data&&Array.isArray(m.data.clients)){adopt(m.data);localStorage.setItem('fiado.rev',m.updated_at);return true}}catch(e){}
+  return false}
+async function sync(){
+  const last=localStorage.getItem('fiado.loja');
+  if(last&&last!==loja.id){db={clients:[],entries:[],settings:{...DEF}};persist();localStorage.removeItem('fiado.rev')}
+  localStorage.setItem('fiado.loja',loja.id);
+  let m=null;try{const r=await rest('fiado_dados?select=data,updated_at&loja_id=eq.'+loja.id);m=r&&r[0]}catch(e){}
+  const has=m&&m.data&&Array.isArray(m.data.clients)&&(m.data.clients.length||(m.data.entries||[]).length);
+  if(has&&!isDirty()){adopt(m.data);localStorage.setItem('fiado.rev',m.updated_at)}
+  else if(db.clients.length||isDirty()){await push()}
+  if(!db.settings.shop){db.settings.shop=loja.nome;persist()}}
+async function logout(){clearTimeout(pushT);if(isDirty())await push();
+  setAu(null);loja=null;ready=false;db={clients:[],entries:[],settings:{...DEF}};
+  ['fiado.v1','fiado.loja','fiado.rev','fiado.dirty'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  closeSheet();viewLogin()}
+
+function viewLogin(){
+  ready=false;setBar('');let last={};try{last=JSON.parse(localStorage.getItem('fiado.last'))||{}}catch(e){}
+  app.innerHTML=`<div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"></div>
+  <h1>Entrar</h1><p class="sub">Informe o comércio, o seu nome e a senha.</p>
+  <form id="lf"><label class="f" for="lc">Nome do comércio</label><input id="lc" class="input" autocomplete="organization" maxlength="60" required value="${esc(last.c||'')}" placeholder="Ex.: Padaria Central">
+  <label class="f" for="ln">Seu nome</label><input id="ln" class="input" autocomplete="username" maxlength="60" required value="${esc(last.n||'')}" placeholder="Ex.: Maria">
+  <label class="f" for="lp">Senha</label><input id="lp" class="input" type="password" autocomplete="current-password" required>
+  <p class="err" id="le" role="alert" hidden></p>
+  <div class="stack"><button class="btn or wide" id="lb" type="submit">Entrar</button></div></form>
+  <p class="hint" style="margin-top:16px">Primeiro acesso? Use a senha inicial que a AM Tecnologia enviou. O app pede para você trocar logo depois.</p>`;
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();
+    const c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#lb');er.hidden=true;
+    if(!slug(c)||!slug(n)){er.textContent='Preencha o comércio e o seu nome.';er.hidden=false;return}
+    b.disabled=true;b.textContent='Entrando...';
+    try{const j=await sbAuth('token?grant_type=password',{email:slug(c)+'.'+slug(n)+DOM,password:p});
+      try{localStorage.setItem('fiado.last',JSON.stringify({c,n}))}catch(_){}
+      setAu(pack(j));afterLogin()}
+    catch(x){er.textContent=x&&x.status===429?'Muitas tentativas. Espere um pouco e tente de novo.':x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';er.hidden=false;b.disabled=false;b.textContent='Entrar'}})}
+
+function viewChange(voluntary){
+  const html=`<h1>${voluntary?'Trocar senha':'Crie sua senha'}</h1><p class="sub">${voluntary?'Escolha uma senha nova.':'Por segurança, troque a senha inicial agora.'}</p>
+  <form id="cf"><label class="f" for="p1">Senha nova (mínimo 6 caracteres)</label><input id="p1" class="input" type="password" autocomplete="new-password" minlength="6" required>
+  <label class="f" for="p2">Repita a senha nova</label><input id="p2" class="input" type="password" autocomplete="new-password" minlength="6" required>
+  <p class="err" id="ce" role="alert" hidden></p><div class="stack"><button class="btn or wide" id="cb" type="submit">Salvar senha</button>${voluntary?'<button class="btn wide" type="button" id="cc">Cancelar</button>':''}</div></form>`;
+  if(voluntary)openSheet(html);else{setBar('');app.innerHTML='<div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"></div>'+html}
+  const cc=$('#cc');if(cc)cc.addEventListener('click',closeSheet);
+  $('#cf').addEventListener('submit',async e=>{e.preventDefault();
+    const a=$('#p1').value,b2=$('#p2').value,er=$('#ce'),b=$('#cb');er.hidden=true;
+    const bad=a.length<6?'A senha precisa ter pelo menos 6 caracteres.':a===DEFPW?'Escolha uma senha diferente da inicial.':a!==b2?'As duas senhas não são iguais.':'';
+    if(bad){er.textContent=bad;er.hidden=false;return}
+    b.disabled=true;b.textContent='Salvando...';
+    try{const u=await sbAuth('user',{password:a,data:{must_change:false}},'PUT',await token());
+      setAu({...au,user:u});if(voluntary){closeSheet();toast('Senha alterada')}else afterLogin()}
+    catch(x){er.textContent=x&&x.error_code==='same_password'?'Escolha uma senha diferente da atual.':'Não consegui salvar. Tente de novo.';er.hidden=false;b.disabled=false;b.textContent='Salvar senha'}})}
+
+async function afterLogin(){
+  if(au.user&&au.user.user_metadata&&au.user.user_metadata.must_change){viewChange(false);return}
+  app.innerHTML='<p class="hint" style="text-align:center;margin-top:40vh">Carregando...</p>';
+  try{const p=await rest('perfis?select=nome,loja_id,lojas(nome)');
+    if(!p||!p[0])throw {status:403};
+    loja={id:p[0].loja_id,nome:p[0].lojas&&p[0].lojas.nome||'',pessoa:p[0].nome};
+    try{localStorage.setItem('fiado.who',JSON.stringify(loja))}catch(_){}}
+  catch(x){if(x&&(x.status===401||x.status===403)){setAu(null);viewLogin();return}
+    try{loja=JSON.parse(localStorage.getItem('fiado.who'))}catch(_){}
+    if(!loja){viewLogin();return}}
+  await sync();ready=true;route();
+  if(db.settings.openCaixa&&(!location.hash||location.hash==='#/'))openLancar(null,'compra')}
+
+(async()=>{
+  load();
+  if(!au){viewLogin();return}
+  try{await token()}catch(x){if(x&&x.status){setAu(null);viewLogin();return}}
+  afterLogin()})();
+
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+})();
+</script>
+</body>
+</html>
