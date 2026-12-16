@@ -13,6 +13,32 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
+@font-face{font-family:'Bricolage Grotesque';font-weight:800;font-style:normal;font-display:swap;src:url(assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:800;font-style:italic;font-display:swap;src:url(assets/fonts/poppins-latin-800-italic.woff2) format("woff2")}
+#auth{position:fixed;inset:0;z-index:99;background:#E4E2DA;overflow:auto;padding:0 18px 28px;display:flex;flex-direction:column;align-items:center;color:#1A1A1A}
+#auth .lan{width:26px;height:48px;flex:none;background:#2F6E4D;border:3px solid #1A1A1A;border-top:0}
+#auth .clip{width:44px;height:26px;flex:none;margin-top:-4px;background:#F1F0EB;border:3px solid #1A1A1A;border-radius:8px;position:relative;z-index:2}
+#auth .box{position:relative;width:100%;max-width:340px;margin-top:-10px;background:#fff;border:3px solid #1A1A1A;border-radius:22px;box-shadow:6px 6px 0 #1A1A1A;padding:30px 22px 20px;display:flex;flex-direction:column;gap:10px}
+#auth .box::before{content:"";position:absolute;left:50%;top:10px;width:56px;height:12px;margin-left:-28px;border-radius:6px;border:2.5px solid #1A1A1A;background:#E4E2DA}
+#auth .logo{width:112px;height:auto;display:block}
+#auth h1{font:800 42px/.95 'Bricolage Grotesque',Rubik,sans-serif;letter-spacing:-.02em;margin:0;color:#1A1A1A}
+#auth h1 .dg{color:#2F6E4D}
+#auth .info{margin:0;font-size:15px;line-height:1.35;color:#1A1A1A}
+#auth label.f{display:flex;flex-direction:column;margin:0}
+#auth .f>span{font:600 13px/1.2 Rubik,sans-serif;color:#1A1A1A}
+#auth input{width:100%;min-height:46px;border:2.5px solid #1A1A1A;border-radius:10px;padding:0 14px;background:#fff;font:400 16px Rubik,sans-serif;margin-top:6px;color:#1A1A1A}
+#auth .pw{position:relative}#auth .pw input{padding-right:48px}
+#auth .eye{position:absolute;right:4px;bottom:3px;width:40px;height:40px;border:0;background:transparent;color:#1A1A1A;display:grid;place-items:center;border-radius:8px;cursor:pointer}
+#auth input:focus-visible,#auth button:focus-visible,#auth a:focus-visible{outline:3px solid #C1A264;outline-offset:2px}
+#auth .note{margin:0;font-size:13px;line-height:1.4;color:#55554D}
+#auth .msg{font-size:14px;font-weight:600;color:#B3261E}#auth .msg:empty{display:none}
+#auth #au-go{min-height:52px;border:2.5px solid #1A1A1A;border-radius:12px;background:#C1A264;color:#1A1A1A;font:700 17px Poppins,sans-serif;box-shadow:4px 4px 0 #1A1A1A;cursor:pointer;transition:transform .15s}
+#auth #au-go:active{transform:translate(2px,2px)}#auth #au-go:disabled{opacity:.6}
+#auth .lnk{display:flex;align-items:center;justify-content:center;min-height:44px;background:none;border:0;font:600 14px Rubik,sans-serif;color:#1A1A1A;text-decoration:underline}
+#auth.kb{padding-bottom:40px}#auth.kb .lan,#auth.kb .clip,#auth.kb .info,#auth.kb .slg{display:none}
+#auth.kb .box{margin-top:14px;padding-top:18px}#auth.kb .logo{width:72px}#auth.kb h1{font-size:26px}
+#auth .slg{margin:22px 0 0;font:italic 800 15px/1.3 Poppins,sans-serif;text-align:center}
 @font-face{font-family:Rubik;font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rubik;font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Rubik;font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-600-normal.woff2) format("woff2")}
@@ -732,29 +758,33 @@ async function logout(){clearTimeout(pushT);if(isDirty())await push();
   ['fiado.v1','fiado.loja','fiado.rev','fiado.dirty'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   closeSheet();viewLogin()}
 
+function killAuth(){const a=document.getElementById('auth');if(a)a.remove()}
 function viewLogin(){
-  ready=false;setBar('');let last={};try{last=JSON.parse(localStorage.getItem('fiado.last'))||{}}catch(e){}
-  app.innerHTML=`<div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"></div>
-  <h1>Entrar</h1><p class="sub">Informe o comércio, o seu nome e a senha.</p>
-  <form id="lf"><label class="f" for="lc">Nome do comércio</label><input id="lc" class="input" autocomplete="organization" maxlength="60" required value="${esc(last.c||'')}" placeholder="Ex.: Padaria Central">
-  <label class="f" for="ln">Seu nome</label><input id="ln" class="input" autocomplete="username" maxlength="60" required value="${esc(last.n||'')}" placeholder="Ex.: Maria">
-  <label class="f" for="lp">Senha</label><input id="lp" class="input" type="password" autocomplete="current-password" required>
-  <p class="err" id="le" role="alert" hidden></p>
-  <div class="stack"><button class="btn or wide" id="lb" type="submit">Entrar</button></div></form>
-  <p class="hint" style="margin-top:16px">Primeiro acesso? Use a senha inicial que a AM Tecnologia enviou. O app pede para você trocar logo depois.</p>`;
+  ready=false;setBar('');app.innerHTML='';let last={};try{last=JSON.parse(localStorage.getItem('fiado.last'))||{}}catch(e){}
+  killAuth();const d=document.createElement('div');d.id='auth';document.body.appendChild(d);
+  const fld=(id,lab,type,ac,pw)=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${pw?'go':'next'}" ${id==='lc'||id==='ln'?'maxlength="60"':''}>`;return `<label class="f"><span>${lab}</span>${pw?`<div class="pw">${i}<button type="button" class="eye" id="au-eye" aria-label="Mostrar senha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`:i}</label>`};
+  d.innerHTML=`<div class="lan"></div><div class="clip"></div><form class="box" id="lf" novalidate><img class="logo" src="assets/am-logo.png" alt="AM Tecnologia"><h1>Fiado<br><span class="dg">Digital</span></h1><p class="info">Quem deve, quanto deve e há quanto tempo, no celular.</p>
+  ${fld('lc','Nome do comércio','text','organization')}${fld('ln','Seu nome','text','username')}${fld('lp','Senha','password','current-password',true)}
+  <div id="au-cf" style="min-height:0"></div><div class="msg" id="le" role="alert"></div><button class="btn" id="au-go" type="submit">Entrar</button>
+  <p class="note">Primeiro acesso? Use a senha inicial que a AM Tecnologia enviou. O app pede para você trocar logo depois.</p>
+  <a class="lnk" target="_blank" rel="noopener" href="https://wa.me/5511944571281?text=${encodeURIComponent('Oi! Preciso de ajuda para entrar no Fiado.')}">Precisa de ajuda? Chame no WhatsApp</a></form><p class="slg">Tecnologia que impulsiona resultados</p>`;
+  $('#lc').value=last.c||'';$('#ln').value=last.n||'';
+  const eye=$('#au-eye');eye.onclick=()=>{const i=$('#lp'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha')};
+  d.addEventListener('focusin',e=>{if(e.target.matches('input'))d.classList.add('kb')});d.addEventListener('focusout',()=>setTimeout(()=>{if(!d.querySelector('input:focus'))d.classList.remove('kb')},120));
   $('#lf').addEventListener('submit',async e=>{e.preventDefault();
-    const c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#lb');er.hidden=true;
-    if(!slug(c)||!slug(n)){er.textContent='Preencha o comércio e o seu nome.';er.hidden=false;return}
-    b.disabled=true;b.textContent='Entrando...';
+    const c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#au-go');er.textContent='';
+    if(!slug(c)||!slug(n)){er.textContent='Preencha o comércio e o seu nome.';return}
+    if(p.length<1){er.textContent='Escreva a senha.';return}
+    b.disabled=true;b.textContent='Um instante...';
     try{const cap=(window.turnstile&&CF_SITEKEY)?window.turnstile.getResponse():'';
       const rr=await fetch(SB+'/functions/v1/entrar',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({comercio:c,nome:n,password:p,captcha:cap})});
       const j=await rr.json().catch(()=>({}));if(!rr.ok){j.status=rr.status;throw j}
       try{localStorage.setItem('fiado.last',JSON.stringify({c,n}))}catch(_){}
-      setAu(pack(j));afterLogin()}
-    catch(x){er.textContent=x&&x.msg&&x.error&&x.error!=='invalid_credentials'?x.msg:x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';er.hidden=false;b.disabled=false;b.textContent='Entrar';if(window.turnstile&&CF_SITEKEY)try{window.turnstile.reset()}catch(_){}}})
-  if(CF_SITEKEY){const h=document.createElement('div');h.className='cf-turnstile';h.style.margin='12px 0 0';$('#le').before(h);const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY});document.head.appendChild(sc)}}
+      setAu(pack(j));killAuth();afterLogin()}
+    catch(x){er.textContent=x&&x.msg&&x.error&&x.error!=='invalid_credentials'?x.msg:x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';b.disabled=false;b.textContent='Entrar';if(window.turnstile&&CF_SITEKEY)try{window.turnstile.reset()}catch(_){}}})
+  if(CF_SITEKEY){const h=$('#au-cf');h.style.minHeight='65px';const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY,language:'pt-br'});document.head.appendChild(sc)}}
 
-function viewChange(voluntary){
+function viewChange(voluntary){killAuth();
   const html=`<h1>${voluntary?'Trocar senha':'Crie sua senha'}</h1><p class="sub">${voluntary?'Escolha uma senha nova.':'Por segurança, troque a senha inicial agora.'}</p>
   <form id="cf"><label class="f" for="p1">Senha nova (mínimo 6 caracteres)</label><input id="p1" class="input" type="password" autocomplete="new-password" minlength="6" required>
   <label class="f" for="p2">Repita a senha nova</label><input id="p2" class="input" type="password" autocomplete="new-password" minlength="6" required>
