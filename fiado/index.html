@@ -223,7 +223,7 @@ const DEF={shop:''};
 let db={clients:[],entries:[],settings:{...DEF}};
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);db={clients:o.clients||[],entries:o.entries||[],settings:{...DEF,...(o.settings||{})}}}}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
-function save(){persist();try{localStorage.setItem('fiado.dirty','1')}catch(e){}schedulePush()}
+function save(){if(readonly){try{toast('Assinatura vencida: não foi possível salvar.')}catch(e){}return}persist();try{localStorage.setItem('fiado.dirty','1')}catch(e){}schedulePush()}
 const getClient=id=>db.clients.find(c=>c.id===id);
 function stats(){const bal={},last={};for(const e of db.entries){bal[e.clientId]=(bal[e.clientId]||0)+(e.type==='compra'?e.amount:-e.amount);if(e.type==='compra'&&(!last[e.clientId]||e.date>last[e.clientId]))last[e.clientId]=e.date}return{bal,last}}
 const balOf=id=>stats().bal[id]||0;
@@ -260,6 +260,10 @@ function todayRows(type){
   if(!es.length)return `<p class="hint" style="text-align:center;margin-top:22px">${type==='compra'?'Nenhum fiado lançado hoje.':'Ninguém pagou fiado hoje ainda.'}</p>`;
   return es.map(e=>{const c=getClient(e.clientId);if(!c)return '';
     return `<div class="row tr" data-go="${c.id}" role="button" tabindex="0"><div class="av">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="sd${type==='pagto'?' g':''}" style="grid-column:3/5">${type==='compra'?'+':'−'} ${fmt(e.amount)}</div></div>`}).join('')}
+function banner(){if(!loja||loja.admin)return '';const d=loja.pago?Math.ceil((new Date(loja.pago)-new Date())/864e5):-1;
+  if(readonly)return '<div class="warn" role="alert" style="margin:0 0 12px">Assinatura vencida. Você pode ver os dados, mas não lançar. Fale com a AM Tecnologia para renovar.</div>';
+  if(loja.teste&&d<=5)return `<div class="chip" style="margin:0 0 12px">Teste grátis: ${d<=1?'termina hoje':'faltam '+d+' dias'}</div>`;
+  if(!loja.teste&&d<=7)return `<div class="chip" style="margin:0 0 12px">Assinatura vence em ${d<=1?'1 dia':d+' dias'}</div>`;return ''}
 function viewHome(){
   const {bal}=stats(),owing=db.clients.filter(c=>(bal[c.id]||0)>0),total=owing.reduce((s,c)=>s+bal[c.id],0);
   const late=lateList(),lateTotal=openPurchases().filter(x=>x.rest>0&&dayDiff(x.e.date)>LATE).reduce((s,x)=>s+x.rest,0);
@@ -267,6 +271,7 @@ function viewHome(){
   const ht=db.clients.length?(state.ht||'c'):'k';
   app.innerHTML=`
   <div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"><div style="display:flex;gap:8px"><button class="ib" data-act="painel" style="padding:0 14px">Painel</button><button class="ib" data-act="settings" style="padding:0 14px">Ajustes</button></div></div>
+  ${banner()}
   <div class="total"><small>Fiado de hoje</small><div class="v" data-cents="${hoje.c}">${fmt(hoje.c)}</div>
     <div class="stats"><div class="stat" data-ht="p" role="button" tabindex="0" style="cursor:pointer"><small>Recebido hoje</small><b class="g" data-cents="${hoje.p}">${fmt(hoje.p)}</b></div></div>
   </div>
@@ -276,7 +281,7 @@ function viewHome(){
   ${db.clients.length>4?'<input id="q" class="input search" type="search" placeholder="Buscar cliente" autocomplete="off">':''}
   <div id="list"></div>`:`<div id="list">${todayRows(ht==='c'?'compra':'pagto')}</div><button class="link" data-ht="k" style="display:block;margin:14px auto 0">Ver todos os clientes (${db.clients.length})</button>`}`;
   if(ht==='k'){const q=$('#q');if(q){q.value=state.q;q.addEventListener('input',()=>{state.q=q.value;fillList()})}fillList()}
-  setBar(`<button class="btn ink" data-act="caixa" data-type="compra">Fiado</button><button class="btn gr" data-act="caixa" data-type="pagto">Recebi</button>`);
+  setBar(readonly?'':`<button class="btn ink" data-act="caixa" data-type="compra">Fiado</button><button class="btn gr" data-act="caixa" data-type="pagto">Recebi</button>`);
 }
 function fillList(){
   const {bal,last}=stats(),q=state.q.trim().toLowerCase(),o=oldMap();
@@ -691,7 +696,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!ready)ret
 /* ---------- login e sincronização (Supabase) ---------- */
 const SB='https://esvbpaxtrbhvwhgrzytp.supabase.co',SK='sb_publishable_pkg0X-hmXnuX-PJiiNq99w_j-zX0kUf',AK='fiado.auth',DOM='@fiado.amtecnologiabr.com.br',DEFPW='fiado231';
 const slug=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-let au=null,loja=null,ready=false,pushT;
+const CF_SITEKEY='';
+let au=null,loja=null,ready=false,pushT,readonly=false;
 try{au=JSON.parse(localStorage.getItem(AK))}catch(e){}
 const setAu=a=>{au=a;try{a?localStorage.setItem(AK,JSON.stringify(a)):localStorage.removeItem(AK)}catch(e){}};
 const pack=j=>({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,user:j.user});
@@ -740,10 +746,13 @@ function viewLogin(){
     const c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#lb');er.hidden=true;
     if(!slug(c)||!slug(n)){er.textContent='Preencha o comércio e o seu nome.';er.hidden=false;return}
     b.disabled=true;b.textContent='Entrando...';
-    try{const j=await sbAuth('token?grant_type=password',{email:slug(c)+'.'+slug(n)+DOM,password:p});
+    try{const cap=(window.turnstile&&CF_SITEKEY)?window.turnstile.getResponse():'';
+      const rr=await fetch(SB+'/functions/v1/entrar',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({comercio:c,nome:n,password:p,captcha:cap})});
+      const j=await rr.json().catch(()=>({}));if(!rr.ok){j.status=rr.status;throw j}
       try{localStorage.setItem('fiado.last',JSON.stringify({c,n}))}catch(_){}
       setAu(pack(j));afterLogin()}
-    catch(x){er.textContent=x&&x.status===429?'Muitas tentativas. Espere um pouco e tente de novo.':x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';er.hidden=false;b.disabled=false;b.textContent='Entrar'}})}
+    catch(x){er.textContent=x&&x.msg&&x.error&&x.error!=='invalid_credentials'?x.msg:x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';er.hidden=false;b.disabled=false;b.textContent='Entrar';if(window.turnstile&&CF_SITEKEY)try{window.turnstile.reset()}catch(_){}}})
+  if(CF_SITEKEY){const h=document.createElement('div');h.className='cf-turnstile';h.style.margin='12px 0 0';$('#le').before(h);const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY});document.head.appendChild(sc)}}
 
 function viewChange(voluntary){
   const html=`<h1>${voluntary?'Trocar senha':'Crie sua senha'}</h1><p class="sub">${voluntary?'Escolha uma senha nova.':'Por segurança, troque a senha inicial agora.'}</p>
@@ -764,13 +773,14 @@ function viewChange(voluntary){
 async function afterLogin(){
   if(au.user&&au.user.user_metadata&&au.user.user_metadata.must_change){viewChange(false);return}
   app.innerHTML='<p class="hint" style="text-align:center;margin-top:40vh">Carregando...</p>';
-  try{const p=await rest('perfis?select=nome,loja_id,lojas(nome)');
+  try{const p=await rest('perfis?select=nome,admin,loja_id,lojas(nome,pago_ate,em_teste)');
     if(!p||!p[0])throw {status:403};
-    loja={id:p[0].loja_id,nome:p[0].lojas&&p[0].lojas.nome||'',pessoa:p[0].nome};
+    loja={id:p[0].loja_id,nome:p[0].lojas&&p[0].lojas.nome||'',pessoa:p[0].nome,admin:!!p[0].admin,pago:p[0].lojas&&p[0].lojas.pago_ate||null,teste:!!(p[0].lojas&&p[0].lojas.em_teste)};
     try{localStorage.setItem('fiado.who',JSON.stringify(loja))}catch(_){}}
   catch(x){if(x&&(x.status===401||x.status===403)){setAu(null);viewLogin();return}
     try{loja=JSON.parse(localStorage.getItem('fiado.who'))}catch(_){}
     if(!loja){viewLogin();return}}
+  readonly=!!(loja&&!loja.admin&&(!loja.pago||new Date(loja.pago)<new Date()));
   await sync();ready=true;route();
   if(db.settings.openCaixa&&(!location.hash||location.hash==='#/'))openLancar(null,'compra')}
 
