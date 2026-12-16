@@ -38,6 +38,9 @@
 #auth .lnk{display:flex;align-items:center;justify-content:center;min-height:44px;background:none;border:0;font:600 14px Rubik,sans-serif;color:#1A1A1A;text-decoration:underline}
 #auth.kb{padding-bottom:40px}#auth.kb .lan,#auth.kb .clip,#auth.kb .info,#auth.kb .slg{display:none}
 #auth.kb .box{margin-top:14px;padding-top:18px}#auth.kb .logo{width:72px}#auth.kb h1{font-size:26px}
+#auth .tabs{display:flex;gap:6px;padding:5px;border:3px solid #1A1A1A;border-radius:13px;background:#F1F0EB}
+#auth .tabs button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#1A1A1A;font:700 15px Poppins,sans-serif;cursor:pointer}
+#auth .tabs button[aria-pressed="true"]{background:#2F6E4D;color:#fff}
 #auth .slg{margin:22px 0 0;font:italic 800 15px/1.3 Poppins,sans-serif;text-align:center}
 @font-face{font-family:Rubik;font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Rubik;font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-latin-500-normal.woff2) format("woff2")}
@@ -517,7 +520,7 @@ function openSettings(){
   <label class="chk" style="margin-top:14px"><input type="checkbox" id="oc" ${s.openCaixa?'checked':''}> Abrir o app já no caixa (teclado de valor)</label>
   <p class="err" id="se" hidden></p>
   <div class="stack"><button class="btn or wide" id="ss">Salvar</button></div>
-  <div class="stack" style="margin-top:26px"><h2>Minha conta</h2><p class="hint" style="margin:-6px 0 0">${esc(loja?loja.pessoa+' · '+loja.nome:'')}</p><button class="btn wide" id="pw">Trocar senha</button><button class="btn wide" id="lo">Sair</button></div>
+  <div class="stack" style="margin-top:26px"><h2>Minha conta</h2><p class="hint" style="margin:-6px 0 0">${esc(loja?loja.pessoa+' · '+loja.nome:'')}</p><button class="btn wide" id="pw">Trocar senha</button>${loja&&loja.admin?'<a class="btn wide" href="admin/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Painel AM (administrador)</a>':''}<button class="btn wide" id="lo">Sair</button></div>
   <div class="stack" style="margin-top:26px"><h2>Cópia de segurança</h2>
     <p class="hint" style="margin:-6px 0 0">Seus dados ficam salvos na sua conta e também neste aparelho. Baixe uma cópia de vez em quando.</p>
     <button class="btn wide" id="ex">Baixar cópia</button>
@@ -762,27 +765,40 @@ function killAuth(){const a=document.getElementById('auth');if(a)a.remove()}
 function viewLogin(){
   ready=false;setBar('');app.innerHTML='';let last={};try{last=JSON.parse(localStorage.getItem('fiado.last'))||{}}catch(e){}
   killAuth();const d=document.createElement('div');d.id='auth';document.body.appendChild(d);
-  const fld=(id,lab,type,ac,pw)=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${pw?'go':'next'}" ${id==='lc'||id==='ln'?'maxlength="60"':''}>`;return `<label class="f"><span>${lab}</span>${pw?`<div class="pw">${i}<button type="button" class="eye" id="au-eye" aria-label="Mostrar senha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`:i}</label>`};
-  d.innerHTML=`<div class="lan"></div><div class="clip"></div><form class="box" id="lf" novalidate><img class="logo" src="assets/am-logo.png" alt="AM Tecnologia"><h1>Fiado<br><span class="dg">Digital</span></h1><p class="info">Quem deve, quanto deve e há quanto tempo, no celular.</p>
-  ${fld('lc','Nome do comércio','text','organization')}${fld('ln','Seu nome','text','username')}${fld('lp','Senha','password','current-password',true)}
-  <div id="au-cf" style="min-height:0"></div><div class="msg" id="le" role="alert"></div><button class="btn" id="au-go" type="submit">Entrar</button>
-  <p class="note">Primeiro acesso? Use a senha inicial que a AM Tecnologia enviou. O app pede para você trocar logo depois.</p>
-  <a class="lnk" target="_blank" rel="noopener" href="https://wa.me/5511944571281?text=${encodeURIComponent('Oi! Preciso de ajuda para entrar no Fiado.')}">Precisa de ajuda? Chame no WhatsApp</a></form><p class="slg">Tecnologia que impulsiona resultados</p>`;
-  $('#lc').value=last.c||'';$('#ln').value=last.n||'';
-  const eye=$('#au-eye');eye.onclick=()=>{const i=$('#lp'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha')};
+  try{fetch(SB+'/functions/v1/visita',{method:'POST',keepalive:true,headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({path:'/',ref:document.referrer||''})}).catch(()=>{})}catch(e){}
+  let mode='in';
+  const fld=(id,lab,type,ac,pw,im)=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" ${im?`inputmode="${im}"`:''} autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${pw?'go':'next'}" ${id==='lc'||id==='ln'?'maxlength="60"':''}>`;return `<label class="f"><span>${lab}</span>${pw?`<div class="pw">${i}<button type="button" class="eye" id="au-eye" aria-label="Mostrar senha"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`:i}</label>`};
+  const draw=(keep={})=>{const up=mode==='up';
+    d.innerHTML=`<div class="lan"></div><div class="clip"></div><form class="box" id="lf" novalidate><img class="logo" src="assets/am-logo.png" alt="AM Tecnologia"><h1>Fiado<br><span class="dg">Digital</span></h1><p class="info">${up?'Crie seu acesso agora e teste grátis por 3 dias.':'Quem deve, quanto deve e há quanto tempo, no celular.'}</p>
+    <div class="tabs"><button type="button" id="au-ti" aria-pressed="${!up}">Entrar</button><button type="button" id="au-tu" aria-pressed="${up}">Criar acesso</button></div>
+    ${fld('lc','Nome do comércio','text','organization')}${fld('ln','Seu nome','text','username')}${up?fld('lw','WhatsApp com DDD','tel','tel',false,'tel'):''}${fld('lp',up?'Crie uma senha (mínimo 6)':'Senha','password',up?'new-password':'current-password',true)}
+    ${up?'<input id="au-x" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">':''}
+    <div id="au-cf" style="min-height:0"></div><div class="msg" id="le" role="alert"></div><button class="btn" id="au-go" type="submit">${up?'Criar meu acesso':'Entrar'}</button>
+    <p class="note">${up?'São 3 dias grátis, sem cartão. Guarde o nome do comércio, o seu nome e a senha: é com eles que você entra.':'Primeiro acesso com a senha inicial da AM? O app pede para você trocar logo depois.'}</p>
+    <a class="lnk" target="_blank" rel="noopener" href="https://wa.me/5511944571281?text=${encodeURIComponent('Oi! Preciso de ajuda com o Fiado.')}">Precisa de ajuda? Chame no WhatsApp</a></form><p class="slg">Tecnologia que impulsiona resultados</p>`;
+    $('#lc').value=keep.c!=null?keep.c:(last.c||'');$('#ln').value=keep.n!=null?keep.n:(last.n||'');
+    const sw=m=>{if(m===mode)return;const k={c:$('#lc').value,n:$('#ln').value};mode=m;draw(k)};
+    $('#au-ti').onclick=()=>sw('in');$('#au-tu').onclick=()=>sw('up');
+    const eye=$('#au-eye');eye.onclick=()=>{const i=$('#lp'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha')};
+    $('#lf').addEventListener('submit',submit);
+    if(CF_SITEKEY){const h=$('#au-cf');h.style.minHeight='65px';const go=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY,language:'pt-br'});if(window.turnstile)go();else{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=go;document.head.appendChild(sc)}}};
   d.addEventListener('focusin',e=>{if(e.target.matches('input'))d.classList.add('kb')});d.addEventListener('focusout',()=>setTimeout(()=>{if(!d.querySelector('input:focus'))d.classList.remove('kb')},120));
-  $('#lf').addEventListener('submit',async e=>{e.preventDefault();
-    const c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#au-go');er.textContent='';
+  async function submit(e){e.preventDefault();
+    const up=mode==='up',c=$('#lc').value.trim(),n=$('#ln').value.trim(),p=$('#lp').value,er=$('#le'),b=$('#au-go'),w=up?$('#lw').value.replace(/\D/g,''):'';er.textContent='';
     if(!slug(c)||!slug(n)){er.textContent='Preencha o comércio e o seu nome.';return}
-    if(p.length<1){er.textContent='Escreva a senha.';return}
+    if(up&&(w.length<10||w.length>13)){er.textContent='Escreva o WhatsApp com DDD, por exemplo 11 91234-5678.';return}
+    if(up?p.length<6:p.length<1){er.textContent=up?'A senha precisa de pelo menos 6 letras ou números.':'Escreva a senha.';return}
+    const cap=(window.turnstile&&CF_SITEKEY)?window.turnstile.getResponse():'';
     b.disabled=true;b.textContent='Um instante...';
-    try{const cap=(window.turnstile&&CF_SITEKEY)?window.turnstile.getResponse():'';
-      const rr=await fetch(SB+'/functions/v1/entrar',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({comercio:c,nome:n,password:p,captcha:cap})});
-      const j=await rr.json().catch(()=>({}));if(!rr.ok){j.status=rr.status;throw j}
+    const post=async(fn,body)=>{const rr=await fetch(SB+'/functions/v1/'+fn,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await rr.json().catch(()=>({}));if(!rr.ok){j.status=rr.status;throw j}return j};
+    try{
+      let j;
+      if(up){const r=await post('cadastrar',{comercio:c,nome:n,whatsapp:w,password:p,captcha:cap,site:$('#au-x').value});j=r.sessao;if(!j){mode='in';draw({c,n});$('#le').textContent='Acesso criado! Toque em Entrar e use a sua senha.';return}}
+      else j=await post('entrar',{comercio:c,nome:n,password:p,captcha:cap});
       try{localStorage.setItem('fiado.last',JSON.stringify({c,n}))}catch(_){}
       setAu(pack(j));killAuth();afterLogin()}
-    catch(x){er.textContent=x&&x.msg&&x.error&&x.error!=='invalid_credentials'?x.msg:x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para entrar.';b.disabled=false;b.textContent='Entrar';if(window.turnstile&&CF_SITEKEY)try{window.turnstile.reset()}catch(_){}}})
-  if(CF_SITEKEY){const h=$('#au-cf');h.style.minHeight='65px';const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY,language:'pt-br'});document.head.appendChild(sc)}}
+    catch(x){er.textContent=x&&x.msg&&x.error&&x.error!=='invalid_credentials'?x.msg:x&&x.status?'Comércio, nome ou senha não conferem.':'Sem internet. Conecte para continuar.';b.disabled=false;b.textContent=up?'Criar meu acesso':'Entrar';if(window.turnstile&&CF_SITEKEY)try{window.turnstile.reset()}catch(_){}}}
+  draw()}
 
 function viewChange(voluntary){killAuth();
   const html=`<h1>${voluntary?'Trocar senha':'Crie sua senha'}</h1><p class="sub">${voluntary?'Escolha uma senha nova.':'Por segurança, troque a senha inicial agora.'}</p>

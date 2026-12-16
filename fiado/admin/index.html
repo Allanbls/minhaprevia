@@ -1,0 +1,87 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F1F0EB"><title>Painel AM · Fiado Digital</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(../assets/fonts/rubik-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url(../assets/fonts/rubik-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(../assets/fonts/rubik-latin-800-normal.woff2) format("woff2")}
+:root{--paper:#F1F0EB;--ink:#1A1A1A;--soft:#55554D;--green:#2F6E4D;--gold:#C1A264;--alert:#9B2D20;--card:#fff}
+*{box-sizing:border-box;margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;padding:0 14px 40px;max-width:760px;margin:0 auto}
+button{font:inherit;cursor:pointer}header{display:flex;align-items:center;gap:10px;padding:16px 0 10px}header img{height:30px}header h1{font:800 20px/1 Rubik,sans-serif;flex:1}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:600;color:var(--ink)}.btn.main{background:var(--green);color:#fff}.btn:disabled{opacity:.5}
+.sts{border:2px solid var(--ink);border-radius:14px;padding:14px;background:var(--card);margin:6px 0 14px;display:flex;gap:12px;align-items:center}.sts b{font-size:18px;display:block}.sts span{font-size:14px;color:var(--soft)}.dot{width:16px;height:16px;border-radius:50%;flex:none;background:var(--green)}.sts.at .dot{background:var(--gold)}.sts.er .dot{background:var(--alert)}
+h2{font:800 14px/1.2 Rubik,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--card)}.k small{display:block;color:var(--soft);font-size:13px}.k b{font:800 28px/1.1 Rubik,sans-serif;display:block;margin-top:2px}.k i{font-style:normal;font-size:12.5px;color:var(--soft)}
+.box{border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:12px}.bars{display:flex;align-items:flex-end;gap:3px;height:96px}.bars div{flex:1;background:var(--green);min-height:2px;border-radius:3px 3px 0 0}.bars div.z{background:#d9d6cc}.leg{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #e3e0d6;align-items:center}.row:first-child{border-top:0}.row small{color:var(--soft);display:block;font-size:13px}.tag{font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;border:1.5px solid var(--ink);white-space:nowrap}.tag.ok{background:#d7e8dd}.tag.at{background:#eadfbd}.tag.er{background:#efcdc7}.tag.n{background:#ecebe5}
+a.wa{color:var(--green);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.vazio{color:var(--soft);font-size:14px}.hide{display:none!important}
+#login{min-height:80vh;display:grid;align-content:center;gap:12px}#login input,.pg input{min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:0 12px;font:inherit;background:#fff;width:100%}#login h1{font:800 28px/1.1 Rubik,sans-serif}#msg{color:var(--alert);min-height:20px;font-size:14px}
+.pg{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:0 0 12px}.pg input{min-height:44px}
+.novo{border:2px solid var(--green);background:#eef5f0;border-radius:14px;padding:12px;margin-bottom:10px}
+</style></head><body>
+<div id="login"><img src="../assets/am-logo.png" alt="AM Tecnologia" style="height:44px;width:auto;justify-self:start"><h1>Painel AM</h1><p class="vazio">Acesso só para administradores.</p>
+<input id="c" placeholder="Nome do comércio" autocomplete="organization"><input id="u" placeholder="Seu nome" autocomplete="username"><input id="p" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn main" id="go">Entrar</button><p id="msg"></p></div>
+<div id="app" class="hide">
+<header><img src="../assets/am-logo.png" alt="AM"><h1>Fiado Digital</h1><button class="btn" id="up">Atualizar</button></header>
+<div id="sts" class="sts"><i class="dot"></i><div><b id="st1">Carregando…</b><span id="st2"></span></div></div>
+<h2>Novos acessos</h2><div id="nv"><p class="vazio">Carregando…</p></div>
+<h2>Clientes e dinheiro</h2><div class="grid" id="kpi"></div>
+<h2>Novos cadastros, 30 dias</h2><div class="box"><div class="bars" id="bars"></div><div class="leg"><span id="l1"></span><span id="l2"></span></div></div>
+<h2>Precisam de atenção</h2><div class="box" id="aten"></div>
+<h2>Todos os comércios</h2><div class="box" id="lojas"></div>
+<h2>Logins de hoje</h2><div class="box" id="lg"></div>
+<h2>Saúde do app</h2><div class="box" id="saude"></div>
+<h2>Visitas à tela de entrada</h2><div class="box" id="vs"></div>
+<p class="vazio" style="margin-top:22px;text-align:center"><button class="btn" id="out">Sair</button></p>
+</div>
+<script>
+var SB='https://esvbpaxtrbhvwhgrzytp.supabase.co',SK='sb_publishable_pkg0X-hmXnuX-PJiiNq99w_j-zX0kUf',APP=location.origin+'/',A=null,VISTOS=null,TZ='America/Sao_Paulo';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function brl(n){return 'R$ '+Number(n||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function save(){try{localStorage.setItem('fiado.admin',JSON.stringify(A))}catch(e){}}
+function show(id){['login','app'].forEach(function(x){$(x).classList.toggle('hide',x!==id)})}
+function sair(){try{localStorage.removeItem('fiado.admin')}catch(e){}A=null;clearInterval(window.__t);location.reload()}
+function rpc(n,b){return fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+A.access_token,'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(function(r){if(r.status===401)throw new Error('401');if(!r.ok)throw new Error('rpc '+r.status);return r.json()})}
+function refresh(){return fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:A.refresh_token})}).then(function(r){if(!r.ok)throw new Error('sessao');return r.json()}).then(function(j){A.access_token=j.access_token;A.refresh_token=j.refresh_token;save()})}
+function call(n,b){return rpc(n,b).catch(function(e){if(e.message==='401')return refresh().then(function(){return rpc(n,b)});throw e})}
+function dt(x){return new Date(x).toLocaleString('pt-BR',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function dia(x){var p=String(x).slice(0,10).split('-');return p[2]+'/'+p[1]}
+function dias(x){return Math.ceil((new Date(x)-new Date())/864e5)}
+function wa(w,msg){w=String(w||'').replace(/\D/g,'');if(w.length<10)return '';return 'https://wa.me/'+(w.length<=11?'55'+w:w)+'?text='+encodeURIComponent(msg)}
+function k(t,v,s){return '<div class="k"><small>'+esc(t)+'</small><b>'+esc(v)+'</b>'+(s?'<i>'+esc(s)+'</i>':'')+'</div>'}
+function slug(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+$('go').onclick=function(){var c=$('c').value.trim(),u=$('u').value.trim(),p=$('p').value,m=$('msg');m.textContent='';if(!slug(c)||!slug(u)||!p){m.textContent='Preencha comércio, nome e senha.';return}
+ $('go').disabled=true;fetch(SB+'/functions/v1/entrar',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({comercio:c,nome:u,password:p})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){$('go').disabled=false;if(x.j&&x.j.error==='limite'){m.textContent=x.j.msg;return}if(!(x.ok&&x.j.access_token)){m.textContent='Comércio, nome ou senha incorretos.';return}A={access_token:x.j.access_token,refresh_token:x.j.refresh_token};save();$('p').value='';start()}).catch(function(){$('go').disabled=false;m.textContent='Sem conexão. Tente de novo.'})};
+$('p').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
+$('out').onclick=sair;$('up').onclick=function(){load()};
+function start(){show('app');load();clearInterval(window.__t);window.__t=setInterval(load,60000)}
+function load(){$('up').disabled=true;
+ Promise.all([call('painel_resumo'),call('painel_lojas'),call('painel_logins').catch(function(){return null}),call('painel_visitas').catch(function(){return null})]).then(function(a){draw(a[0],a[1]);logins(a[2]);visitas(a[3]);novos(a[1]);ping(a[0])}).catch(function(e){if(String(e.message)==='sessao'||e.message==='401'||/rpc 4/.test(e.message)){try{localStorage.removeItem('fiado.admin')}catch(x){}show('login');$('msg').textContent=/rpc 4/.test(e.message)?'Esta conta não é de administrador.':'Entre de novo.'}else{$('st1').textContent='Erro ao carregar';$('st2').textContent='Toque em Atualizar.'}}).then(function(){$('up').disabled=false})}
+function status(r,up){var m=[],lv='',bk=r.ultimo_backup,bkd=bk?Math.floor((new Date()-new Date(bk.criado_em))/864e5):null,ok=bk&&bk.ok&&bkd<=8;
+ if(!up){m.push('o site não respondeu');lv='er'}if(!ok){m.push('backup atrasado');lv=lv||'at'}if(r.bloqueados_ip){m.push(r.bloqueados_ip+' IP(s) bloqueado(s)');lv=lv||'at'}if(r.teste_vencido+r.pagantes_vencidos){m.push((r.teste_vencido+r.pagantes_vencidos)+' acesso(s) vencido(s)');lv=lv||'at'}
+ $('sts').className='sts '+lv;$('st1').textContent=lv==='er'?'Problema agora':lv?'Atenção':'Tudo certo';$('st2').textContent=m.length?m.join(' · '):'Site no ar, backup em dia, sem alertas.'}
+function ping(r){var t=performance.now();fetch(APP+'robots.txt',{mode:'no-cors',cache:'no-store'}).then(function(){var el=$('pg');if(el){el.textContent='respondeu em '+Math.round(performance.now()-t)+' ms';$('pgt').textContent='OK';$('pgt').className='tag ok'}status(r,true)}).catch(function(){var el=$('pg');if(el){el.textContent='não respondeu';$('pgt').textContent='Fora';$('pgt').className='tag er'}status(r,false)})}
+function novos(l){var el=$('nv'),lim=Date.now()-7*864e5,n=l.filter(function(c){return new Date(c.criado).getTime()>lim});
+ if(VISTOS!==null){var novo=n.filter(function(c){return VISTOS.indexOf(c.id)<0});if(novo.length){try{if('Notification' in window&&Notification.permission==='granted')new Notification('Novo acesso no Fiado',{body:novo.map(function(c){return c.nome}).join(', ')})}catch(e){}}}
+ VISTOS=l.map(function(c){return c.id});
+ el.innerHTML=n.length?n.map(function(c){var d=dias(c.pago_ate),lk=wa(c.whatsapp,'Oi! Aqui é da AM Tecnologia. Vi que você criou seu acesso no Fiado Digital. Posso te ajudar a começar?');
+  return '<div class="novo"><div class="row" style="border:0;padding:0"><div><b>'+esc(c.nome)+'</b><small>'+esc((c.pessoas||[]).join(', '))+' · criado '+esc(dt(c.criado))+'</small></div><span class="tag '+(d<0?'er':'at')+'">'+(c.em_teste?(d<0?'Teste vencido':'Teste: '+d+' d'):'Assinante')+'</span></div>'+(lk?'<a class="wa" href="'+lk+'" target="_blank" rel="noopener">Chamar no WhatsApp</a>':'<small class="vazio">sem WhatsApp</small>')+'</div>'}).join(''):'<p class="vazio">Nenhum acesso novo nos últimos 7 dias.</p>';
+ if('Notification' in window&&Notification.permission==='default'){var b=document.createElement('button');b.className='btn';b.textContent='Avisar neste aparelho quando chegar acesso novo';b.onclick=function(){Notification.requestPermission().then(function(){b.remove()})};el.appendChild(b)}}
+function draw(r,l){
+ $('kpi').innerHTML=k('Comércios',r.lojas,r.novos_hoje+' novo(s) hoje')+k('Em teste grátis',r.em_teste,r.teste_vencido+' com teste vencido')+k('Assinantes ativos',r.pagantes_ativos,r.pagantes_vencidos+' vencidos')+k('Recebido em 30 dias',brl(r.receita_30d))+k('Recebido no total',brl(r.receita_total))+k('Fiados lançados hoje',r.lanc_hoje,'em todos os comércios')+k('Fiados na semana',r.lanc_semana,'últimos 7 dias')+k('Fiados no total',r.lanc_total,'desde o começo')+k('Clientes nos cadernos',r.clientes_total,'devedores cadastrados pelos comércios');
+ var mx=Math.max.apply(null,r.novos_30d.map(function(x){return x.n}).concat([1]));$('bars').innerHTML=r.novos_30d.map(function(x){return '<div class="'+(x.n?'':'z')+'" style="height:'+Math.max(2,Math.round(x.n/mx*100))+'%" title="'+dia(x.dia)+': '+x.n+'"></div>'}).join('');$('l1').textContent=dia(r.novos_30d[0].dia);$('l2').textContent='hoje · máx '+mx+'/dia';
+ var at=l.filter(function(c){return c.pago_ate&&dias(c.pago_ate)<=2}).sort(function(a,b){return new Date(a.pago_ate)-new Date(b.pago_ate)});
+ $('aten').innerHTML=at.length?at.map(function(c){var d=dias(c.pago_ate),t=d<0?'<span class="tag er">Venceu há '+(-d)+' d</span>':d===0?'<span class="tag at">Vence hoje</span>':'<span class="tag at">Vence em '+d+' d</span>',lk=wa(c.whatsapp,'Oi! Aqui é da AM Tecnologia, do Fiado Digital. Seu acesso '+(d<0?'venceu':'está para vencer')+'. Posso te ajudar a renovar?');return '<div class="row"><div><b>'+esc(c.nome)+'</b><small>'+(c.em_teste?'teste grátis':'assinante')+'</small></div><div style="text-align:right">'+t+(lk?'<br><a class="wa" href="'+lk+'" target="_blank" rel="noopener">Chamar no WhatsApp</a>':'')+'</div></div>'}).join(''):'<p class="vazio">Ninguém vencendo nos próximos 2 dias.</p>';
+ $('lojas').innerHTML=l.length?l.map(function(c){var d=c.pago_ate?dias(c.pago_ate):null,tg=d===null?'<span class="tag n">Sem data</span>':d<0?'<span class="tag er">Vencido</span>':c.em_teste?'<span class="tag at">Teste · '+d+' d</span>':'<span class="tag ok">Ativo · '+d+' d</span>';
+  return '<div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>'+esc(c.nome)+'</b><small>'+esc((c.pessoas||[]).join(', '))+' · '+(c.lancamentos||0)+' fiados · '+(c.clientes||0)+' clientes'+(c.ultimo_login?' · entrou '+esc(dt(c.ultimo_login)):'')+'</small></div><div style="text-align:right">'+tg+'<br><button class="btn" style="min-height:36px;margin-top:6px" data-pay="'+esc(c.id)+'">Registrar pagamento</button></div><div class="pg hide" id="pg-'+esc(c.id)+'" style="width:100%;padding-top:8px"><input type="number" min="1" max="24" value="1" aria-label="Meses"><input type="number" step="0.01" placeholder="Valor R$" aria-label="Valor"><button class="btn main" data-ok="'+esc(c.id)+'">Salvar</button></div></div>'}).join(''):'<p class="vazio">Nenhum comércio ainda.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll('[data-pay]'),function(b){b.onclick=function(){$('pg-'+b.dataset.pay).classList.toggle('hide')}});
+ Array.prototype.forEach.call(document.querySelectorAll('[data-ok]'),function(b){b.onclick=function(){var box=$('pg-'+b.dataset.ok),i=box.querySelectorAll('input'),m=parseInt(i[0].value,10),v=i[1].value===''?null:parseFloat(i[1].value);if(!(m>=1&&m<=24))return;b.disabled=true;call('registrar_pagamento_loja',{p_loja:b.dataset.ok,p_meses:m,p_valor:v}).then(function(){load()}).catch(function(){b.disabled=false;b.textContent='Erro'})}});
+ var bk=r.ultimo_backup,bkd=bk?Math.floor((new Date()-new Date(bk.criado_em))/864e5):null,bkok=bk&&bk.ok&&bkd<=8;
+ $('saude').innerHTML='<div class="row"><div><b>Backup semanal</b><small>'+(bk?'último há '+bkd+' dia(s) · '+bk.lojas+' comércios · '+(/email/.test(bk.detalhe||'')?'e-mail enviado':'guardado no Supabase'):'ainda não rodou')+'</small></div><span class="tag '+(bkok?'ok':'er')+'">'+(bkok?'OK':'Atenção')+'</span></div><div class="row"><div><b>Site no ar</b><small id="pg">verificando…</small></div><span class="tag n" id="pgt">…</span></div><div class="row"><div><b>Cadastros nas últimas 24h</b><small>tentativas de criar acesso</small></div><b>'+r.cadastros_24h+'</b></div><div class="row"><div><b>IPs bloqueados agora</b><small>5 cadastros na mesma hora</small></div><span class="tag '+(r.bloqueados_ip?'at':'ok')+'">'+r.bloqueados_ip+'</span></div><div class="row"><div><b>Banco de dados</b><small>limite grátis: 500 MB</small></div><b>'+r.banco_mb+' MB</b></div>'}
+function logins(d){var el=$('lg');if(!d){el.innerHTML='<p class="vazio">Não consegui carregar.</p>';return}
+ el.innerHTML='<div class="grid" style="margin-bottom:8px">'+k('Pessoas hoje',d.distintos,'entraram no app')+k('Entradas hoje',d.total,'contando as repetidas')+'</div>'+(d.recentes.length?d.recentes.map(function(x){var gps=x.lat!=null?' · <a href="https://www.google.com/maps?q='+encodeURIComponent(x.lat+','+x.lon)+'" target="_blank" rel="noopener noreferrer" style="color:var(--green)">mapa</a>':'';return '<div class="row"><span><b>'+esc(x.usuario)+'</b>'+(x.admin?' <small>(admin)</small>':'')+'<br><small>'+esc(dt(x.criado_em))+' · '+esc(x.local||'local não identificado')+gps+'</small></span></div>'}).join(''):'<p class="vazio">Nenhum login registrado ainda.</p>')}
+function visitas(d){var el=$('vs');if(!d){el.innerHTML='<p class="vazio">Não consegui carregar.</p>';return}
+ el.innerHTML='<div class="grid">'+k('Agora',d.agora,'últimos 5 minutos')+k('Hoje',d.hoje,'visitantes')+k('7 dias',d.sete,'visitantes')+k('30 dias',d.trinta,'visitantes')+'</div>'}
+try{var s=JSON.parse(localStorage.getItem('fiado.admin'));if(s&&s.refresh_token){A=s;start()}}catch(e){}
+</script></body></html>
