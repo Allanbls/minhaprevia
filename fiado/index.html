@@ -86,11 +86,6 @@ h2{font-weight:800;font-size:1.15rem;letter-spacing:-.02em;line-height:1.2}
 
 .total{background:var(--or);border:var(--b);border-radius:22px;box-shadow:var(--sh);padding:18px 18px 16px;margin-bottom:6px}
 .total.ok{background:var(--green)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
-.duo .total{margin:0;padding:14px 14px 12px;cursor:pointer;min-width:0}
-.duo .total .v{font-size:clamp(1.45rem,7.4vw,1.9rem)}
-.duo .total em{display:block;font-style:normal;font-size:.78rem;font-weight:600;margin-top:4px;opacity:.8}
-.duo .total.sel{outline:3px solid var(--ink);outline-offset:2px}
 .total small{display:block;font-weight:600;font-size:.88rem}
 .total .v{font-style:italic;font-weight:800;font-size:clamp(2.2rem,11vw,3rem);line-height:1.08;letter-spacing:-.03em;margin-top:2px;word-break:break-word}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -178,7 +173,7 @@ label.f{display:block;font-weight:600;font-size:.86rem;margin:16px 0 6px}
 .mini{height:8px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin-top:6px}.mini i{display:block;height:100%;background:var(--or)}
 .pick em{display:block;font-style:normal;font-size:.8rem;font-weight:600;color:var(--red-d)}
 .pick.over{border-color:var(--red-d)}.pick.arm{border-width:3px}
-.stats{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .stat{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px}
 .stat small{display:block;font-size:.8rem;font-weight:600;color:var(--ink-2)}.stat b{font-size:1.05rem;font-weight:700;white-space:nowrap}.stat b.g{color:var(--green-ink)}
 .vd.gn{background:var(--green)}.vd.rd{background:var(--red-d);color:#fff}.vd.rd small{color:#fff}.vd .btn{color:var(--ink)}
@@ -306,11 +301,10 @@ function viewHome(){
   app.innerHTML=`
   <div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"><div style="display:flex;gap:8px"><button class="ib" data-act="painel" style="padding:0 14px">Painel</button><button class="ib" data-act="settings" style="padding:0 14px">Ajustes</button></div></div>
   ${banner()}
-  <div class="duo">
-    <div class="total${ht==='c'?' sel':''}" data-ht="c" role="button" tabindex="0"><small>Fiado hoje</small><div class="v" data-cents="${hoje.c}">${fmt(hoje.c)}</div><em>${hoje.nc} ${hoje.nc===1?'lançamento':'lançamentos'}</em></div>
-    <div class="total ok${ht==='p'?' sel':''}" data-ht="p" role="button" tabindex="0"><small>Recebido hoje</small><div class="v" data-cents="${hoje.p}">${fmt(hoje.p)}</div><em>${hoje.np} ${hoje.np===1?'recebimento':'recebimentos'}</em></div>
+  <div class="total"><small>Total de fiados</small><div class="v" data-cents="${total}">${fmt(total)}</div>
+    <div class="stats"><div class="stat"><small>Fiado de hoje</small><b data-cents="${hoje.c}">${fmt(hoje.c)}</b></div><div class="stat"><small>Recebido hoje</small><b class="g" data-cents="${hoje.p}">${fmt(hoje.p)}</b></div></div>
   </div>
-  ${db.clients.length?(ht==='c'?`<div class="sec"><h2>Fiados de hoje (${hoje.nc})</h2></div>`:`<button class="ib" data-ht="c" style="margin-bottom:10px">← Fiados de hoje</button>${ht==='p'?`<div class="sec"><h2>Recebidos hoje (${hoje.np})</h2></div>`:''}`):''}
+  ${db.clients.length?(ht==='k'?`<button class="ib" data-ht="c" style="margin-bottom:10px">← Fiados de hoje</button>`:`<div class="seg ht"><button data-ht="c" class="${ht==='c'?'on':''}">Fiados hoje (${hoje.nc})</button><button data-ht="p" class="${ht==='p'?'on':''}">Recebidos hoje (${hoje.np})</button></div>`):''}
   ${ht==='k'?`<div id="due"></div>
   <div class="sec"><h2 id="lt">Clientes</h2><button class="ib" data-act="newclient">+ Cliente</button></div>
   ${db.clients.length>4?'<input id="q" class="input search" type="search" placeholder="Buscar cliente" autocomplete="off">':''}
