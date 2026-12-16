@@ -289,7 +289,7 @@ function todayRows(type){
   const es=db.entries.filter(e=>e.type===type&&dayDiff(e.date)===0).sort((a,b)=>b.date.localeCompare(a.date));
   if(!es.length)return `<p class="hint" style="text-align:center;margin-top:22px">${type==='compra'?'Nenhum fiado lançado hoje.':'Ninguém pagou fiado hoje ainda.'}</p>`;
   return es.map(e=>{const c=getClient(e.clientId);if(!c)return '';
-    return `<div class="row tr" data-go="${c.id}" role="button" tabindex="0"><div class="av">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="sd${type==='pagto'?' g':''}" style="grid-column:3/5">${type==='compra'?'+':'−'} ${fmt(e.amount)}</div></div>`}).join('')}
+    return `<div class="row tr" data-go="${c.id}" role="button" tabindex="0"><div class="av">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="sd${type==='pagto'?' g':''}" style="grid-column:3/5">${type==='compra'?'−':'+'} ${fmt(e.amount)}</div></div>`}).join('')}
 const WA_AM='5511944571281';
 const waAM=t=>'https://wa.me/'+WA_AM+'?text='+encodeURIComponent(t);
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
@@ -313,8 +313,8 @@ function viewHome(){
   app.innerHTML=`
   <div class="top"><img src="assets/logo-escura.png" alt="AM Tecnologia"><div style="display:flex;gap:8px"><button class="ib" data-act="painel" style="padding:0 14px">Painel</button><button class="ib" data-act="settings" style="padding:0 14px">Ajustes</button></div></div>
   ${banner()}
-  <div class="total"><small>Fiado de hoje</small><div class="v" data-cents="${hoje.c}">${fmt(hoje.c)}</div>
-    <div class="stats" style="grid-template-columns:1fr"><div class="stat"><small>Recebido hoje</small><b class="g" data-cents="${hoje.p}">${fmt(hoje.p)}</b></div></div>
+  <div class="total"><small>Fiado de hoje</small><div class="v" data-cents="${hoje.c}">${hoje.c?'− ':''}${fmt(hoje.c)}</div>
+    <div class="stats" style="grid-template-columns:1fr"><div class="stat"><small>Recebido hoje</small><b class="g" data-cents="${hoje.p}">${hoje.p?'+ ':''}${fmt(hoje.p)}</b></div></div>
   </div>
   ${db.clients.length?(ht==='k'?`<button class="ib" data-ht="c" style="margin-bottom:10px">← Fiados de hoje</button>`:`<div class="seg ht"><button data-ht="c" class="${ht==='c'?'on':''}">Fiados hoje (${hoje.nc})</button><button data-ht="p" class="${ht==='p'?'on':''}">Recebidos hoje (${hoje.np})</button></div>`):''}
   ${ht==='k'?`<div id="due"></div>
@@ -353,7 +353,7 @@ function viewClient(id){
     ${b>0&&days>0?`<div class="chips"><span class="chip${days>LATE?' bad':''}">Devendo há ${days} ${days===1?'dia':'dias'}</span>${c.cobrado?`<span class="chip">${cobTxt(c)}</span>`:''}</div>`:''}</div>
   ${b>0?`<div class="stack"><button class="btn ink wide" data-act="cobrar">Cobrar no WhatsApp</button><button class="btn gr wide" data-act="quitar">Recebi tudo, ${fmt(b)}</button></div>`:''}
   <div class="sec"><h2>Histórico</h2></div>
-  ${es.length?`<p class="hint" style="margin:0 0 4px">* Toque em um lançamento para corrigir o valor ou apagar.</p><ul class="hist">${es.map(e=>`<li data-e="${e.id}"><b>${e.type==='compra'?'Fiado':'Pagamento'}</b><span class="v ${e.type}">${e.type==='compra'?'+':'−'} ${fmt(e.amount)}</span><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></li>`).join('')}</ul>`:'<p class="hint">Nenhum lançamento ainda.</p>'}`;
+  ${es.length?`<p class="hint" style="margin:0 0 4px">* Toque em um lançamento para corrigir o valor ou apagar.</p><ul class="hist">${es.map(e=>`<li data-e="${e.id}"><b>${e.type==='compra'?'Fiado':'Pagamento'}</b><span class="v ${e.type}">${e.type==='compra'?'−':'+'} ${fmt(e.amount)}</span><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></li>`).join('')}</ul>`:'<p class="hint">Nenhum lançamento ainda.</p>'}`;
   setBar(`<button class="btn ink" data-act="compra" data-id="${id}">Fiado</button><button class="btn gr" data-act="pagto" data-id="${id}">Recebi</button>`);
 }
 
@@ -366,9 +366,9 @@ function motion(root){
   root.querySelectorAll('.total,.card,.kpi').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));
   root.querySelectorAll('.card svg rect').forEach((el,i)=>el.style.setProperty('--i',i));
   root.querySelectorAll('[data-cents]').forEach(el=>{
-    const to=+el.dataset.cents;if(!to)return;const t0=performance.now(),D=400;
-    const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(to*e));if(k<1)requestAnimationFrame(step);else{el.textContent=fmt(to);el.classList.add('num-done')}};
-    el.textContent=fmt(0);requestAnimationFrame(step)});
+    const to=+el.dataset.cents;if(!to)return;const t0=performance.now(),D=400,pre=(el.textContent.match(/^[−+]\s/)||[''])[0];
+    const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(Math.round(to*e));if(k<1)requestAnimationFrame(step);else{el.textContent=pre+fmt(to);el.classList.add('num-done')}};
+    el.textContent=pre+fmt(0);requestAnimationFrame(step)});
 }
 function route(){
   if(!ready)return;
