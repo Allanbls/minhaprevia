@@ -729,11 +729,13 @@ const CF_SITEKEY='';
 let au=null,loja=null,ready=false,pushT,readonly=false;
 try{au=JSON.parse(localStorage.getItem(AK))}catch(e){}
 const setAu=a=>{au=a;try{a?localStorage.setItem(AK,JSON.stringify(a)):localStorage.removeItem(AK)}catch(e){}};
-const pack=j=>({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,user:j.user});
+const SESSAO_MS=6*3600*1000;
+const pack=(j,at)=>({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+Math.max(60,(j.expires_in||3600)-60)*1000,user:j.user,at:at||Date.now()});
+if(au&&!au.at){au.at=Date.now();try{localStorage.setItem(AK,JSON.stringify(au))}catch(e){}}
 async function sbAuth(path,body,method,tok){
   const r=await fetch(SB+'/auth/v1/'+path,{method:method||'POST',headers:{apikey:SK,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok){j.status=r.status;throw j}return j}
-async function token(){if(!au)throw {status:401};if(Date.now()>au.exp){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:au.refresh_token});setAu(pack(j))}return au.access_token}
+async function token(){if(!au)throw {status:401};if(Date.now()>au.exp){const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:au.refresh_token});setAu(pack(j,au.at))}return au.access_token}
 async function rest(path,opt){opt=opt||{};const t=await token();
   const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{apikey:SK,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
   if(!r.ok)throw {status:r.status};const x=await r.text();return x?JSON.parse(x):null}
@@ -756,6 +758,10 @@ async function sync(){
   if(has&&!isDirty()){adopt(m.data);localStorage.setItem('fiado.rev',m.updated_at)}
   else if(db.clients.length||isDirty()){await push()}
   if(!db.settings.shop){db.settings.shop=loja.nome;persist()}}
+const sessaoVenceu=()=>!!(au&&au.at&&Date.now()-au.at>SESSAO_MS);
+async function expira(){clearTimeout(pushT);if(isDirty()){try{await push()}catch(e){}}
+  if(isDirty()){setAu(null);ready=false;closeSheet();viewLogin();return}
+  await logout()}
 async function logout(){clearTimeout(pushT);if(isDirty())await push();
   setAu(null);loja=null;ready=false;db={clients:[],entries:[],settings:{...DEF}};
   ['fiado.v1','fiado.loja','fiado.rev','fiado.dirty'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
@@ -833,9 +839,11 @@ async function afterLogin(){
 (async()=>{
   load();
   if(!au){viewLogin();return}
+  if(sessaoVenceu()){await expira();return}
   try{await token()}catch(x){if(x&&x.status){setAu(null);viewLogin();return}}
   afterLogin()})();
 
+setInterval(()=>{if(ready&&sessaoVenceu())expira()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&sessaoVenceu())expira()});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 })();
 </script>
