@@ -151,6 +151,7 @@ label.f{display:block;font-weight:600;font-size:.86rem;margin:16px 0 6px}
 .amt{background:var(--ink);color:var(--or);border:var(--b);border-radius:18px;padding:10px 18px;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;font-style:italic;font-weight:800;font-size:2.7rem;line-height:1.15;letter-spacing:-.03em;margin:12px 0 6px;overflow:hidden}
 .amt span{font-size:1.1rem;font-style:normal;font-weight:600;letter-spacing:0}
 .cf{border:3px solid var(--ink);border-radius:18px;background:#fff;margin:6px 0 12px;overflow:hidden}.cf>div{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:2px solid var(--soft)}.cf span{font-weight:600}.cf b{font-size:1.15rem}.cf .gg{color:var(--green-ink)}.cf .nw{background:var(--or);border-bottom:0}.cf .nw b{font-size:1.4rem}
+.inst{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;margin:0 0 12px;display:grid;gap:4px;font-size:.88rem}.inst b{font-size:.95rem}.inst div{display:flex;gap:10px;align-items:center;margin-top:4px}.inst .ib{height:38px;padding:0 14px}
 .warn{background:#fff;border:2px solid var(--red-d);color:var(--red-d);border-radius:14px;padding:10px 12px;font-weight:600;font-size:.88rem;text-align:center;margin:6px 0}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
 .k{font:600 1.4rem/1 Rubik,sans-serif;height:50px;border:2px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer}
@@ -261,7 +262,7 @@ const balOf=id=>stats().bal[id]||0;
 function sign(){const s=db.settings.shop;return s?`\n\nObrigado! ${s}`:'\n\nObrigado!'}
 function msgCobranca(c){const b=balOf(c.id),d=oldMap()[c.id]||0;
   let t=`Oi, ${first(c.name)}! Tudo bem? `;
-  t+=d>7?`Passando para lembrar do seu fiado de ${fmt(b)}, que está em aberto há ${d} dias. Consegue acertar hoje?`:`Passando para lembrar do seu saldo de ${fmt(b)} no fiado.`;
+  t+=d>14?`Seu fiado de ${fmt(b)} está em aberto há ${d} dias. Preciso que a gente acerte isso esta semana. Qual dia você consegue passar aqui?`:d>7?`Passando para lembrar do seu fiado de ${fmt(b)}, que está em aberto há ${d} dias. Consegue acertar hoje?`:`Passando para lembrar do seu saldo de ${fmt(b)} no fiado. Quando puder, é só passar aqui.`;
   return t+sign()}
 function msgExtrato(c){const b=balOf(c.id);const es=db.entries.filter(e=>e.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
   let t=`Extrato do fiado de ${c.name}\nSaldo: ${fmt(b)}\n`;
@@ -289,10 +290,21 @@ function todayRows(type){
   if(!es.length)return `<p class="hint" style="text-align:center;margin-top:22px">${type==='compra'?'Nenhum fiado lançado hoje.':'Ninguém pagou fiado hoje ainda.'}</p>`;
   return es.map(e=>{const c=getClient(e.clientId);if(!c)return '';
     return `<div class="row tr" data-go="${c.id}" role="button" tabindex="0"><div class="av">${esc(initials(c.name))}</div><div class="nm"><b>${esc(c.name)}</b><small>${when(e.date)}${e.note?' · '+esc(e.note):''}</small></div><div class="sd${type==='pagto'?' g':''}" style="grid-column:3/5">${type==='compra'?'+':'−'} ${fmt(e.amount)}</div></div>`}).join('')}
-function banner(){if(!loja||loja.admin)return '';const d=loja.pago?Math.ceil((new Date(loja.pago)-new Date())/864e5):-1;
-  if(readonly)return '<div class="warn" role="alert" style="margin:0 0 12px">Assinatura vencida. Você pode ver os dados, mas não lançar. Fale com a AM Tecnologia para renovar.</div>';
-  if(loja.teste&&d<=5)return `<div class="chip" style="margin:0 0 12px">Teste grátis: ${d<=1?'termina hoje':'faltam '+d+' dias'}</div>`;
-  if(!loja.teste&&d<=7)return `<div class="chip" style="margin:0 0 12px">Assinatura vence em ${d<=1?'1 dia':d+' dias'}</div>`;return ''}
+const WA_AM='5511944571281';
+const waAM=t=>'https://wa.me/'+WA_AM+'?text='+encodeURIComponent(t);
+let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+const isApp=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+function instBox(){let off=false;try{off=localStorage.getItem('fiado.inst')==='1'}catch(_){}
+  if(off||isApp()||!loja)return '';
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const how=dip?'Instale o app para abrir direto da tela inicial, como qualquer outro aplicativo.':ios?'Toque em Compartilhar (o quadrado com a seta) e depois em Adicionar à Tela de Início.':'Abra o menu do navegador (os três pontinhos) e toque em Adicionar à tela inicial.';
+  return `<div class="inst"><b>Coloque o Fiado na tela inicial</b><span>${how}</span><div>${dip?'<button class="ib" data-inst="go">Instalar</button>':''}<button class="link" data-inst="no">Agora não</button></div></div>`}
+function banner(){if(!loja||loja.admin)return '';const d=loja.pago?Math.ceil((new Date(loja.pago)-new Date())/864e5):-1;const nm=loja.nome||'meu comércio';
+  const ass=t=>`<a class="ib" style="display:inline-flex;align-items:center;margin-top:8px;color:var(--ink);text-decoration:none" href="${esc(waAM(t))}" target="_blank" rel="noopener">Assinar pelo WhatsApp</a>`;
+  if(readonly)return `<div class="warn" role="alert" style="margin:0 0 12px">Seu acesso venceu. Você pode ver os dados, mas não lançar.<br>${ass('Oi! Sou do '+nm+'. Meu acesso ao Fiado venceu e quero assinar.')}</div>`;
+  if(loja.teste&&d<=2)return `<div class="warn" role="alert" style="margin:0 0 12px">Teste grátis: ${d<=1?'termina hoje':'faltam '+d+' dias'}. Assine para não perder o acesso.<br>${ass('Oi! Sou do '+nm+'. Quero assinar o Fiado antes do teste acabar.')}</div>`+instBox();
+  if(!loja.teste&&d<=3)return `<div class="warn" role="alert" style="margin:0 0 12px">Sua assinatura vence ${d<=1?'hoje ou amanhã':'em '+d+' dias'}.<br>${ass('Oi! Sou do '+nm+'. Quero renovar a assinatura do Fiado.')}</div>`+instBox();
+  return instBox()}
 function viewHome(){
   const {bal}=stats(),owing=db.clients.filter(c=>(bal[c.id]||0)>0),total=owing.reduce((s,c)=>s+bal[c.id],0);
   const late=lateList(),lateTotal=openPurchases().filter(x=>x.rest>0&&dayDiff(x.e.date)>LATE).reduce((s,x)=>s+x.rest,0);
@@ -689,7 +701,7 @@ function onClick(e){
 }
 app.addEventListener('click',onClick);bar.addEventListener('click',onClick);
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-go]')){e.preventDefault();location.hash='#/c/'+e.target.dataset.go}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-cob]');if(a){const c=getClient(a.dataset.cob);if(c){c.cobrado=new Date().toISOString();save()}}},true);
+document.addEventListener('click',e=>{const i=e.target.closest('[data-inst]');if(i){if(i.dataset.inst==='go'&&dip){dip.prompt();dip=null}else{try{localStorage.setItem('fiado.inst','1')}catch(_){}}viewHome();return}const a=e.target.closest('[data-cob]');if(a){const c=getClient(a.dataset.cob);if(c){c.cobrado=new Date().toISOString();save()}}},true);
 dlg.addEventListener('click',e=>{
   const t=e.target;
   const a=t.closest('[data-act]');if(a){act(a.dataset.act,a);return}
@@ -781,11 +793,20 @@ function viewLogin(){
     ${up?'<input id="au-x" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">':''}
     <div id="au-cf" style="min-height:0"></div><div class="msg" id="le" role="alert"></div><button class="btn" id="au-go" type="submit">${up?'Criar meu acesso':'Entrar'}</button>
     <p class="note">${up?'São 3 dias grátis, sem cartão. Guarde o nome do comércio, o seu nome e a senha: é com eles que você entra.':'Primeiro acesso com a senha inicial da AM? O app pede para você trocar logo depois.'}</p>
-    <a class="lnk" target="_blank" rel="noopener" href="https://wa.me/5511944571281?text=${encodeURIComponent('Oi! Preciso de ajuda com o Fiado.')}">Precisa de ajuda? Chame no WhatsApp</a></form><p class="slg">Tecnologia que impulsiona resultados</p>`;
+    ${up?'':'<button type="button" class="lnk" id="au-fg" style="background:none;border:0;cursor:pointer;font:inherit;width:100%">Esqueci minha senha</button>'}<a class="lnk" id="au-wa" target="_blank" rel="noopener" href="https://wa.me/5511944571281?text=${encodeURIComponent('Oi! Preciso de ajuda com o Fiado.')}">Precisa de ajuda? Chame no WhatsApp</a></form><p class="slg">Tecnologia que impulsiona resultados</p>`;
     $('#lc').value=keep.c!=null?keep.c:(last.c||'');$('#ln').value=keep.n!=null?keep.n:(last.n||'');
     const sw=m=>{if(m===mode)return;const k={c:$('#lc').value,n:$('#ln').value};mode=m;draw(k)};
     $('#au-ti').onclick=()=>sw('in');$('#au-tu').onclick=()=>sw('up');
     const eye=$('#au-eye');eye.onclick=()=>{const i=$('#lp'),sh=i.type==='password';i.type=sh?'text':'password';eye.setAttribute('aria-label',sh?'Esconder senha':'Mostrar senha')};
+    const fg=$('#au-fg');if(fg)fg.onclick=async()=>{const c=$('#lc').value.trim(),n=$('#ln').value.trim(),er=$('#le');er.textContent='';
+      if(!slug(c)||!slug(n)){er.textContent='Escreva o nome do comércio e o seu nome e toque em Esqueci minha senha.';return}
+      fg.disabled=true;fg.textContent='Enviando...';
+      try{const rr=await fetch(SB+'/functions/v1/senha',{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify({acao:'pedir',comercio:c,nome:n,site:''})});const j=await rr.json().catch(()=>({}));
+        if(!rr.ok)throw j;
+        er.style.color='var(--green-ink,#1c6b45)';er.textContent='Pedido enviado. Avise a AM no WhatsApp para liberar. Depois, entre com a senha fiado231 e crie uma nova.';
+        const w=$('#au-wa');w.textContent='Avisar a AM no WhatsApp';w.href='https://wa.me/5511944571281?text='+encodeURIComponent('Oi! Esqueci a senha do Fiado. Comércio: '+c+', nome: '+n+'.')}
+      catch(x){er.textContent=x&&x.msg?x.msg:'Sem internet. Conecte para continuar.'}
+      fg.disabled=false;fg.textContent='Esqueci minha senha'};
     $('#lf').addEventListener('submit',submit);
     if(CF_SITEKEY){const h=$('#au-cf');h.style.minHeight='65px';const go=()=>window.turnstile.render(h,{sitekey:CF_SITEKEY,language:'pt-br'});if(window.turnstile)go();else{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=go;document.head.appendChild(sc)}}};
   d.addEventListener('focusin',e=>{if(e.target.matches('input'))d.classList.add('kb')});d.addEventListener('focusout',()=>setTimeout(()=>{if(!d.querySelector('input:focus'))d.classList.remove('kb')},120));
