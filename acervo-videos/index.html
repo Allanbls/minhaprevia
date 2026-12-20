@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Acervo de Vídeos</title>
-<meta name="description" content="Vídeos oficiais da Igreja de Jesus Cristo dos Santos dos Últimos Dias para assistir e compartilhar. Área separada para a Primária.">
+<meta name="description" content="Vídeos oficiais da Igreja de Jesus Cristo dos Santos dos Últimos Dias para assistir e compartilhar, em catálogo ou deslizando. Área separada para a Primária.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0C557B">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<a class="skip" href="#feed">Ir para os vídeos</a>
+<a class="skip" href="#catalogo">Ir para os vídeos</a>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="./" aria-label="Acervo de Vídeos, início"><svg viewBox="0 0 120 150" aria-hidden="true" focusable="false"><defs><clipPath id="am"><path d="M2 150 V60 A58 58 0 0 1 118 60 V150 Z"/></clipPath></defs><g clip-path="url(#am)"><rect width="120" height="150" fill="#0C557B"/><polygon points="60,60 -80.0,60.0 -71.6,12.1" fill="#FFD747"/><polygon points="60,60 -71.6,12.1 -47.2,-30.0" fill="#FFFBF3"/><polygon points="60,60 -47.2,-30.0 -10.0,-61.2" fill="#FFD747"/><polygon points="60,60 -10.0,-61.2 35.7,-77.9" fill="#FFFBF3"/><polygon points="60,60 35.7,-77.9 84.3,-77.9" fill="#FFD747"/><polygon points="60,60 84.3,-77.9 130.0,-61.2" fill="#FFFBF3"/><polygon points="60,60 130.0,-61.2 167.2,-30.0" fill="#FFD747"/><polygon points="60,60 167.2,-30.0 191.6,12.1" fill="#FFFBF3"/><polygon points="60,60 191.6,12.1 200.0,60.0" fill="#FFD747"/><polygon points="0,60 0,150 40,150 36,60" fill="#01B2CE"/><polygon points="120,60 120,150 80,150 84,60" fill="#01B2CE"/><polygon points="36,60 40,150 52,150 48,62" fill="#0381A3"/><polygon points="84,60 80,150 68,150 72,62" fill="#0381A3"/><polygon points="48,62 52,150 68,150 72,62 60,60" fill="#FFE6AC"/><g stroke="#2A3A41" stroke-width="1.6" fill="none" stroke-linejoin="round"><line x1="36" y1="60" x2="40" y2="150"/><line x1="48" y1="62" x2="52" y2="150"/><line x1="84" y1="60" x2="80" y2="150"/><line x1="72" y1="62" x2="68" y2="150"/></g><ellipse cx="12" cy="148" rx="26" ry="16" fill="#8FB82F"/><ellipse cx="108" cy="148" rx="26" ry="16" fill="#8FB82F"/><circle cx="60" cy="60" r="19" fill="#FFD747" stroke="#2A3A41" stroke-width="1.6"/><circle cx="60" cy="60" r="12" fill="#FFFBF3"/></g><path d="M2 150 V60 A58 58 0 0 1 118 60 V150 Z" fill="none" stroke="#2A3A41" stroke-width="3"/></svg><span>Acervo de Vídeos</span></a>
@@ -25,8 +25,33 @@
     <button type="button" class="area" id="a-prim" aria-pressed="false">Primária</button>
   </nav>
 </header>
-<div class="chips" id="chips" role="group" aria-label="Filtrar por tema"></div>
-<main id="feed" class="feed" tabindex="-1" aria-live="off"></main>
+<nav class="modos" aria-label="Modo de ver">
+  <button type="button" class="modo" id="m-cat" aria-pressed="true">Catálogo</button>
+  <button type="button" class="modo" id="m-des" aria-pressed="false">Deslizar</button>
+</nav>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por tema" hidden></div>
+<main id="catalogo" class="catalogo" tabindex="-1"></main>
+<main id="feed" class="feed" tabindex="-1" hidden></main>
+
+<section class="detalhe" id="detalhe" hidden role="dialog" aria-modal="true" aria-label="Assistir vídeo">
+  <div class="det-topo"><button type="button" class="voltar" id="d-voltar">&larr; Voltar</button></div>
+  <div class="det-corpo" id="d-corpo">
+    <div class="det-player" id="d-player"></div>
+    <div class="det-info">
+      <span class="tag" id="d-tag"></span>
+      <h2 id="d-titulo"></h2>
+      <p class="desc" id="d-desc"></p>
+      <a class="oficial" id="d-oficial" target="_blank" rel="noopener">Ver no site oficial da Igreja</a>
+      <div class="acoes">
+        <button type="button" class="btn" id="d-comp"></button>
+        <button type="button" class="btn curtir" id="d-cur" aria-pressed="false" aria-label="Curtir"></button>
+      </div>
+      <button type="button" class="btn btn-borda" id="d-des">Deslizar vídeos a partir daqui</button>
+    </div>
+    <div class="det-mais"><h3 id="d-mais-t"></h3><div class="fila" id="d-mais"></div></div>
+  </div>
+</section>
+
 <div class="dica" id="dica" hidden>Deslize para cima para o próximo vídeo</div>
 <div class="folha" id="folha" hidden role="dialog" aria-modal="true" aria-labelledby="folha-t">
   <div class="folha-in">
