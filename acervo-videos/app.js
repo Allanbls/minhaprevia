@@ -42,7 +42,7 @@
   }
   function urlVideo(h) {
     var c = navigator.connection || {};
-    var bom = !c.saveData && (c.effectiveType === '4g' || !c.effectiveType) && (c.downlink == null || c.downlink >= 6);
+    var bom = !c.saveData && (c.type === 'wifi' || (c.effectiveType === '4g' && c.downlink >= 12) || (!c.effectiveType && !/Mobi|Android|iPhone/i.test(navigator.userAgent)));
     return 'https://binary-lookup.churchofjesuschrist.org/v1/assets/' + h + '/' + (bom ? '720' : '360') + '/default.mp4';
   }
   function poster(h, w) { return OFICIAL + '/imgs/' + h + '/full/' + (w || 640) + ',/0/default'; }
@@ -62,14 +62,14 @@
     v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
     v.preload = 'auto'; v.muted = !S.som;
     v.addEventListener('timeupdate', function () {
-      if (!v.duration) return;
+      if (v !== S.video || !v.duration) return;
       if (S.barra) S.barra.style.width = (v.currentTime / v.duration * 100) + '%';
       var agora = Date.now();
       if (S.item && agora - S.ultimoSalvo > 3000) { S.ultimoSalvo = agora; salvarProg(S.item, v.currentTime, v.duration); }
     });
-    v.addEventListener('ended', function () { if (S.item) { delete S.prog[S.item.id]; gravar('acervo.prog', S.prog); } fim(); });
-    v.addEventListener('error', function () { marcarFalha(true); });
-    v.addEventListener('playing', function () { marcarFalha(false); if (S.atual) S.atual.classList.remove('pausado'); });
+    v.addEventListener('ended', function () { if (v !== S.video) return; if (S.item) { delete S.prog[S.item.id]; gravar('acervo.prog', S.prog); } fim(); });
+    v.addEventListener('error', function () { if (v === S.video && v.getAttribute('src')) marcarFalha(true); });
+    v.addEventListener('playing', function () { if (v !== S.video) return; marcarFalha(false); if (S.atual) S.atual.classList.remove('pausado'); });
     return v;
   }
   function marcarFalha(on) {
@@ -91,6 +91,7 @@
     });
   }
   function parar() {
+    if (S.pre) { try { S.pre.pause(); } catch (e) {} }
     if (S.video) { S.video.pause(); if (S.item && S.video.duration) salvarProg(S.item, S.video.currentTime, S.video.duration); }
   }
   function montar(container, it, comControles, retomar) {
@@ -277,7 +278,20 @@
     var im = el('img', 'poster'); im.alt = ''; im.decoding = 'async'; pl.appendChild(im);
     var tq = el('button', 'toque'); tq.type = 'button'; tq.setAttribute('aria-label', 'Tocar ou pausar o vídeo: ' + it.t);
     var pb = el('span', 'play'); pb.innerHTML = ICO_PLAY; tq.appendChild(pb);
-    tq.addEventListener('click', function () { if (S.cards[S.ativo] === c) alternar(); else c.scrollIntoView({ behavior: 'smooth' }); });
+    var ultimo = 0, espera = null;
+    tq.addEventListener('click', function (ev) {
+      var agora = Date.now();
+      if (agora - ultimo < 320) {
+        clearTimeout(espera); ultimo = 0;
+        if (!curtido(it.id)) alternarCurtir(it.id, c.querySelector('.lbt'));
+        var co = el('span', 'coracao'); co.innerHTML = ICO_CUR; var r = pl.getBoundingClientRect();
+        co.style.left = (ev.clientX - r.left) + 'px'; co.style.top = (ev.clientY - r.top) + 'px'; pl.appendChild(co);
+        setTimeout(function () { if (co.parentNode) co.parentNode.removeChild(co); }, 800);
+        return;
+      }
+      ultimo = agora;
+      espera = setTimeout(function () { if (S.cards[S.ativo] === c) alternar(); else c.scrollIntoView({ behavior: 'smooth' }); }, 230);
+    });
     pl.appendChild(tq);
     var er = el('div', 'erro'); er.appendChild(el('span', null, 'Não foi possível carregar este vídeo agora. Deslize para o próximo.')); pl.appendChild(er);
     c.appendChild(pl);
@@ -302,16 +316,32 @@
     }, { root: feed, threshold: [0.6] });
     S.cards.forEach(function (c) { obs.observe(c); });
   }
+  function preparar(v, it) {
+    v.pause(); v.muted = true; v.preload = 'auto'; v.controls = false;
+    v.src = urlVideo(it.h); S.preId = it.id;
+    try { v.load(); } catch (e) {}
+  }
   function ativar(i) {
     if (i === S.ativo || !S.cards[i] || !S.feedAberto) return;
     if (S.video) S.video.pause();
     if (S.atual) { S.atual.classList.remove('pausado', 'falhou'); var pr = S.atual.querySelector('.prog i'); if (pr) pr.style.width = '0'; }
     S.ativo = i;
     var card = S.cards[i]; S.atual = card;
-    [i - 1, i, i + 1].forEach(function (k) { var c = S.cards[k]; if (c) { var im = c.querySelector('img.poster'); if (im && !im.src) im.src = poster(S.lista[k].h); } });
+    [i - 1, i, i + 1, i + 2].forEach(function (k) { var c = S.cards[k]; if (c) { var im = c.querySelector('img.poster'); if (im && !im.src) im.src = poster(S.lista[k].h, 480); } });
     S.barra = card.querySelector('.prog i');
-    montar(card.querySelector('.player'), S.lista[i], false, false);
-    var pl = card.querySelector('.player'); pl.insertBefore(S.video, pl.querySelector('.toque'));
+    var it = S.lista[i], pl = card.querySelector('.player');
+    // usa o vídeo que já estava carregando em segundo plano, se for este
+    if (S.pre && S.preId === it.id && S.pre !== S.video) { var t = S.video; S.video = S.pre; S.pre = t; }
+    else { if (!S.video) S.video = criarVideo(); S.pre = S.pre || criarVideo(); preparar(S.video, it); }
+    var v = S.video;
+    v.controls = false; v.muted = !S.som;
+    pl.insertBefore(v, pl.querySelector('.toque'));
+    S.item = it;
+    try { if (v.currentTime > 0.5) v.currentTime = 0; } catch (e) {}
+    tocar();
+    // começa a baixar o próximo enquanto este toca
+    var prox = S.lista[i + 1] || S.lista[0];
+    if (prox && prox.id !== it.id) { if (!S.pre) S.pre = criarVideo(); if (S.pre.parentNode) S.pre.parentNode.removeChild(S.pre); preparar(S.pre, prox); }
   }
   function proximo() {
     var n = S.ativo + 1; if (n >= S.cards.length) n = 0;
@@ -323,7 +353,7 @@
   }
   function renderFeed(irPara) {
     if (S.video) { S.video.pause(); if (S.video.parentNode) S.video.parentNode.removeChild(S.video); }
-    S.ativo = -1; S.atual = null; S.barra = null;
+    S.ativo = -1; S.atual = null; S.barra = null; S.preId = null;
     feed.textContent = ''; S.cards = [];
     if (!S.lista.length) {
       var v = el('div', 'vazio'); var p = el('p');
@@ -352,6 +382,7 @@
     if (S.video && S.video.parentNode) S.video.parentNode.removeChild(S.video);
     S.feedAberto = false; tela.hidden = true; document.body.style.overflow = ''; dica.hidden = true;
     S.ativo = -1; S.atual = null; feed.textContent = ''; S.cards = [];
+    if (S.pre) { try { S.pre.removeAttribute('src'); S.pre.load(); } catch (e) {} S.preId = null; }
     if (S.histFeed && !doPop) { S.histFeed = false; try { history.back(); } catch (e) {} }
     S.histFeed = false;
     renderCatalogoMantendoRolagem();
