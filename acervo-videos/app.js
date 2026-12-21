@@ -148,7 +148,7 @@
   function compartilhar(it) {
     var url = linkCompartilhar(it);
     if (navigator.share) {
-      navigator.share({ title: it.t, text: it.t + ' — Acervo de Vídeos', url: url }).catch(function (e) { if (e && e.name !== 'AbortError') abrirFolha(it); });
+      navigator.share({ title: it.t, text: it.t + ' — Vídeos do Membro', url: url }).catch(function (e) { if (e && e.name !== 'AbortError') abrirFolha(it); });
     } else abrirFolha(it);
   }
   function abrirFolha(it) {
@@ -418,7 +418,7 @@
     document.body.classList.toggle('prim', a === 'primaria');
     aGeral.setAttribute('aria-pressed', a === 'geral' ? 'true' : 'false');
     aPrim.setAttribute('aria-pressed', a === 'primaria' ? 'true' : 'false');
-    document.title = a === 'primaria' ? 'Primária · Acervo de Vídeos' : 'Acervo de Vídeos';
+    document.title = a === 'primaria' ? 'Primária · Vídeos do Membro' : 'Vídeos do Membro';
     setCat(S.cat);
   }
   aGeral.addEventListener('click', function () { if (S.area !== 'geral') trocarArea('geral'); });
