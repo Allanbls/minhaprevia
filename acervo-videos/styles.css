@@ -26,7 +26,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, .brand { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--marca); }
 .skip { position: absolute; left: -999px; top: 0; background: var(--marca); color: var(--claro); padding: 10px 14px; z-index: 30; }
 .skip:focus { left: 8px; top: 8px; }
 
@@ -138,7 +138,7 @@ body.prim .det-info .desc { color: var(--tinta-2); }
 
 /* ---------- abas curtos / longos ---------- */
 .modo { min-height: 54px; line-height: 1.2; }
-.modo small { display: block; font-weight: 400; font-size: .74rem; opacity: .85; }
+.modo small { display: block; font-weight: 400; font-size: .82rem; opacity: .85; }
 
 /* ---------- tela cheia (estilo TikTok) ---------- */
 .tela { position: fixed; inset: 0; z-index: 30; background: #000; color: #fff; }
@@ -161,7 +161,7 @@ body.prim .det-info .desc { color: var(--tinta-2); }
 .erro { position: absolute; inset: 0; z-index: 2; display: none; place-items: center; text-align: center; padding: 24px; color: var(--claro); background: #000; font-size: .95rem; }
 .card.falhou .erro { display: grid; }
 .legenda { position: absolute; z-index: 2; left: 12px; right: 78px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
-.legenda .tag { margin: 0; font-size: .7rem; border-bottom-width: 2px; }
+.legenda .tag { margin: 0; font-size: .78rem; border-bottom-width: 2px; }
 .legenda h2 { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 1rem; line-height: 1.3; font-weight: 600; background: rgba(10, 39, 51, .78); padding: 6px 10px; border-radius: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lateral { position: absolute; z-index: 3; right: 10px; bottom: calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .lbt { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(10, 39, 51, .78); color: #fff; border: 1px solid rgba(255, 251, 243, .55); cursor: pointer; padding: 0; }
@@ -187,3 +187,15 @@ body.prim .det-info .desc { color: var(--tinta-2); }
 @keyframes bate { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1.15); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-30px) scale(1); } }
 .det-corpo { animation: abre .2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .tela, .card .legenda, .det-corpo, .coracao { animation: none !important; } }
+
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+.top-in { min-height: 52px; }
+.bloco h2 { margin: 0 0 10px; padding: 0 16px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.15rem; font-weight: 600; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bloco h2 span { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: .85rem; font-weight: 400; opacity: .85; flex: none; }
+.bloco h2 b { font-weight: 600; border-bottom: 3px solid var(--ouro); padding-bottom: 2px; }
+body.prim .bloco h2 b { border-bottom-color: var(--marca); }
+.erro { flex-direction: column; gap: 14px; align-content: center; justify-items: center; }
+.erro .dica-erro { font-size: .85rem; opacity: .8; }
+.card.carregando .player::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 4px solid rgba(255, 251, 243, .35); border-top-color: var(--ouro); border-radius: 50%; animation: gira .8s linear infinite; pointer-events: none; z-index: 2; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .card.carregando .player::after { animation-duration: 2s !important; transition: none; } }
