@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Acervo de Vídeos</title>
-<meta name="description" content="Vídeos oficiais da Igreja de Jesus Cristo dos Santos dos Últimos Dias para assistir e compartilhar, em catálogo ou deslizando. Área separada para a Primária.">
+<meta name="description" content="Vídeos oficiais da Igreja de Jesus Cristo dos Santos dos Últimos Dias para assistir e compartilhar, em catálogo, curtos ou longos. Área separada para a Primária.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0C557B">
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,13 +25,20 @@
     <button type="button" class="area" id="a-prim" aria-pressed="false">Primária</button>
   </nav>
 </header>
-<nav class="modos" aria-label="Modo de ver">
-  <button type="button" class="modo" id="m-cat" aria-pressed="true">Catálogo</button>
-  <button type="button" class="modo" id="m-des" aria-pressed="false">Deslizar</button>
+<nav class="modos" aria-label="Tipo de vídeo">
+  <button type="button" class="modo" id="m-cat" aria-pressed="true">Vídeos curtos<small>até 5 minutos</small></button>
+  <button type="button" class="modo" id="m-des" aria-pressed="false">Vídeos longos<small>mais de 5 minutos</small></button>
 </nav>
-<div class="chips" id="chips" role="group" aria-label="Filtrar por tema" hidden></div>
 <main id="catalogo" class="catalogo" tabindex="-1"></main>
-<main id="feed" class="feed" tabindex="-1" hidden></main>
+<section class="tela" id="tela" hidden role="dialog" aria-modal="true" aria-label="Vídeos em tela cheia">
+  <div class="tela-barra">
+    <button type="button" class="tbt" id="t-voltar">&larr; Voltar</button>
+    <span class="sp"></span>
+    <button type="button" class="tbt" id="t-fill" aria-pressed="false">Preencher</button>
+    <button type="button" class="tbt" id="t-som" aria-pressed="false">Som desligado</button>
+  </div>
+  <div class="feed" id="feed" tabindex="-1"></div>
+</section>
 
 <section class="detalhe" id="detalhe" hidden role="dialog" aria-modal="true" aria-label="Assistir vídeo">
   <div class="det-topo"><button type="button" class="voltar" id="d-voltar">&larr; Voltar</button></div>
@@ -46,7 +53,6 @@
         <button type="button" class="btn" id="d-comp"></button>
         <button type="button" class="btn curtir" id="d-cur" aria-pressed="false" aria-label="Curtir"></button>
       </div>
-      <button type="button" class="btn btn-borda" id="d-des">Deslizar vídeos a partir daqui</button>
     </div>
     <div class="det-mais"><h3 id="d-mais-t"></h3><div class="fila" id="d-mais"></div></div>
   </div>
@@ -59,6 +65,7 @@
     <p class="folha-v" id="folha-v"></p>
     <a class="btn btn-wpp" id="f-wpp" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
     <button type="button" class="btn" id="f-copiar">Copiar o link</button>
+    <a class="btn btn-oficial" id="f-oficial" target="_blank" rel="noopener">Ver no site oficial da Igreja</a>
     <button type="button" class="btn btn-fraco" id="f-fechar">Fechar</button>
   </div>
 </div>
