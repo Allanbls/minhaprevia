@@ -11,8 +11,17 @@ select,input,textarea,button{font:inherit;color:inherit}button{cursor:pointer;-w
 header{background:var(--marca);color:var(--papel);border-bottom:4px solid var(--ouro);padding:14px 0 18px}
 .mc{display:flex;align-items:center;gap:12px;margin-bottom:12px}.mc img{width:52px;height:52px}
 h1{font:600 1.75rem/1.2 var(--serif);margin:0}
-header label{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
-select{width:100%;min-height:54px;padding:0 44px 0 14px;border:0;border-radius:8px;color:var(--tinta);font-weight:700;appearance:none;-webkit-appearance:none;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%230C557B' stroke-width='3'%3E%3Cpath d='M1 1l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 16px center}
+.hl{font-weight:700;margin:0 0 8px}
+.tema{width:100%;min-height:58px;padding:8px 44px 8px 14px;border:0;border-radius:8px;color:var(--tinta);font:600 1.2rem/1.2 var(--serif);text-align:left;background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%230C557B' stroke-width='3'%3E%3Cpath d='M1 1l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 16px center}
+.fam{background:var(--claro);padding:16px 0 18px}.fam h2{margin-bottom:10px}
+#ff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#ff input{min-height:50px;padding:0 12px;border:2px solid #7C8E95;border-radius:8px;background:#fff}#ff button{min-height:50px;padding:0 14px;border:2px solid var(--marca);border-radius:8px;background:none;color:var(--marca);font-weight:700}
+#fl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px}#fl li{display:flex;align-items:center;font-weight:700}#fl button{width:44px;height:46px;border:0;background:none;color:var(--tinta2);font-size:1.4rem;line-height:1}
+.fam .bt{margin-top:6px}
+.t .q{width:100%;min-height:46px;padding:0 34px 0 10px;border:0;border-radius:6px;appearance:none;-webkit-appearance:none;background:var(--claro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%230C557B' stroke-width='3'%3E%3Cpath d='M1 1l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 10px center/13px;text-overflow:ellipsis}.t .q.tem{font-weight:700}
+.pp{margin:10px 0 2px}.op{display:block;width:100%;border:0;border-top:1px solid #DCCF9F;background:none;text-align:left;padding:11px 0;min-height:52px}.op b{display:block;color:#0B6F91}.op:active{background:var(--claro)}
+.ec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.ec textarea{padding-top:11px}
+.im{background:#E9DFC0;padding:16px 20px!important;text-align:center}.im img{display:block;width:100%;height:auto}.pe{padding:0 20px 14px;border-top:1px solid var(--linha)}.pe .bt{margin-top:12px}.pe .st{margin:6px 0 0;font-size:.92rem}
+#tr h3{font:600 1.3rem/1.2 var(--serif);color:var(--marca);margin:22px 0 6px}#tr button{display:block;width:100%;min-height:54px;padding:12px 0;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-weight:600}#tr button:active,#tr [aria-current]{background:var(--claro)}
 .l{padding:14px 0;border-bottom:1px solid var(--linha)}
 .t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px}
 h2,.t>label{font:600 1.2rem/1.2 var(--serif);color:var(--marca);margin:0}
@@ -44,22 +53,27 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 #lista .es span{color:var(--tinta2);font-variant-numeric:tabular-nums}#lista .tc{width:46px;height:46px}#lista .at .es b{color:var(--marca)}#lista .es b{font-weight:600}
 #lista .at{background:var(--claro);margin:0 -20px;padding:0 20px}
 </style></head><body>
-<header><div class="col"><div class="mc"><img src="logo.webp" alt=""><h1>Noite familiar</h1></div>
-<label for="mot">Escolha o motivo</label><select id="mot"></select></div></header>
+<header><div class="col"><div class="mc"><img src="logo.webp" alt="" id="logo"><h1>Noite familiar</h1></div>
+<p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></header>
+<section class="fam"><div class="col"><h2 id="fh">Quem vai participar?</h2>
+<form id="ff"><input id="novo" placeholder="Nome" aria-labelledby="fh" autocomplete="off" maxlength="30" enterkeyhint="done"><button type="submit">Adicionar</button></form>
+<ul id="fl"></ul><button type="button" class="bt" id="emb" hidden>Embaralhar quem faz cada parte</button></div></section>
 <main class="col">
 <div class="l t"><label for="dia">Dia</label><input id="dia" type="date"></div>
-<div class="l t"><label for="o1">Primeira oração</label><input id="o1" placeholder="Quem?" autocomplete="off"></div>
+<div class="l t"><label for="o1">Primeira oração</label><select id="o1" class="q"></select></div>
 <section class="l"><div class="t"><h2>Hino</h2><button type="button" class="lk" id="troca">Escolher hino</button></div>
 <div class="h"><button type="button" class="tc" id="toca"></button><div><b id="ht"></b><span id="hn"></span></div></div><p class="er" id="er" role="status" hidden></p></section>
-<section class="l"><div class="t"><h2>Pensamento</h2><input id="qp" placeholder="Quem?" aria-label="Quem dá o pensamento" autocomplete="off"></div><textarea id="pen" rows="1" aria-label="Pensamento" placeholder="Escritura ou mensagem"></textarea></section>
-<section class="l"><div class="t"><h2>Atividade</h2><input id="qa" placeholder="Quem?" aria-label="Quem conduz a atividade" autocomplete="off"></div><textarea id="ati" rows="1" aria-label="Atividade" placeholder="Jogo ou brincadeira"></textarea></section>
-<div class="l t"><label for="o2">Última oração</label><input id="o2" placeholder="Quem?" autocomplete="off"></div>
-<a class="bt" id="env" href="https://wa.me/" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-<button type="button" class="bt b2" id="guarda">Guardar esta ata</button><p class="st" id="st" role="status"></p>
+<section class="l"><div class="t"><h2>Pensamento</h2><select id="qp" class="q" aria-label="Quem dá o pensamento"></select></div><div id="pv" aria-live="polite"></div></section>
+<section class="l"><div class="t"><h2>Atividade</h2><select id="qa" class="q" aria-label="Quem conduz a atividade"></select></div><textarea id="ati" rows="1" aria-label="Atividade" placeholder="Jogo ou brincadeira"></textarea></section>
+<div class="l t"><label for="o2">Última oração</label><select id="o2" class="q"></select></div>
+<button type="button" class="bt" id="fim">Concluir ata</button><p class="st" id="st" role="status"></p>
 <section id="gu" hidden><h2>Atas guardadas</h2><ul id="gl"></ul></section>
 </main>
-<dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" id="fe">Fechar</button></div>
+<dialog id="dt" aria-labelledby="dtt"><div class="dt"><div><h2 id="dtt">Escolher tema</h2><button type="button" class="lk" data-f>Fechar</button></div></div><div class="rol" id="tr"></div></dialog>
+<dialog id="di" aria-labelledby="dit"><div class="dt"><div><h2 id="dit">Ata pronta</h2><button type="button" class="lk" data-f>Fechar</button></div></div>
+<div class="rol im"><img id="img" alt="Imagem da ata da noite familiar"></div><div class="pe"><button type="button" class="bt" id="env">Compartilhar imagem</button><p class="st" id="si" role="status"></p></div></dialog>
+<dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" data-f>Fechar</button></div>
 <input id="bu" type="search" placeholder="Nome ou número" aria-label="Buscar hino" autocomplete="off"><div class="ab"><button type="button" data-l="0">Hinos</button><button type="button" data-l="1">Para o Lar e para a Igreja</button></div></div>
 <div class="rol" id="rol"><ul id="lista"></ul></div></dialog>
-<script src="hinos.js"></script><script src="motivos.js"></script><script src="ata.js"></script>
+<script src="hinos.js"></script><script src="temas.js"></script><script src="ata.js"></script>
 </body></html>

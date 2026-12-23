@@ -1,10 +1,10 @@
 // Ata da noite familiar em uma folha só. Nomes e atas ficam apenas no aparelho (localStorage).
 (function () {
   "use strict";
-  var $ = function (i) { return document.getElementById(i); }, H = window.HINOS, M = window.MOTIVOS.concat([["Outro motivo", 0, "", ""]]);
-  var FONTE = "https://binary-lookup.churchofjesuschrist.org/v1/assets/", CAMPOS = ["dia", "o1", "qp", "pen", "qa", "ati", "o2"];
+  var $ = function (i) { return document.getElementById(i); }, H = window.HINOS, T = window.TEMAS, LIVRE = "Escrever o meu tema";
+  var FONTE = "https://binary-lookup.churchofjesuschrist.org/v1/assets/", CAMPOS = ["dia", "ati"], QUEM = ["o1", "qp", "qa", "o2"];
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-  var hino = 0, livro = 0, aberta = "";
+  var hino = 0, livro = 0, aberta = "", tema = "", pen = null, fam = [], q = {};
   function le(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function grava(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -36,13 +36,62 @@
     $("ht").textContent = h ? h[1] : "Nenhum hino escolhido"; $("hn").textContent = h ? "Hino " + h[0] + (h[3] || h[4] || h[5] ? "" : " (sem áudio)") : "";
     botao($("toca"), h); $("toca").parentNode.style.gridTemplateColumns = $("toca").hidden ? "1fr" : ""; erro(""); icones();
   }
-  function cresce() { ["pen", "ati"].forEach(function (i) { var t = $(i); t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }); }
-  function estado() { var a = { mot: M[$("mot").value][0], hino: hino, id: aberta }; CAMPOS.forEach(function (c) { a[c] = $(c).value; }); return a; }
-  function poe(a) { var i = M.map(function (m) { return m[0]; }).indexOf(a.mot); $("mot").value = i < 0 ? M.length - 1 : i; CAMPOS.forEach(function (c) { $(c).value = a[c] || ""; }); aberta = a.id || ""; poeHino(a.hino); cresce(); }
-  function rascunho() { grava("nf-rascunho", estado()); $("st").textContent = ""; }
+  function altura(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+  function cresce() { [].forEach.call(document.querySelectorAll("main textarea"), altura); }
+  function achaTema(n) { for (var i = 0; i < T.length; i++) for (var k = 0; k < T[i][1].length; k++) if (T[i][1][k][0] === n) return T[i][1][k]; return null; }
+  function estado() { var a = { tema: tema, hino: hino, id: aberta, pen: pen, q: Object.assign({}, q) }; CAMPOS.forEach(function (c) { a[c] = $(c).value; }); return a; }
+  function poe(a) { tema = a.tema || ""; pen = typeof a.pen === "string" ? a.pen : null; q = Object.assign({}, a.q); CAMPOS.forEach(function (c) { $(c).value = a[c] || ""; }); aberta = a.id || ""; poeHino(a.hino); titulo(); nomes(); }
+  function rascunho() { grava("nf2-rascunho", estado()); $("st").textContent = ""; }
+  function botaoT(c, x, fn) { var b = el("button", c, x); b.type = "button"; b.addEventListener("click", fn); return b; }
 
-  M.forEach(function (m, i) { $("mot").add(new Option(m[0], i)); });
-  $("mot").addEventListener("change", function () { var m = M[this.value]; $("pen").value = m[2]; $("ati").value = m[3]; aberta = ""; poeHino(m[1]); cresce(); rascunho(); });
+  /* tema */
+  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; }
+  function escolheTema(n) { var t = achaTema(n); tema = n; pen = null; aberta = ""; $("ati").value = t ? t[4] : ""; poeHino(t ? t[1] : 0); titulo(); pensamento(); cresce(); rascunho(); $("dt").close(); }
+  $("mot").addEventListener("click", function () {
+    var c = $("tr"); c.textContent = "";
+    T.forEach(function (g) { c.appendChild(el("h3", "", g[0])); g[1].forEach(function (t) { var b = botaoT("", t[0], function () { escolheTema(t[0]); }); if (t[0] === tema) b.setAttribute("aria-current", "true"); c.appendChild(b); }); });
+    c.appendChild(botaoT("", LIVRE, function () {
+      var f = el("form"), i = el("input"), s = el("button", "", "Usar este tema"); f.id = "ff"; f.style.margin = "12px 0"; i.placeholder = "Qual é o tema?"; i.maxLength = 60; i.setAttribute("aria-label", "Seu tema"); s.type = "submit";
+      f.addEventListener("submit", function (e) { e.preventDefault(); var v = i.value.replace(/\s+/g, " ").trim(); if (v) escolheTema(v); }); f.appendChild(i); f.appendChild(s); this.replaceWith(f); i.focus();
+    }));
+    $("dt").showModal(); var at = c.querySelector("[aria-current]"); if (at) at.scrollIntoView({ block: "center" }); else c.scrollTop = 0;
+  });
+
+  /* integrantes: cada parte escolhe um nome da lista; embaralhar divide as partes */
+  function nomes() {
+    $("fl").textContent = ""; $("emb").hidden = !fam.length;
+    fam.forEach(function (n) { var li = el("li", "", n), x = botaoT("", "×", function () { fam = fam.filter(function (z) { return z !== n; }); QUEM.forEach(function (k) { if (q[k] === n) q[k] = ""; }); grava("nf2-familia", fam); nomes(); rascunho(); }); x.setAttribute("aria-label", "Tirar " + n); li.appendChild(x); $("fl").appendChild(li); });
+    QUEM.forEach(function (k) {
+      var s = $(k), l = fam.slice(); if (q[k] && l.indexOf(q[k]) < 0) l.push(q[k]);
+      s.textContent = ""; s.add(new Option("Quem?", "")); l.forEach(function (n) { s.add(new Option(n, n)); });
+      if (!l.length) { var o = new Option("Adicione os nomes acima", ""); o.disabled = true; s.add(o); }
+      s.value = q[k] || ""; s.classList.toggle("tem", !!q[k]);
+    });
+    pensamento(); cresce();
+  }
+  QUEM.forEach(function (k) { $(k).addEventListener("change", function () { q[k] = this.value; this.classList.toggle("tem", !!q[k]); if (k === "qp") { pensamento(); cresce(); } rascunho(); }); });
+  $("ff").addEventListener("submit", function (e) {
+    e.preventDefault(); $("novo").value.split(",").forEach(function (n) { n = n.replace(/\s+/g, " ").trim(); if (n && fam.indexOf(n) < 0 && fam.length < 20) fam.push(n); });
+    $("novo").value = ""; $("novo").focus(); grava("nf2-familia", fam); nomes();
+  });
+  $("emb").addEventListener("click", function () {
+    var l = fam.slice(), antes = JSON.stringify(q), v = 0;
+    do { for (var i = l.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[k]; l[k] = t; } QUEM.forEach(function (c, i) { q[c] = l[i % l.length]; }); } while (l.length > 1 && JSON.stringify(q) === antes && ++v < 8);
+    nomes(); rascunho();
+  });
+
+  /* pensamento: primeiro o nome; só depois aparecem as ideias para essa pessoa */
+  function pensamento() {
+    var c = $("pv"), t = achaTema(tema); c.textContent = ""; if (!q.qp) return;
+    if (pen !== null) {
+      var d = el("div", "ec"), a = el("textarea"); a.rows = 1; a.value = pen; a.placeholder = "Escreva o pensamento"; a.setAttribute("aria-label", "Pensamento de " + q.qp);
+      a.addEventListener("input", function () { pen = a.value; altura(a); rascunho(); }); d.appendChild(a); d.appendChild(botaoT("lk", "Trocar", function () { pen = null; pensamento(); rascunho(); })); c.appendChild(d); return;
+    }
+    c.appendChild(el("p", "pp", "O que " + q.qp + " vai compartilhar?"));
+    [t && ["Uma escritura", t[2], "Ler " + t[2] + " e contar o que aprendeu"], t && ["Uma pergunta para a família", t[3], t[3]], ["Uma experiência pessoal", "", "Contar uma experiência pessoal sobre o tema"], ["Um testemunho", "", "Prestar testemunho sobre o tema"], ["Escrever outra coisa", "", ""]].filter(Boolean).forEach(function (o) {
+      var b = botaoT("op", "", function () { pen = o[2]; pensamento(); cresce(); rascunho(); var x = c.querySelector("textarea"); if (!pen) x.focus(); }); b.appendChild(el("b", "", o[0])); if (o[1]) b.appendChild(el("span", "", o[1])); c.appendChild(b);
+    });
+  }
   CAMPOS.forEach(function (c) { $(c).addEventListener("input", function () { cresce(); rascunho(); }); });
   $("toca").addEventListener("click", function () { toca(hino); });
 
@@ -58,36 +107,65 @@
     [].forEach.call(document.querySelectorAll(".ab button"), function (b) { b.setAttribute("aria-pressed", !q && +b.dataset.l === livro); });
   }
   $("troca").addEventListener("click", function () { $("bu").value = ""; livro = hino > 1000 ? 1 : 0; $("dl").showModal(); lista(); var a = document.querySelector("#lista .at"); if (a) a.scrollIntoView({ block: "center" }); });
-  $("fe").addEventListener("click", function () { $("dl").close(); });
+  [].forEach.call(document.querySelectorAll("[data-f]"), function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
   $("dl").addEventListener("close", function () { if (tocando !== hino) { som.pause(); tocando = 0; icones(); } });
   $("bu").addEventListener("input", lista);
   [].forEach.call(document.querySelectorAll(".ab button"), function (b) { b.addEventListener("click", function () { livro = +b.dataset.l; $("bu").value = ""; lista(); }); });
 
-  /* enviar */
-  function texto() {
-    var a = estado(), h = hino && acha(hino);
-    function p(t, q, x) { return "*" + t + ":*" + (q.trim() ? " " + q.trim() : x ? "" : " a combinar") + (x && x.trim() ? "\n" + x.trim() : ""); }
-    return "*Noite familiar*\n" + [a.mot === "Outro motivo" ? "" : a.mot, dataTxt(a.dia)].filter(Boolean).join("\n") + "\n\n" + [p("Primeira oração", a.o1), "*Hino:* " + (h ? h[1] + " (" + h[0] + ")" : "a combinar"), p("Pensamento", a.qp, a.pen), p("Atividade", a.qa, a.ati), p("Última oração", a.o2)].join("\n\n");
+  /* a ata em imagem, desenhada no próprio celular */
+  function desenha() {
+    var a = estado(), h = hino && acha(hino), W = 1080, X = 84, L = W - 2 * X, SE = 'Georgia, "Times New Roman", serif', SA = '-apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    var cv = document.createElement("canvas"), g = cv.getContext("2d");
+    function quebra(t, f, w) { g.font = f; var r = []; String(t).split("\n").forEach(function (p) { var l = ""; p.split(/\s+/).forEach(function (z) { var n = l ? l + " " + z : z; if (g.measureText(n).width > w && l) { r.push(l); l = z; } else l = n; }); r.push(l); }); return r; }
+    var P = [["Primeira oração", a.q.o1, ""], ["Hino", "", h ? h[1] + " (" + h[0] + ")" : ""], ["Pensamento", a.q.qp, a.q.qp ? a.pen : ""], ["Atividade", a.q.qa, a.ati], ["Última oração", a.q.o2, ""]].map(function (p) {
+      var tw; g.font = "600 44px " + SE; tw = g.measureText(p[0]).width; return { t: p[0], q: p[1] ? quebra(p[1], "700 42px " + SA, L - tw - 40) : [], x: p[2] && p[2].trim() ? quebra(p[2].trim(), "40px " + SA, L) : [] };
+    });
+    var tit = quebra(tema || "Nossa noite familiar", "600 72px " + SE, L), topo = 300 + tit.length * 82 + 84, alt = topo + 34;
+    P.forEach(function (p) { p.a = 40 + Math.max(1, p.q.length) * 54 + p.x.length * 54 + (p.x.length ? 8 : 0) + 34; alt += p.a; });
+    cv.width = W; cv.height = Math.max(alt + 120, 1350); var sobra = Math.min(40, (cv.height - alt - 120) / P.length);
+    g.fillStyle = "#FFFBF3"; g.fillRect(0, 0, W, cv.height); g.fillStyle = "#0C557B"; g.fillRect(0, 0, W, topo); g.fillStyle = "#FFD747"; g.fillRect(0, topo, W, 10);
+    if ($("logo").naturalWidth) g.drawImage($("logo"), X, 60, 150, 150);
+    g.textBaseline = "alphabetic"; g.fillStyle = "#FFFBF3"; g.font = "600 50px " + SE; g.fillText("Noite familiar", X + 180, 152);
+    g.font = "600 72px " + SE; tit.forEach(function (l, i) { g.fillText(l, X, 310 + i * 82); }); g.font = "40px " + SA; g.fillText(dataTxt(a.dia), X, 310 + tit.length * 82 - 8);
+    var y = topo + 34;
+    P.forEach(function (p, i) {
+      var b = y + sobra / 2 + 76; g.textAlign = "left"; g.fillStyle = "#0C557B"; g.font = "600 44px " + SE; g.fillText(p.t, X, b);
+      g.fillStyle = "#2A3A41"; g.font = "700 42px " + SA; g.textAlign = "right"; p.q.forEach(function (l, k) { g.fillText(l, W - X, b + k * 54); }); g.textAlign = "left";
+      g.font = "40px " + SA; p.x.forEach(function (l, k) { g.fillText(l, X, b + (Math.max(1, p.q.length) + k) * 54 + 8); });
+      y += p.a + sobra; if (i < P.length - 1) { g.fillStyle = "#D9CDA0"; g.fillRect(X, y, L, 3); }
+    });
+    g.fillStyle = "#46606B"; g.font = "32px " + SA; g.textAlign = "center"; g.fillText("Guia do Membro · guia.amtecnologiabr.com.br", W / 2, cv.height - 48);
+    return cv;
   }
-  $("env").addEventListener("click", function () { this.href = "https://wa.me/?text=" + encodeURIComponent(texto()); });
+  var arq = null, NOME = "Ata_noite_familiar.png";
+  function mostra() {
+    $("si").textContent = "";
+    /* direto (sem toBlob, que alguns aparelhos deixam para depois): a imagem já aparece junto com a janela */
+    var u = desenha().toDataURL("image/png"), t = atob(u.slice(u.indexOf(",") + 1)), n = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) n[i] = t.charCodeAt(i);
+    arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("di").showModal(); $("di").querySelector(".rol").scrollTop = 0;
+  }
+  function baixa() { var l = el("a"); l.href = URL.createObjectURL(arq); l.download = NOME; document.body.appendChild(l); l.click(); l.remove(); $("si").textContent = "Imagem baixada. Agora é só anexar no WhatsApp."; }
+  $("env").addEventListener("click", function () {
+    var d = { files: [arq] };
+    if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function (e) { if (e.name !== "AbortError") baixa(); }); else baixa();
+  });
 
   /* atas guardadas */
   function guardadas() {
-    var l = le("nf-atas", []); $("gu").hidden = !l.length; $("gl").textContent = "";
+    var l = le("nf2-atas", []); $("gu").hidden = !l.length; $("gl").textContent = "";
     l.forEach(function (a) {
-      var li = el("li"), b = el("button", "", a.mot), x = el("button", "lk", "Apagar"); b.type = x.type = "button"; b.appendChild(el("small", "", dataTxt(a.dia)));
-      b.addEventListener("click", function () { poe(a); rascunho(); window.scrollTo(0, 0); });
-      x.setAttribute("aria-label", "Apagar a ata " + a.mot); x.addEventListener("click", function () { if (x.dataset.c) { grava("nf-atas", le("nf-atas", []).filter(function (z) { return z.id !== a.id; })); if (aberta === a.id) aberta = ""; guardadas(); } else { x.dataset.c = 1; x.textContent = "Apagar mesmo?"; } });
-      li.appendChild(b); li.appendChild(x); $("gl").appendChild(li);
+      var li = el("li"), b = botaoT("", a.tema || "Noite familiar", function () { poe(a); rascunho(); window.scrollTo(0, 0); }), x = botaoT("lk", "Apagar", function () { if (x.dataset.c) { grava("nf2-atas", le("nf2-atas", []).filter(function (z) { return z.id !== a.id; })); if (aberta === a.id) aberta = ""; guardadas(); } else { x.dataset.c = 1; x.textContent = "Apagar mesmo?"; } });
+      b.appendChild(el("small", "", dataTxt(a.dia))); li.appendChild(b); li.appendChild(x); $("gl").appendChild(li);
     });
   }
-  $("guarda").addEventListener("click", function () {
+  $("fim").addEventListener("click", function () {
+    if (!tema) { $("st").textContent = "Escolha primeiro o tema, no começo da página."; return; }
     if (!aberta) aberta = Date.now().toString(36); var a = estado();
-    var ok = grava("nf-atas", [a].concat(le("nf-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); guardadas();
-    $("st").textContent = ok ? "Ata guardada neste celular." : "Não consegui guardar neste celular.";
+    var ok = grava("nf2-atas", [a].concat(le("nf2-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); guardadas();
+    $("st").textContent = ok ? "Ata guardada neste celular." : ""; som.pause(); mostra();
   });
 
-  var r = le("nf-rascunho", null); if (r && r.mot) { if (r.dia && r.dia < segunda().slice(0, 10) && new Date(r.dia + "T23:59") < new Date()) r.dia = segunda(); poe(r); }
-  else { poe({ mot: "Gratidão", hino: 57, dia: segunda(), pen: M.filter(function (m) { return m[0] === "Gratidão"; })[0][2], ati: M.filter(function (m) { return m[0] === "Gratidão"; })[0][3] }); }
-  guardadas(); window.addEventListener("resize", cresce);
+  fam = le("nf2-familia", []); if (!Array.isArray(fam)) fam = [];
+  var r = le("nf2-rascunho", null) || {}; if (!r.dia || new Date(r.dia + "T23:59") < new Date()) { r.dia = segunda(); r.id = ""; }
+  poe(r); guardadas(); window.addEventListener("resize", cresce);
 })();
