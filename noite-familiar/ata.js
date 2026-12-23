@@ -38,7 +38,7 @@
 
   /* a folha */
   function estado() { return { tema: tema, dia: $("dia").value, id: aberta, partes: partes, fim: concluida }; }
-  function rascunho() { concluida = false; grava("nf3-rascunho", estado()); $("st").textContent = ""; }
+  function rascunho() { concluida = false; grava("nf4-rascunho", estado()); $("st").textContent = ""; }
   function quem(p) {
     var s = el("select", "q" + (p.q ? " tem" : "")), l = fam.slice(); if (p.q && l.indexOf(p.q) < 0) l.push(p.q);
     s.setAttribute("aria-label", nomeParte(p) + ": quem?"); s.add(new Option("Quem?", "")); l.forEach(function (n) { s.add(new Option(n, n)); });
@@ -116,7 +116,7 @@
   });
 
   /* tema: sem ele, a ata fica fechada */
-  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").hidden = !tema; }
+  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").hidden = !tema; if (tema) $("cont").hidden = true; }
   function escolheTema(n) {
     var t = achaTema(n), nomes = [].concat.apply([], T.map(function (g) { return g[1]; })), i = nomes.indexOf(t), f = t ? FINAIS[i % FINAIS.length] : 191; if (t && f === t[1]) f = FINAIS[(i + 1) % FINAIS.length];
     tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
@@ -197,14 +197,19 @@
   $("fim").addEventListener("click", function () {
     if (!tema) { $("st").textContent = "Escolha primeiro o tema, no começo da página."; return; }
     if (!aberta) aberta = Date.now().toString(36); var a = copia(estado()), f = document.fonts;
-    grava("nf3-atas", [a].concat(le("nf3-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); concluida = true; grava("nf3-rascunho", estado()); guardadas(); som.pause();
+    grava("nf3-atas", [a].concat(le("nf3-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); concluida = true; grava("nf4-rascunho", estado()); guardadas(); som.pause();
     var pr = f && f.load ? Promise.all([f.load('48px "Marcellus"'), f.load('400 40px "Alegreya Sans"'), f.load('700 40px "Alegreya Sans"')]) : Promise.resolve(); pr.then(mostra, mostra);
   });
   $("dia").addEventListener("input", rascunho);
   function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; titulo(); pinta(); }
 
   fam = le("nf3-familia", []); if (!Array.isArray(fam)) fam = [];
-  var r = le("nf3-rascunho", null) || {}; if (!r.dia || new Date(r.dia + "T23:59") < new Date()) { r = { dia: segunda() }; }
-  if (r.fim) r = { dia: segunda() }; /* ata já concluída: a próxima começa fechada, pelo tema */
-  familia(); poe(r); guardadas();
+  /* abre sempre fechada, pedindo o tema; a ata que ficou pela metade só volta se a pessoa tocar em "Continuar" */
+  try { localStorage.removeItem("nf3-rascunho"); } catch (e) {}
+  var meio = le("nf4-rascunho", null);
+  if (meio && meio.tema && !meio.fim) {
+    if (!meio.dia || new Date(meio.dia + "T23:59") < new Date()) meio.dia = segunda();
+    $("cont").textContent = "Continuar a ata: " + meio.tema; $("cont").hidden = false; $("cont").addEventListener("click", function () { poe(meio); });
+  }
+  familia(); poe({ dia: segunda() }); guardadas();
 })();

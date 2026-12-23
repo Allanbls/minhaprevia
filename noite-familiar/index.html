@@ -68,6 +68,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 </style></head><body>
 <header><div class="col"><div class="mc"><img src="logo.webp" alt="" id="logo"><h1>Noite familiar</h1></div>
 <p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></header>
+<div class="col"><button type="button" class="bt b2" id="cont" hidden></button></div>
 <div id="corpo" hidden><section class="fam"><div class="col"><h2 id="fh">Quem vai participar?</h2>
 <form id="ff" class="ff"><input id="novo" placeholder="Nome" aria-labelledby="fh" autocomplete="off" maxlength="300" enterkeyhint="done"><button type="submit">Adicionar</button></form>
 <ul id="fl"></ul><button type="button" class="bt" id="emb" hidden>Embaralhar quem faz cada parte</button></div></section>
@@ -87,5 +88,5 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 <dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" data-f>Fechar</button></div>
 <input id="bu" type="search" placeholder="Nome ou número" aria-label="Buscar hino" autocomplete="off"><div class="ab"><button type="button" data-l="0">Hinos</button><button type="button" data-l="1">Para o Lar e para a Igreja</button></div></div>
 <div class="rol" id="rol"><ul id="lista"></ul></div></dialog>
-<script src="hinos.js"></script><script src="temas.js"></script><script src="videos-temas.js"></script><script src="imagem.js"></script><script src="ata.js"></script>
+<script src="hinos.js?v=6"></script><script src="temas.js?v=6"></script><script src="videos-temas.js?v=6"></script><script src="imagem.js?v=6"></script><script src="ata.js?v=6"></script>
 </body></html>
