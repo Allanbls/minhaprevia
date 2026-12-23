@@ -1,7 +1,7 @@
 // Ata da noite familiar: tudo por seleção. Nomes e atas ficam apenas no aparelho (localStorage).
 (function () {
   "use strict";
-  var $ = function (i) { return document.getElementById(i); }, H = window.HINOS, T = window.TEMAS, LIVRE = "Outro tema (escrever)";
+  var $ = function (i) { return document.getElementById(i); }, H = window.HINOS, T = window.TEMAS, BR = window.BRINCADEIRAS;
   var FONTE = "https://binary-lookup.churchofjesuschrist.org/v1/assets/";
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
   var FINAIS = [191, 193, 188, 197, 70, 189, 42, 57], MAIS = { hino: "Hino", pens: "Pensamento", aula: "Aula", brinc: "Brincadeira" };
@@ -53,7 +53,10 @@
         var h = acha(p.h); t.appendChild(bt("lk", h ? "Trocar hino" : "Escolher hino", function () { abreHinos(p); }));
         if (h) { var d = el("div", "h"), b = tocador(h), x = el("div"); if (b.hidden) d.style.gridTemplateColumns = "1fr"; else d.appendChild(b); x.appendChild(el("b", "", h[1])); x.appendChild(el("span", "", "Hino " + h[0] + (b.hidden ? " (sem áudio)" : ""))); d.appendChild(x); s.appendChild(d); s.appendChild(el("p", "er")); }
       } else t.appendChild(quem(p));
-      if (p.k === "brinc") { var g = el("div", "br"); g.appendChild(el("p", "", p.x || "Quem conduz escolhe a brincadeira.")); g.appendChild(bt("lk", "Trocar", function () { abreBrinc(p); })); s.appendChild(g); }
+      if (p.k === "brinc") {
+        var bd = BR[p.x], g = el("div", "br"), d1 = el("div"); d1.appendChild(el("b", "", bd ? p.x : p.x ? "" : "Quem conduz escolhe")); d1.appendChild(el("p", "", bd ? bd[0] : p.x)); g.appendChild(d1); g.appendChild(bt("lk", "Trocar", function () { abreBrinc(p); })); s.appendChild(g);
+        if (bd) { var dt = el("details", "como"); dt.appendChild(el("summary", "", "Como fazer")); dt.appendChild(comoFaz(bd)); s.appendChild(dt); }
+      }
       if (p.k === "pens" || p.k === "aula") {
         if (p.v) { s.appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); var va = el("div", "va"); va.appendChild(bt("lk", "Trocar vídeo", function () { escolheV(p); })); va.appendChild(bt("lk", "Tirar vídeo", function () { delete p.v; pinta(); rascunho(); })); s.appendChild(va); }
         else s.appendChild(bt("lk mv", "Colocar um vídeo", function () { escolheV(p); }));
@@ -80,7 +83,7 @@
     c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
   }
   var alvoV = null, pedindo = null;
-  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=8"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=9"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
   function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
   /* busca que não exige o nome: olha título e descrição, aceita palavra parecida, erro de digitação e sinônimo */
   var VAZIAS = " esta estao ta ser foi era e eh meu minha meus minhas seu sua seus suas nosso nossa pessoa pessoas alguem outro outros outra outras muito mais como quando quem eu ele ela porque sem quer nao o a os as um uma de do da dos das e em no na nos nas para por com que se ao sobre video videos algum alguma quero queria falando fala tem mostrar mostra ".split(" ");
@@ -122,7 +125,7 @@
     if (limpo(q).length < 2) { c.textContent = ""; c.scrollTop = 0; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(cartaoV(v, usaV(v))); }); } assuntos(c, sug.length ? "Não achou? Procure por assunto" : "Procurar por assunto"); return; }
     todosV().then(function () { if ($("vb").value === q) mostraV("Vídeos encontrados", achaV(q)); }, semRede);
   }
-  function escolheV(p) { alvoV = p; $("vb").value = ""; $("dv").showModal(); listaV(); $("vl").focus && $("dvt").focus(); }
+  function escolheV(p) { alvoV = p; $("vb").value = ""; janela("dv"); listaV(); }
   $("vb").addEventListener("input", function () { clearTimeout(esperaV); esperaV = setTimeout(listaV, 180); });
   $("vb").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); } });
 
@@ -130,7 +133,7 @@
   var vd = $("vd"), vAtual = null, tentou = false;
   function fonteV(h) { return FONTE + h + "/360/default.mp4"; }
   function abreVideo(v) {
-    cala(); vAtual = v; tentou = false; $("dpt").textContent = v[1]; $("dps").textContent = ""; vd.poster = "https://www.churchofjesuschrist.org/imgs/" + v[3] + "/full/!640,640/0/default"; vd.src = fonteV(v[3]); $("dp").showModal();
+    cala(); vAtual = v; tentou = false; $("dpt").textContent = v[1]; $("dps").textContent = ""; vd.poster = "https://www.churchofjesuschrist.org/imgs/" + v[3] + "/full/!640,640/0/default"; vd.src = fonteV(v[3]); janela("dp");
     var p = vd.play(); if (p) p.catch(function () {});
   }
   $("dp").addEventListener("close", function () { vAtual = null; vd.pause(); vd.removeAttribute("src"); vd.load(); });
@@ -156,23 +159,35 @@
     tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
     titulo(); pinta(); rascunho(); $("dt").close();
   }
-  $("mot").addEventListener("click", function () {
-    var c = $("tr"); c.textContent = "";
-    T.forEach(function (g) { c.appendChild(el("h3", "", g[0])); g[1].forEach(function (t) { var b = bt("", t[0], function () { escolheTema(t[0]); }); if (t[0] === tema) b.setAttribute("aria-current", "true"); c.appendChild(b); }); });
-    c.appendChild(bt("", LIVRE, function () {
-      var f = el("form", "ff"), i = el("input"), s = el("button", "", "Usar"); f.style.margin = "12px 0"; i.placeholder = "Qual é o tema?"; i.maxLength = 60; i.setAttribute("aria-label", "Seu tema"); s.type = "submit";
-      f.addEventListener("submit", function (e) { e.preventDefault(); var v = i.value.replace(/\s+/g, " ").trim(); if (v) escolheTema(v); }); f.appendChild(i); f.appendChild(s); this.replaceWith(f); i.focus();
-    }));
-    $("dt").showModal(); var at = c.querySelector("[aria-current]"); if (at) at.scrollIntoView({ block: "center" }); else c.scrollTop = 0;
-  });
-
-  /* brincadeira: escolhe uma das sugestões de todos os temas */
-  function abreBrinc(p) {
-    var c = $("br"), vistas = {}; c.textContent = ""; function usa(x) { return function () { p.x = x; pinta(); rascunho(); $("db").close(); }; }
-    c.appendChild(bt("", "Quem conduz escolhe", usa("")));
-    T.forEach(function (g) { g[1].forEach(function (t) { if (vistas[t[4]]) return; vistas[t[4]] = 1; var b = bt("", t[4], usa(t[4])); if (t[4] === p.x) b.setAttribute("aria-current", "true"); c.appendChild(b); }); });
-    $("db").showModal(); var at = c.querySelector("[aria-current]"); if (at) at.scrollIntoView({ block: "center" }); else c.scrollTop = 0;
+  /* escolher ou digitar o tema: filtra a lista; se não houver igual, vale o que a pessoa digitou */
+  function listaT() {
+    var c = $("tr"), v = $("tb").value.replace(/\s+/g, " ").trim(), q = limpo(v), igual = false, achou = 0; c.textContent = ""; c.scrollTop = 0;
+    var topo = el("div"); c.appendChild(topo);
+    T.forEach(function (g) {
+      var l = g[1].filter(function (t) { if (limpo(t[0]) === q) igual = true; return !q || limpo(t[0]).indexOf(q) >= 0; }); if (!l.length) return; achou += l.length; c.appendChild(el("h3", "", g[0]));
+      l.forEach(function (t) { var b = bt("", t[0], function () { escolheTema(t[0]); }); if (t[0] === tema) b.setAttribute("aria-current", "true"); c.appendChild(b); });
+    });
+    if (v && !igual) { topo.appendChild(bt("bt", "Usar o tema “" + v + "”", function () { escolheTema(v); })); if (!achou) topo.appendChild(el("p", "", "Este tema não está na lista, mas você pode usar assim mesmo.")); }
   }
+  $("tb").addEventListener("input", listaT);
+  $("tf").addEventListener("submit", function (e) { e.preventDefault(); var v = $("tb").value.replace(/\s+/g, " ").trim(), t = null; if (!v) return; T.forEach(function (g) { g[1].forEach(function (x) { if (limpo(x[0]) === limpo(v)) t = x[0]; }); }); escolheTema(t || v); });
+  $("mot").addEventListener("click", function () { $("tb").value = ""; janela("dt"); listaT(); var at = $("tr").querySelector("[aria-current]"); if (at) at.scrollIntoView({ block: "center" }); });
+
+  /* brincadeira: nome, resumo e o passo a passo em "Como fazer" */
+  function comoFaz(b) { var d = el("div"), o = el("ol"); d.appendChild(el("p", "pre", "Precisa de: " + b[1].charAt(0).toLowerCase() + b[1].slice(1) + ".")); b[2].forEach(function (x) { o.appendChild(el("li", "", x)); }); d.appendChild(o); return d; }
+  function abreBrinc(p) {
+    var c = $("br"); c.textContent = ""; function usa(x) { return function () { p.x = x; $("db").close(); pinta(); rascunho(); }; }
+    var tt = achaTema(tema), sug = tt && tt[4]; c.appendChild(bt("bt b2", "Quem conduz escolhe na hora", usa("")));
+    function item(n) {
+      var d = el("details", "jogo" + (n === p.x ? " at" : "")), h = el("summary"); h.appendChild(el("b", "", n)); h.appendChild(el("span", "", BR[n][0])); d.appendChild(h); d.appendChild(comoFaz(BR[n])); d.appendChild(bt("bt", "Escolher esta", usa(n)));
+      d.addEventListener("toggle", function () { if (d.open) [].forEach.call(c.querySelectorAll("details[open]"), function (o) { if (o !== d) o.open = false; }); }); c.appendChild(d);
+    }
+    if (sug) { c.appendChild(el("h3", "", "Combina com o tema")); item(sug); }
+    c.appendChild(el("h3", "", "Todas as brincadeiras")); Object.keys(BR).filter(function (n) { return n !== sug; }).sort(function (a, b) { return a.localeCompare(b, "pt"); }).forEach(item);
+    janela("db"); c.scrollTop = 0;
+  }
+  /* o foco vai para o título da janela, não para o "Fechar" */
+  function janela(id) { $(id).showModal(); var h = $(id).querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 
   /* integrantes; embaralhar divide as partes por igual, sem repetir em seguida quando dá */
   function familia() {
@@ -201,7 +216,7 @@
     $("lista").textContent = ""; if (!f.childNodes.length) f.appendChild(el("li", "", "Nenhum hino com esse nome.")); $("lista").appendChild(f); icones(); $("rol").scrollTop = 0;
     cada(".ab button", function (b) { b.setAttribute("aria-pressed", !q && +b.dataset.l === livro); });
   }
-  function abreHinos(p) { alvo = p; $("bu").value = ""; livro = p.h > 1000 ? 1 : 0; $("dl").showModal(); lista(); var a = document.querySelector("#lista .at"); if (a) a.scrollIntoView({ block: "center" }); }
+  function abreHinos(p) { alvo = p; $("bu").value = ""; livro = p.h > 1000 ? 1 : 0; janela("dl"); lista(); var a = document.querySelector("#lista .at"); if (a) a.scrollIntoView({ block: "center" }); }
   $("dl").addEventListener("close", function () { if (tocando && !partes.some(function (p) { return p.h === tocando; })) cala(); });
   $("bu").addEventListener("input", lista);
   cada(".ab button", function (b) { b.addEventListener("click", function () { livro = +b.dataset.l; $("bu").value = ""; lista(); }); });
@@ -210,11 +225,11 @@
   /* a ata em imagem */
   var arq = null, NOME = "Ata_noite_familiar.png";
   function mostra() {
-    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? p.x : p.v ? "Vídeo: " + p.v[1] : "" }; }), familia: fam }).toDataURL("image/png");
+    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? (BR[p.x] ? p.x + ". " + BR[p.x][0] : p.x) : p.v ? "Vídeo: " + p.v[1] : "" }; }), familia: fam }).toDataURL("image/png");
     var t = atob(u.slice(u.indexOf(",") + 1)), n = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) n[i] = t.charCodeAt(i);
     arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("si").textContent = "";
     $("iv").textContent = ""; partes.forEach(function (p) { if (p.v) $("iv").appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); });
-    $("di").showModal(); $("di").querySelector(".rol").scrollTop = 0;
+    janela("di"); $("di").querySelector(".rol").scrollTop = 0;
   }
   function baixa() { var l = el("a"); l.href = URL.createObjectURL(arq); l.download = NOME; document.body.appendChild(l); l.click(); l.remove(); $("si").textContent = "Imagem baixada. Agora é só anexar no WhatsApp."; }
   $("env").addEventListener("click", function () { var d = { files: [arq] }; if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function (e) { if (e.name !== "AbortError") baixa(); }); else baixa(); });
@@ -228,6 +243,12 @@
       b.appendChild(el("small", "", dataTxt(a.dia))); li.appendChild(b); li.appendChild(x); $("gl").appendChild(li);
     });
   }
+  /* reiniciar: limpa nomes e escolhas e volta ao que o tema sugere */
+  var rz; function voltaR() { clearTimeout(rz); delete $("rein").dataset.c; $("rein").textContent = "Reiniciar esta ata"; }
+  $("rein").addEventListener("click", function () {
+    if (!this.dataset.c) { this.dataset.c = 1; this.textContent = "Toque de novo para apagar tudo"; rz = setTimeout(voltaR, 5000); return; }
+    voltaR(); var n = tema; tema = ""; $("dia").value = segunda(); escolheTema(n); window.scrollTo(0, 0);
+  });
   $("outra").addEventListener("click", function () { cala(); poe({ dia: segunda() }); rascunho(); window.scrollTo(0, 0); $("mot").focus(); });
   $("fim").addEventListener("click", function () {
     if (!tema) { $("st").textContent = "Escolha primeiro o tema, no começo da página."; return; }
