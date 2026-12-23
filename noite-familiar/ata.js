@@ -7,7 +7,7 @@
   var FINAIS = [191, 193, 188, 197, 70, 189, 42, 57], MAIS = { hino: "Hino", pens: "Pensamento", aula: "Aula", brinc: "Brincadeira" };
   /* partes: k tipo, t nome fixo, q quem, h hino, x brincadeira; sem t = parte acrescentada, que pode ser tirada */
   function base() { return [{ k: "hino", t: "Primeiro hino", h: 0 }, { k: "ora", t: "Primeira oração", q: "" }, { k: "pens", t: "Pensamento", q: "" }, { k: "brinc", t: "Brincadeira", q: "", x: "" }, { k: "hino", t: "Último hino", h: 0 }, { k: "ora", t: "Última oração", q: "" }]; }
-  var partes = base(), aberta = "", tema = "", fam = [], livro = 0, alvo = null;
+  var partes = base(), concluida = false, aberta = "", tema = "", fam = [], livro = 0, alvo = null;
   function le(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function grava(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -37,8 +37,8 @@
   function tocador(h) { var b = bt("tc", "", function () { toca(h[0]); }); b.dataset.n = h[0]; b.dataset.t = h[1]; b.hidden = !(h[3] || h[4] || h[5]); return b; }
 
   /* a folha */
-  function estado() { return { tema: tema, dia: $("dia").value, id: aberta, partes: partes }; }
-  function rascunho() { grava("nf3-rascunho", estado()); $("st").textContent = ""; }
+  function estado() { return { tema: tema, dia: $("dia").value, id: aberta, partes: partes, fim: concluida }; }
+  function rascunho() { concluida = false; grava("nf3-rascunho", estado()); $("st").textContent = ""; }
   function quem(p) {
     var s = el("select", "q" + (p.q ? " tem" : "")), l = fam.slice(); if (p.q && l.indexOf(p.q) < 0) l.push(p.q);
     s.setAttribute("aria-label", nomeParte(p) + ": quem?"); s.add(new Option("Quem?", "")); l.forEach(function (n) { s.add(new Option(n, n)); });
@@ -54,6 +54,10 @@
         if (h) { var d = el("div", "h"), b = tocador(h), x = el("div"); if (b.hidden) d.style.gridTemplateColumns = "1fr"; else d.appendChild(b); x.appendChild(el("b", "", h[1])); x.appendChild(el("span", "", "Hino " + h[0] + (b.hidden ? " (sem áudio)" : ""))); d.appendChild(x); s.appendChild(d); s.appendChild(el("p", "er")); }
       } else t.appendChild(quem(p));
       if (p.k === "brinc") { var g = el("div", "br"); g.appendChild(el("p", "", p.x || "Quem conduz escolhe a brincadeira.")); g.appendChild(bt("lk", "Trocar", function () { abreBrinc(p); })); s.appendChild(g); }
+      if (p.k === "pens" || p.k === "aula") {
+        if (p.v) { s.appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); var va = el("div", "va"); va.appendChild(bt("lk", "Trocar vídeo", function () { escolheV(p); })); va.appendChild(bt("lk", "Tirar vídeo", function () { delete p.v; pinta(); rascunho(); })); s.appendChild(va); }
+        else s.appendChild(bt("lk mv", "Colocar um vídeo", function () { escolheV(p); }));
+      }
       if (!p.t) s.appendChild(bt("lk tira", "Tirar da ata", function () { partes.splice(partes.indexOf(p), 1); pinta(); rascunho(); }));
       c.appendChild(s);
     });
@@ -69,11 +73,53 @@
     });
   });
 
-  /* tema */
-  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; }
+  /* vídeo do pensamento ou da aula: sugestões do tema e busca em todo o acervo do Guia */
+  function tempo(s) { return Math.floor(s / 60) + ":" + dois(s % 60); }
+  function cartaoV(v, fn) {
+    var b = bt("vi", "", fn), c = el("span", "cp"), i = el("img"), x = el("span"); i.alt = ""; i.loading = "lazy"; i.src = "https://www.churchofjesuschrist.org/imgs/" + v[3] + "/full/!320,320/0/default"; i.addEventListener("error", function () { i.remove(); });
+    c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
+  }
+  var alvoV = null, pedindo = null;
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
+  function listaV() {
+    var c = $("vl"), q = limpo($("vb").value), sug = window.VIDEOS_TEMA[tema] || []; c.scrollTop = 0;
+    if (q.length < 2) { c.textContent = ""; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(cartaoV(v, usaV(v))); }); } else c.appendChild(el("p", "", "Use a busca acima para achar um vídeo.")); return; }
+    todosV().then(function () {
+      if (limpo($("vb").value) !== q) return; c.textContent = ""; var ps = q.split(" "), l = window.VIDEOS.filter(function (v) { var t = v.z || (v.z = limpo(v[1])); return ps.every(function (p) { return t.indexOf(p) >= 0; }); });
+      c.appendChild(el("h3", "", l.length ? l.length === 1 ? "1 vídeo" : l.length > 40 ? "40 primeiros de " + l.length + " vídeos" : l.length + " vídeos" : "Nenhum vídeo com esse nome")); l.slice(0, 40).forEach(function (v) { c.appendChild(cartaoV(v, usaV(v.slice(0, 4)))); });
+    }, function () { c.textContent = ""; c.appendChild(el("p", "", "Não consegui buscar agora. Confira a internet.")); });
+  }
+  function escolheV(p) { alvoV = p; $("vb").value = ""; $("dv").showModal(); listaV(); $("vl").focus && $("dvt").focus(); }
+  $("vb").addEventListener("input", listaV);
+
+  /* assistir na hora de ensinar: tela cheia ou TV (AirPlay no iPhone, Chromecast no Android) */
+  var vd = $("vd"), vAtual = null, tentou = false;
+  function fonteV(h) { return FONTE + h + "/360/default.mp4"; }
+  function abreVideo(v) {
+    cala(); vAtual = v; tentou = false; $("dpt").textContent = v[1]; $("dps").textContent = ""; vd.poster = "https://www.churchofjesuschrist.org/imgs/" + v[3] + "/full/!640,640/0/default"; vd.src = fonteV(v[3]); $("dp").showModal();
+    var p = vd.play(); if (p) p.catch(function () {});
+  }
+  $("dp").addEventListener("close", function () { vAtual = null; vd.pause(); vd.removeAttribute("src"); vd.load(); });
+  /* o endereço que a Igreja devolve vence em minutos: pede outro uma vez e continua do mesmo ponto */
+  vd.addEventListener("error", function () {
+    if (!vAtual) return; if (tentou) { $("dps").textContent = navigator.onLine === false ? "Sem internet para abrir o vídeo." : "Este vídeo não abriu agora. Tente de novo ou escolha outro."; return; }
+    tentou = true; var t = vd.currentTime; vd.src = fonteV(vAtual[3]); if (t > 1) vd.addEventListener("loadedmetadata", function () { vd.currentTime = t; }, { once: true }); var p = vd.play(); if (p) p.catch(function () {});
+  });
+  vd.addEventListener("timeupdate", function () { if (vd.currentTime > 1) tentou = false; });
+  $("tc").addEventListener("click", function () { var f = vd.requestFullscreen || vd.webkitRequestFullscreen; try { if (f) { var p = f.call(vd); if (p && p.catch) p.catch(function () {}); } else if (vd.webkitEnterFullscreen) vd.webkitEnterFullscreen(); } catch (e) {} });
+  var AIR = typeof vd.webkitShowPlaybackTargetPicker === "function", REM = vd.remote && vd.remote.prompt;
+  $("tv").hidden = !AIR && !REM;
+  $("tv").addEventListener("click", function () {
+    if (AIR) { vd.webkitShowPlaybackTargetPicker(); return; }
+    vd.remote.prompt().catch(function (e) { if (e.name !== "NotAllowedError" && e.name !== "AbortError") $("dps").textContent = "Não achei uma TV nesta rede. Ligue a TV no mesmo Wi-Fi ou espelhe a tela do celular."; });
+  });
+
+  /* tema: sem ele, a ata fica fechada */
+  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").hidden = !tema; }
   function escolheTema(n) {
     var t = achaTema(n), nomes = [].concat.apply([], T.map(function (g) { return g[1]; })), i = nomes.indexOf(t), f = t ? FINAIS[i % FINAIS.length] : 191; if (t && f === t[1]) f = FINAIS[(i + 1) % FINAIS.length];
-    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; });
+    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
     titulo(); pinta(); rascunho(); $("dt").close();
   }
   $("mot").addEventListener("click", function () {
@@ -129,9 +175,11 @@
   /* a ata em imagem */
   var arq = null, NOME = "Ata_noite_familiar.png";
   function mostra() {
-    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? p.x : "" }; }) }).toDataURL("image/png");
+    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? p.x : p.v ? "Vídeo: " + p.v[1] : "" }; }), familia: fam }).toDataURL("image/png");
     var t = atob(u.slice(u.indexOf(",") + 1)), n = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) n[i] = t.charCodeAt(i);
-    arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("si").textContent = ""; $("di").showModal(); $("di").querySelector(".rol").scrollTop = 0;
+    arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("si").textContent = "";
+    $("iv").textContent = ""; partes.forEach(function (p) { if (p.v) $("iv").appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); });
+    $("di").showModal(); $("di").querySelector(".rol").scrollTop = 0;
   }
   function baixa() { var l = el("a"); l.href = URL.createObjectURL(arq); l.download = NOME; document.body.appendChild(l); l.click(); l.remove(); $("si").textContent = "Imagem baixada. Agora é só anexar no WhatsApp."; }
   $("env").addEventListener("click", function () { var d = { files: [arq] }; if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function (e) { if (e.name !== "AbortError") baixa(); }); else baixa(); });
@@ -145,16 +193,18 @@
       b.appendChild(el("small", "", dataTxt(a.dia))); li.appendChild(b); li.appendChild(x); $("gl").appendChild(li);
     });
   }
+  $("outra").addEventListener("click", function () { cala(); poe({ dia: segunda() }); rascunho(); window.scrollTo(0, 0); $("mot").focus(); });
   $("fim").addEventListener("click", function () {
     if (!tema) { $("st").textContent = "Escolha primeiro o tema, no começo da página."; return; }
     if (!aberta) aberta = Date.now().toString(36); var a = copia(estado()), f = document.fonts;
-    grava("nf3-atas", [a].concat(le("nf3-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); guardadas(); som.pause();
+    grava("nf3-atas", [a].concat(le("nf3-atas", []).filter(function (z) { return z.id !== a.id; }))); rascunho(); concluida = true; grava("nf3-rascunho", estado()); guardadas(); som.pause();
     var pr = f && f.load ? Promise.all([f.load('48px "Marcellus"'), f.load('400 40px "Alegreya Sans"'), f.load('700 40px "Alegreya Sans"')]) : Promise.resolve(); pr.then(mostra, mostra);
   });
   $("dia").addEventListener("input", rascunho);
   function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; titulo(); pinta(); }
 
   fam = le("nf3-familia", []); if (!Array.isArray(fam)) fam = [];
-  var r = le("nf3-rascunho", null) || {}; if (!r.dia || new Date(r.dia + "T23:59") < new Date()) { r.dia = segunda(); r.id = ""; }
+  var r = le("nf3-rascunho", null) || {}; if (!r.dia || new Date(r.dia + "T23:59") < new Date()) { r = { dia: segunda() }; }
+  if (r.fim) r = { dia: segunda() }; /* ata já concluída: a próxima começa fechada, pelo tema */
   familia(); poe(r); guardadas();
 })();

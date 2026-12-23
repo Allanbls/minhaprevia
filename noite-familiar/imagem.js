@@ -6,14 +6,16 @@ window.desenhaAta = function (a) {
   var cv = document.createElement("canvas"), g = cv.getContext("2d");
   /* quebra equilibrada: mesma quantidade de linhas, sem palavra sozinha no fim */
   function quebra(t, f, w) { var r = corta(t, f, w), n = r.length, z = w; if (n < 2) return r; while (z > w / 2) { z -= 12; var m = corta(t, f, z); if (m.length > n || m.some(function (l) { return g.measureText(l).width > z; })) break; r = m; } return r; }
-  function corta(t, f, w) { g.font = f; var r = [], l = ""; String(t).split(/\s+/).forEach(function (z) { var n = l ? l + " " + z : z; if (l && g.measureText(n).width > w) { r.push(l); l = z; } else l = n; }); r.push(l); return r; }
+  function corta(t, f, w) { g.font = f; var r = [], l = ""; String(t).split(/[ \n]+/).forEach(function (z) { var n = l ? l + " " + z : z; if (l && g.measureText(n).width > w) { r.push(l); l = z; } else l = n; }); r.push(l); return r; }
   /* título: diminui até caber em 2 linhas */
   var tam = 92, tit; do { tit = quebra(a.tema, tam + "px " + F, L + 30); tam -= 6; } while (tit.length > 2 && tam > 54); tam += 6;
   var linhas = a.partes.map(function (p) {
     g.font = "46px " + F; var lt = g.measureText(p.t).width, v = quebra(p.v || "", "700 45px " + S, L - lt - 70), x = p.x ? quebra(p.x, "400 37px " + S, L) : [];
     return { p: p, lt: lt, v: v, x: x, a: 88 + (v.length - 1) * 50 + (p.s ? 34 : 0) + (x.length ? x.length * 44 + 14 : 0) };
   });
-  var yT = BASE + 190, yL = yT + tit.length * (tam + 8) + 132, alt = yL; linhas.forEach(function (l) { alt += l.a; });
+  /* participantes: nomes inteiros, sem quebrar no meio */
+  var nm = a.familia.length ? quebra(a.familia.map(function (n, i) { return n.replace(/ /g, "\u00a0") + (i < a.familia.length - 1 ? "\u00a0\u00a0·\u00a0" : ""); }).join(" "), "700 42px " + S, L) : [];
+  var yT = BASE + 190, yP = yT + tit.length * (tam + 8) + 132, yL = yP + (nm.length ? 104 + nm.length * 52 + 40 : 0), alt = yL; linhas.forEach(function (l) { alt += l.a; });
   var H = Math.max(alt + 190, 1620), folga = Math.min(26, (H - alt - 190) / linhas.length); cv.width = W; cv.height = H;
 
   g.fillStyle = NOITE; g.fillRect(0, 0, W, H);
@@ -41,6 +43,7 @@ window.desenhaAta = function (a) {
   function enfeite(y) { g.fillStyle = OURO; g.fillRect(CX - 170, y - 1.5, 140, 3); g.fillRect(CX + 30, y - 1.5, 140, 3); g.beginPath(); g.moveTo(CX, y - 13); g.lineTo(CX + 13, y); g.lineTo(CX, y + 13); g.lineTo(CX - 13, y); g.closePath(); g.fill(); }
   enfeite(yd + 48);
 
+  if (nm.length) { g.fillStyle = AZ; g.font = "44px " + F; g.fillText("Participantes", CX, yP + 44); g.fillStyle = TI; g.font = "700 42px " + S; nm.forEach(function (l, i) { g.fillText(l.replace(/^[\u00a0·]+|[\u00a0·]+$/g, ""), CX, yP + 104 + i * 52); }); enfeite(yL - 14); }
   var y = yL;
   linhas.forEach(function (l) {
     var b = y + folga / 2 + 60, vw; g.textAlign = "left"; g.fillStyle = AZ; g.font = "46px " + F; g.fillText(l.p.t, X, b);
