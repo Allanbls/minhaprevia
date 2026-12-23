@@ -37,7 +37,7 @@
   function tocador(h) { var b = bt("tc", "", function () { toca(h[0]); }); b.dataset.n = h[0]; b.dataset.t = h[1]; b.hidden = !(h[3] || h[4] || h[5]); return b; }
 
   /* a folha */
-  function estado() { return { tema: tema, dia: $("dia").value, id: aberta, partes: partes, fim: concluida }; }
+  function estado() { return { tema: tema, dia: $("dia").value, id: aberta, fam: fam, partes: partes, fim: concluida }; }
   function rascunho() { concluida = false; grava("nf4-rascunho", estado()); $("st").textContent = ""; }
   function quem(p) {
     var s = el("select", "q" + (p.q ? " tem" : "")), l = fam.slice(); if (p.q && l.indexOf(p.q) < 0) l.push(p.q);
@@ -80,18 +80,51 @@
     c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
   }
   var alvoV = null, pedindo = null;
-  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=8"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
   function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
+  /* busca que não exige o nome: olha título e descrição, aceita palavra parecida, erro de digitação e sinônimo */
+  var VAZIAS = " esta estao ta ser foi era e eh meu minha meus minhas seu sua seus suas nosso nossa pessoa pessoas alguem outro outros outra outras muito mais como quando quem eu ele ela porque sem quer nao o a os as um uma de do da dos das e em no na nos nas para por com que se ao sobre video videos algum alguma quero queria falando fala tem mostrar mostra ".split(" ");
+  var SIN = { dinheiro: "dizimo oferta", oferta: "dizimo", rezar: "orar oracao", reza: "oracao", oracao: "orar ora", orar: "oracao", ajudar: "servico servir", ajuda: "servico servir", servir: "servico", servico: "servir", morte: "ressurreicao luto", luto: "esperanca consolo", triste: "esperanca consolo paz conforto", tristeza: "esperanca consolo paz conforto", ansiedade: "paz emocional medo", depressao: "emocional esperanca", medo: "coragem fe", coragem: "medo davi", casamento: "familia casal marido", casal: "marido casamento", mae: "mulher filhos", pai: "filhos pais", filho: "filhos familia", crianca: "filhos primaria", criancas: "filhos primaria", biblia: "escrituras testamento", escritura: "escrituras", perdoar: "perdao", perdao: "perdoar", briga: "paz perdoar ofendido", raiva: "paz perdoar ofendido", missao: "missionario missionarios", amor: "amar caridade", caridade: "amor", bondade: "amor servico samaritano", mentira: "honestidade verdade honesto", mentir: "honestidade verdade honesto", agradecer: "grato gratidao gracas", gratidao: "grato gracas", vicio: "sabedoria tentacao", drogas: "sabedoria", bebida: "sabedoria", saude: "sabedoria corpo", templo: "ordenancas antepassados", antepassados: "historia familia", pascoa: "ressurreicao aleluia", nascimento: "natal nasceu", natal: "nasceu salvador", jovem: "jovens", igreja: "convidar", amigo: "amigos convide", jesus: "cristo salvador", cristo: "jesus salvador", deus: "pai celestial", espirito: "santo revelacao", batismo: "batizado batizar", sacramento: "ceia" };
+  var ASSUNTOS = [["Jesus Cristo", "jesus"], ["Família", "familia lar eternas"], ["Fé", "fe"], ["Oração", "oracao"], ["Perdão", "perdao arrependimento"], ["Amor e serviço", "servico amor"], ["Paz e consolo", "paz esperanca"], ["Coragem", "coragem"], ["Gratidão", "gratidao"], ["Escrituras", "escrituras"], ["Profetas", "profeta"], ["Missionários", "missionario"], ["Templo e antepassados", "templo"], ["Natal", "natal"], ["Para crianças", "", "prim"], ["Para jovens", "", "jov"], ["Histórias e filmes", "", "filmes"], ["Conferência Geral", "", "conf"]];
+  function raiz(w) { return w.length > 7 ? w.slice(0, -3) : w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w; }
+  var SR = {}; Object.keys(SIN).forEach(function (k) { SR[raiz(k)] = SR[raiz(k)] || SIN[k]; });
+  function perto(a, b) { /* distância de edição pequena */
+    var m = a.length > 7 ? 2 : 1; if (Math.abs(a.length - b.length) > m) return false; var ant = [], i, j; for (j = 0; j <= b.length; j++) ant[j] = j;
+    for (i = 1; i <= a.length; i++) { var at = [i], mi = i; for (j = 1; j <= b.length; j++) { at[j] = Math.min(ant[j] + 1, at[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); mi = Math.min(mi, at[j]); } if (mi > m) return false; ant = at; } return ant[b.length] <= m;
+  }
+  function bate(ws, r, w) { for (var i = 0; i < ws.length; i++) if (w.length < 4 ? ws[i] === w : ws[i].indexOf(r) === 0) return true; return false; }
+  function achaV(q) {
+    var ps = limpo(q).split(" ").filter(function (w) { return w && VAZIAS.indexOf(w) < 0; }); if (!ps.length) return [];
+    var L = window.VIDEOS, parecida = {}; L.forEach(function (v) { if (!v.z) { v.z = limpo(v[1]).replace(/familysearch/g, "pesquisa").split(" "); v.y = (v[5] || "").replace(/familysearch/g, "pesquisa").split(" "); } });
+    ps.forEach(function (w) { var r = raiz(w); parecida[w] = w.length > 4 && !L.some(function (v) { return bate(v.z, r, w) || bate(v.y, r, w); }); });
+    return L.map(function (v) {
+      var n = 0, tot = 0; ps.forEach(function (w) {
+        var r = raiz(w), p = bate(v.z, r, w) ? 8 : bate(v.y, r, w) ? 4 : 0;
+        if (!p && parecida[w]) p = v.z.some(function (x) { return x.length > 3 && perto(w, x); }) ? 6 : v.y.some(function (x) { return x.length > 3 && perto(w, x); }) ? 3 : 0;
+        if (!p) (SIN[w] || SR[raiz(w)] || "").split(" ").forEach(function (s) { if (s && !p) p = bate(v.z, raiz(s), s) ? 3 : bate(v.y, raiz(s), s) ? 1 : 0; });
+        if (p) { n++; tot += p; }
+      }); return { v: v, p: n ? n * 20 + tot - (v[2] > 480 ? 3 : 0) : 0 };
+    }).filter(function (x) { return x.p; }).sort(function (a, b) { return b.p - a.p; }).map(function (x) { return x.v; });
+  }
+  function assuntos(c, tit) {
+    c.appendChild(el("h3", "", tit)); var g = el("div", "as"); ASSUNTOS.forEach(function (a) { g.appendChild(bt("", a[0], function () { todosV().then(function () { mostraV(a[0], a[2] ? window.VIDEOS.filter(function (v) { return v[4] === a[2]; }) : achaV(a[1]), true); }, semRede); })); }); c.appendChild(g);
+  }
+  function semRede() { var c = $("vl"); c.textContent = ""; c.appendChild(el("p", "", "Não consegui buscar agora. Confira a internet.")); }
+  function mostraV(tit, l, volta) {
+    var c = $("vl"), n = 20; c.textContent = ""; c.scrollTop = 0; if (volta) c.appendChild(bt("lk mv", "‹ Voltar", function () { $("vb").value = ""; listaV(); }));
+    if (!l.length) { c.appendChild(el("p", "", "Não achei com essas palavras. Tente uma palavra só, como “fé” ou “família”, ou escolha um assunto.")); assuntos(c, "Procurar por assunto"); return; }
+    c.appendChild(el("h3", "", tit)); var cx = el("div"), m = bt("bt b2", "Mostrar mais vídeos", function () { n += 20; mais(); }); c.appendChild(cx); c.appendChild(m);
+    function mais() { l.slice(cx.childNodes.length, n).forEach(function (v) { cx.appendChild(cartaoV(v, usaV(v.slice(0, 4)))); }); m.hidden = n >= l.length; } mais();
+  }
+  var esperaV;
   function listaV() {
-    var c = $("vl"), q = limpo($("vb").value), sug = window.VIDEOS_TEMA[tema] || []; c.scrollTop = 0;
-    if (q.length < 2) { c.textContent = ""; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(cartaoV(v, usaV(v))); }); } else c.appendChild(el("p", "", "Use a busca acima para achar um vídeo.")); return; }
-    todosV().then(function () {
-      if (limpo($("vb").value) !== q) return; c.textContent = ""; var ps = q.split(" "), l = window.VIDEOS.filter(function (v) { var t = v.z || (v.z = limpo(v[1])); return ps.every(function (p) { return t.indexOf(p) >= 0; }); });
-      c.appendChild(el("h3", "", l.length ? l.length === 1 ? "1 vídeo" : l.length > 40 ? "40 primeiros de " + l.length + " vídeos" : l.length + " vídeos" : "Nenhum vídeo com esse nome")); l.slice(0, 40).forEach(function (v) { c.appendChild(cartaoV(v, usaV(v.slice(0, 4)))); });
-    }, function () { c.textContent = ""; c.appendChild(el("p", "", "Não consegui buscar agora. Confira a internet.")); });
+    var c = $("vl"), q = $("vb").value, sug = window.VIDEOS_TEMA[tema] || [];
+    if (limpo(q).length < 2) { c.textContent = ""; c.scrollTop = 0; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(cartaoV(v, usaV(v))); }); } assuntos(c, sug.length ? "Não achou? Procure por assunto" : "Procurar por assunto"); return; }
+    todosV().then(function () { if ($("vb").value === q) mostraV("Vídeos encontrados", achaV(q)); }, semRede);
   }
   function escolheV(p) { alvoV = p; $("vb").value = ""; $("dv").showModal(); listaV(); $("vl").focus && $("dvt").focus(); }
-  $("vb").addEventListener("input", listaV);
+  $("vb").addEventListener("input", function () { clearTimeout(esperaV); esperaV = setTimeout(listaV, 180); });
+  $("vb").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); } });
 
   /* assistir na hora de ensinar: tela cheia ou TV (AirPlay no iPhone, Chromecast no Android) */
   var vd = $("vd"), vAtual = null, tentou = false;
@@ -116,9 +149,10 @@
   });
 
   /* tema: sem ele, a ata fica fechada */
-  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").hidden = !tema; if (tema) $("cont").hidden = true; }
+  function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").inert = !tema; $("corpo").classList.toggle("trava", !tema); $("aviso").hidden = !!tema; if (tema) $("cont").hidden = true; }
   function escolheTema(n) {
     var t = achaTema(n), nomes = [].concat.apply([], T.map(function (g) { return g[1]; })), i = nomes.indexOf(t), f = t ? FINAIS[i % FINAIS.length] : 191; if (t && f === t[1]) f = FINAIS[(i + 1) % FINAIS.length];
+    if (!tema) { fam = []; partes = base(); familia(); } /* ata nova: sempre em branco, sem nomes da anterior */
     tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
     titulo(); pinta(); rascunho(); $("dt").close();
   }
@@ -142,13 +176,14 @@
 
   /* integrantes; embaralhar divide as partes por igual, sem repetir em seguida quando dá */
   function familia() {
-    $("fl").textContent = ""; $("emb").hidden = !fam.length;
-    fam.forEach(function (n) { var li = el("li", "", n), x = bt("", "×", function () { fam = fam.filter(function (z) { return z !== n; }); partes.forEach(function (p) { if (p.q === n) p.q = ""; }); grava("nf3-familia", fam); familia(); pinta(); rascunho(); }); x.setAttribute("aria-label", "Tirar " + n); li.appendChild(x); $("fl").appendChild(li); });
+    $("fl").textContent = ""; $("emb").hidden = !fam.length; var ult = le("nf3-familia", []); $("ult").hidden = !!fam.length || !Array.isArray(ult) || !ult.length;
+    fam.forEach(function (n) { var li = el("li", "", n), x = bt("", "×", function () { fam = fam.filter(function (z) { return z !== n; }); partes.forEach(function (p) { if (p.q === n) p.q = ""; }); if (fam.length) grava("nf3-familia", fam); familia(); pinta(); rascunho(); }); x.setAttribute("aria-label", "Tirar " + n); li.appendChild(x); $("fl").appendChild(li); });
   }
   $("ff").addEventListener("submit", function (e) {
     e.preventDefault(); $("novo").value.split(",").forEach(function (n) { n = n.replace(/\s+/g, " ").trim().slice(0, 30).trim(); if (n && fam.indexOf(n) < 0 && fam.length < 20) fam.push(n); });
-    $("novo").value = ""; $("novo").focus(); grava("nf3-familia", fam); familia(); pinta();
+    $("novo").value = ""; $("novo").focus(); if (fam.length) grava("nf3-familia", fam); familia(); pinta(); rascunho();
   });
+  $("ult").addEventListener("click", function () { fam = le("nf3-familia", []).slice(0, 20); familia(); pinta(); rascunho(); });
   function mistura(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[k]; l[k] = t; } return l; }
   $("emb").addEventListener("click", function () {
     var ps = partes.filter(function (p) { return p.k !== "hino"; }), antes = ps.map(function (p) { return p.q; }).join("|"), v = 0, r;
@@ -201,9 +236,8 @@
     var pr = f && f.load ? Promise.all([f.load('48px "Marcellus"'), f.load('400 40px "Alegreya Sans"'), f.load('700 40px "Alegreya Sans"')]) : Promise.resolve(); pr.then(mostra, mostra);
   });
   $("dia").addEventListener("input", rascunho);
-  function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; titulo(); pinta(); }
+  function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; fam = Array.isArray(a.fam) ? a.fam.slice() : a.partes ? a.partes.map(function (p) { return p.q; }).filter(function (n, i, l) { return n && l.indexOf(n) === i; }) : []; familia(); titulo(); pinta(); }
 
-  fam = le("nf3-familia", []); if (!Array.isArray(fam)) fam = [];
   /* abre sempre fechada, pedindo o tema; a ata que ficou pela metade só volta se a pessoa tocar em "Continuar" */
   try { localStorage.removeItem("nf3-rascunho"); } catch (e) {}
   var meio = le("nf4-rascunho", null);
@@ -211,5 +245,5 @@
     if (!meio.dia || new Date(meio.dia + "T23:59") < new Date()) meio.dia = segunda();
     $("cont").textContent = "Continuar a ata: " + meio.tema; $("cont").hidden = false; $("cont").addEventListener("click", function () { poe(meio); });
   }
-  familia(); poe({ dia: segunda() }); guardadas();
+  poe({ dia: segunda() }); guardadas();
 })();

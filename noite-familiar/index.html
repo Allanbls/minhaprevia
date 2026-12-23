@@ -25,6 +25,9 @@ h1{font:600 1.75rem/1.2 var(--serif);margin:0}
 .ec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}.ec textarea{padding-top:11px}
 .t input[type=date]{-webkit-appearance:none;appearance:none;max-width:100%;margin:0;text-align:left}.t input[type=date]::-webkit-date-and-time-value{text-align:left}
 #corpo #outra{border:0;text-decoration:underline;text-underline-offset:3px;margin-top:2px}
+.aviso{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;padding:16px 20px;font-weight:700;color:var(--marca)}.aviso svg{width:26px;height:26px;fill:currentColor;flex:none}
+.trava{opacity:.38;filter:grayscale(1);user-select:none;-webkit-user-select:none;pointer-events:none}
+.as{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding-bottom:10px}.as button{min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-weight:700;color:#0B6F91;line-height:1.2}.as button:active{background:var(--claro)}
 .vi{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:10px 0;border:0;background:none;text-align:left}.vi .cp{position:relative;display:block;aspect-ratio:16/9;background:var(--marca);border-radius:6px;overflow:hidden}.vi img{display:block;width:100%;height:100%;object-fit:cover}
 .vi .cp svg{position:absolute;inset:0;margin:auto;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--marca);fill:var(--papel)}.vi b{display:block;line-height:1.25}.vi small{color:var(--tinta2);font-size:.9rem}
 .va{display:flex;gap:22px}.va .lk,.mv{text-align:left}#vl .vi{border-bottom:1px solid var(--linha)}#vl h3{font:600 1.2rem/1.2 var(--serif);color:var(--marca);margin:18px 0 4px}#iv .vi{text-align:left}
@@ -69,9 +72,10 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 <header><div class="col"><div class="mc"><img src="logo.webp" alt="" id="logo"><h1>Noite familiar</h1></div>
 <p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></header>
 <div class="col"><button type="button" class="bt b2" id="cont" hidden></button></div>
-<div id="corpo" hidden><section class="fam"><div class="col"><h2 id="fh">Quem vai participar?</h2>
+<p class="aviso" id="aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.500v11h-13V10zM9 10h6V8a3 3 0 0 0-6 0z"/></svg><span>Escolha o tema para liberar a ata</span></p>
+<div id="corpo" class="trava"><section class="fam"><div class="col"><h2 id="fh">Quem vai participar?</h2>
 <form id="ff" class="ff"><input id="novo" placeholder="Nome" aria-labelledby="fh" autocomplete="off" maxlength="300" enterkeyhint="done"><button type="submit">Adicionar</button></form>
-<ul id="fl"></ul><button type="button" class="bt" id="emb" hidden>Embaralhar quem faz cada parte</button></div></section>
+<button type="button" class="lk" id="ult" hidden>Usar os nomes da última vez</button><ul id="fl"></ul><button type="button" class="bt" id="emb" hidden>Embaralhar quem faz cada parte</button></div></section>
 <main class="col">
 <div class="l t"><label for="dia">Dia</label><input id="dia" type="date"></div>
 <div id="partes"></div>
@@ -80,7 +84,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 </main></div><div class="col"><section id="gu" hidden><h2>Atas guardadas</h2><ul id="gl"></ul></section></div>
 <dialog id="dt" aria-labelledby="dtt"><div class="dt"><div><h2 id="dtt">Escolher tema</h2><button type="button" class="lk" data-f>Fechar</button></div></div><div class="rol" id="tr"></div></dialog>
 <dialog id="db" aria-labelledby="dbt"><div class="dt"><div><h2 id="dbt">Escolher brincadeira</h2><button type="button" class="lk" data-f>Fechar</button></div></div><div class="rol" id="br"></div></dialog>
-<dialog id="dv" aria-labelledby="dvt"><div class="dt"><div><h2 id="dvt">Escolher vídeo</h2><button type="button" class="lk" data-f>Fechar</button></div><input id="vb" type="search" placeholder="Buscar em todos os vídeos" aria-label="Buscar vídeo" autocomplete="off"></div><div class="rol" id="vl"></div></dialog>
+<dialog id="dv" aria-labelledby="dvt"><div class="dt"><div><h2 id="dvt">Escolher vídeo</h2><button type="button" class="lk" data-f>Fechar</button></div><input id="vb" type="search" placeholder="Digite um assunto ou palavra" aria-label="Buscar vídeo" autocomplete="off"></div><div class="rol" id="vl"></div></dialog>
 <dialog id="dp" aria-labelledby="dpt"><div class="pt"><button type="button" class="lk" data-f>‹ Voltar para a ata</button></div><div class="pv"><video id="vd" controls playsinline preload="none" x-webkit-airplay="allow"></video></div>
 <div class="pb"><h2 id="dpt"></h2><p id="dps" role="status"></p><div><button type="button" class="bt" id="tv" hidden>Passar na TV</button><button type="button" class="bt" id="tc">Tela cheia</button></div></div></dialog>
 <dialog id="di" aria-labelledby="dit"><div class="dt"><div><h2 id="dit">Ata pronta</h2><button type="button" class="lk" data-f>Fechar</button></div></div>
@@ -88,5 +92,5 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 <dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" data-f>Fechar</button></div>
 <input id="bu" type="search" placeholder="Nome ou número" aria-label="Buscar hino" autocomplete="off"><div class="ab"><button type="button" data-l="0">Hinos</button><button type="button" data-l="1">Para o Lar e para a Igreja</button></div></div>
 <div class="rol" id="rol"><ul id="lista"></ul></div></dialog>
-<script src="hinos.js?v=6"></script><script src="temas.js?v=6"></script><script src="videos-temas.js?v=6"></script><script src="imagem.js?v=6"></script><script src="ata.js?v=6"></script>
+<script src="hinos.js?v=8"></script><script src="temas.js?v=8"></script><script src="videos-temas.js?v=8"></script><script src="imagem.js?v=8"></script><script src="ata.js?v=8"></script>
 </body></html>
