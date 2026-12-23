@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reunião 3: Para ler de longe</title>
+<meta name="claude:search" content="Protótipo de tela de celular para conduzir a noite familiar, uma parte por vez. Letra gigante que ocupa a tela toda, para deixar o celular em pé na mesa ou deitado. Uma frase por vez, com setas enormes. Os nomes são de exemplo.">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--papel:#FFFBF3;--claro:#FFEEBF;--tinta:#2A3A41;--t2:#46606B;--marca:#0C557B;--ouro:#FFD747;--noite:#0A2733;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--papel);color:var(--tinta);font:1.125rem/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}h1,h2,p,ol{margin:0}
+:focus-visible{outline:3px solid #0B7497;outline-offset:2px}[tabindex="-1"]:focus{outline:0}
+.so{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 20px;font-weight:700;width:100%;max-width:680px;margin:0 auto}
+.topo div{display:flex;gap:6px}.topo button{border:0;background:none;min-height:48px;min-width:48px;padding:0 6px;font-weight:700}.topo .fe{text-decoration:underline;text-underline-offset:4px;margin-right:-6px}
+.col{width:100%;max-width:640px;margin:0 auto;padding-inline:20px}
+.nome{font:600 clamp(2.4rem,11vw,3.6rem)/1.06 var(--serif);text-wrap:balance;overflow-wrap:anywhere}
+.parte{font-weight:700;font-size:1.3rem}
+.pes{display:grid;grid-template-columns:auto 1fr;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+.pro,.ant{min-height:64px;border-radius:12px;border:2px solid var(--marca);font-weight:700;padding:8px 18px}
+.pro{background:var(--marca);color:var(--papel);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.2;font-size:1.2rem}.pro small{display:block;font-size:1rem;font-weight:400}.pro svg{flex:none}
+.ant{background:none;color:var(--marca)}.ant:disabled{opacity:.4}
+.toca{display:inline-flex;align-items:center;gap:14px;min-height:64px;border:0;border-radius:32px;background:var(--ouro);color:var(--noite);font-weight:700;font-size:1.2rem;padding:8px 26px 8px 20px;margin-top:18px;text-align:left}
+.toca small{display:block;font-weight:400;font-size:1rem}.toca svg{flex:none}
+.av{font-size:1rem;margin-top:8px}
+.passos{padding-left:1.35em;text-align:left;font-size:1.2rem;margin-top:12px}.passos li{padding:5px 0}.prec{margin-top:10px}
+dialog{border:0;border-radius:16px;padding:24px;background:var(--papel);color:var(--tinta);width:min(92vw,420px)}dialog::backdrop{background:#0A2733cc}dialog h2{font:600 1.6rem/1.15 var(--serif);color:var(--marca)}dialog p{margin:8px 0 18px}dialog button{width:100%;min-height:58px;border-radius:12px;border:2px solid var(--marca);font-weight:700;background:none;color:var(--marca);margin-top:8px}dialog .s{background:var(--marca);color:var(--papel)}
+@media (max-height:520px){#app .casa,#app .cena{height:26%;min-height:100px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{display:grid;grid-template:auto auto 1fr auto/1fr 1fr;background:#fff;color:var(--noite)}.topo{grid-column:1/-1;max-width:none}.cp{grid-column:1/-1;padding-inline:20px;font-weight:700;font-size:1.5rem;color:var(--marca)}
+.gg{grid-column:1/-1;display:flex;align-items:center;padding:4px 20px;overflow:hidden}.gg h1{font:700 40px/1.04 var(--serif);width:100%;overflow-wrap:normal}
+.sb{border:0;min-height:104px;background:var(--marca);color:var(--papel);display:grid;place-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}.sb.e{background:var(--claro);color:var(--marca)}.sb:disabled svg{opacity:.3}.sb svg{width:64px;height:64px}.sb.e svg{transform:scaleX(-1)}.sb:focus-visible{outline:5px solid var(--ouro);outline-offset:-9px}
+.cp .toca{margin:10px 0 0}.cp .av{font-weight:400}
+@media (orientation:landscape) and (max-height:560px){#app{grid-template:auto auto 1fr/110px 1fr 110px}.topo,.cp,.gg{grid-column:2}.sb{grid-row:1/4;min-height:0}.sb.e{grid-column:1}.sb.d{grid-column:3}.topo{padding-block:0}.cp{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.cp .toca{margin:0;min-height:52px}}
+</style></head><body>
+<div id="app"></div><p id="voz" class="so" role="status"></p>
+<dialog id="sai" aria-labelledby="st"><h2 id="st">Parar a reunião?</h2><p>O Guia guarda onde vocês pararam.</p><button class="s" data-a="fica">Continuar a reunião</button><button data-a="zero">Voltar ao começo</button></dialog>
+<script>
+const P=[
+ {k:'Primeiro hino',t:'Conta as Bênçãos',s:'Hino 57',h:1},
+ {k:'Primeira oração',q:'Davi'},
+ {k:'Pensamento',q:'Lia',v:['Ação de Graças Diariamente','1:48']},
+ {k:'Brincadeira',q:'Pedro',t:'De quem é a bênção?',d:'Misturem as bênçãos e adivinhem quem escreveu.',n:'Precisa de: papéis pequenos, caneta e um pote.',p:['Cada um escreve três bênçãos, uma em cada papel, sem o nome.','Dobrem, coloquem no pote e misturem.','Tirem um papel por vez, leiam e adivinhem de quem é.']},
+ {k:'Último hino',t:'Sou um Filho de Deus',s:'Hino 193',h:1},
+ {k:'Última oração',q:'Ana'}];
+const FAM=['Ana','Pedro','Lia','Davi'],N=P.length,$=s=>document.querySelector(s);
+const SETA='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>',PAUSA='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>';
+const CERTO='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>';
+let i=0,sub=0,tocando=false,grande=0;
+const quem=p=>p.q||p.t;
+const toca=p=>p.h?`<button class="toca" data-a="play" aria-pressed="${tocando}">${tocando?PAUSA:PLAY}<span>${tocando?'Pausar':'Tocar o hino'}<small>${p.s}</small></span></button>`:p.v?`<button class="toca" data-a="play" aria-pressed="${tocando}">${tocando?PAUSA:PLAY}<span>${tocando?'Pausar':'Assistir ao vídeo'}<small>${p.v[0]}, ${p.v[1]}</small></span></button>`:'';
+const aviso=()=>tocando?'<p class="av">Nesta prévia o som não toca. No Guia, toca de verdade.</p>':'';
+const jogo=p=>p.p?`<p class="prec">${p.n}</p><ol class="passos">${p.p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'';
+const topo=(t='')=>`<div class="topo"><span>${t||(i<N?`${i+1} de ${N}`:'Concluída')}</span><div><button data-a="letra" aria-label="Aumentar a letra">A+</button><button class="fe" data-a="fecha">Fechar</button></div></div>`;
+const prox=()=>i<N-1?`<small>Depois: ${P[i+1].k.toLowerCase()}</small>${quem(P[i+1])}`:'Terminar';
+const pes=()=>`<div class="pes"><button class="ant" data-a="ant" ${i?'':'disabled'}>Voltar</button><button class="pro" data-a="pro"><span>${prox()}</span>${SETA}</button></div>`;
+const pesFim=()=>`<div class="pes" style="grid-template-columns:1fr"><button class="pro" data-a="zero"><span>Ver a reunião de novo</span>${SETA}</button></div>`;
+function vai(n,foca=true){i=Math.max(0,Math.min(N,n));sub=0;tocando=false;pinta(foca)}
+function pinta(foca){desenha();const f=$('[data-f]');if(foca&&f)f.focus({preventScroll:true});$('#voz').textContent=i<N?`${P[i].k}. ${quem(P[i])}`:'Reunião concluída'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='pro')avanca();if(a==='ant')recua();if(a==='go')vai(+b.dataset.n);if(a==='zero'){$('#sai').close();vai(0)}
+ if(a==='play'){tocando=!tocando;desenha();$('[data-a=play]')?.focus({preventScroll:true})}
+ if(a==='letra'){grande=(grande+1)%3;document.documentElement.style.fontSize=[100,115,130][grande]+'%';desenha();$('[data-a=letra]').focus()}
+ if(a==='fecha')$('#sai').showModal();if(a==='fica')$('#sai').close();if(typeof extra==='function')extra(a,b)});
+let avanca=()=>vai(i+1),recua=()=>vai(i-1);
+document.addEventListener('keydown',e=>{if($('#sai').open)return;if(e.key==='ArrowRight'&&i<N)avanca();if(e.key==='ArrowLeft')recua()});
+let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if($('#sai').open)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>70&&Math.abs(y)<50){if(x<0&&i<N)avanca();if(x>0)recua()}},{passive:true});
+try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}
+
+const S=P.flatMap((p,n)=>p.p?[[n,p.k,p.q],[n,p.k,p.t],...p.p.map((x,j)=>[n,`${p.k}, passo ${j+1} de ${p.p.length}`,x])]:[[n,p.k,quem(p)]]);let c=0;
+avanca=()=>{if(c<S.length){c++;mov()}};recua=()=>{if(c){c--;mov()}};
+function mov(){tocando=false;i=c<S.length?S[c][0]:N;desenha();$('[data-f]').focus({preventScroll:true})}
+const _v=vai;vai=(n,f)=>{c=n>=N?S.length:S.findIndex(s=>s[0]===n);mov()};
+function desenha(){if(c<S.length&&S[c][0]!==i)c=i>=N?S.length:S.findIndex(s=>s[0]===i);const s=S[c],p=s&&P[s[0]];$('#app').innerHTML=topo()+`<div class="cp">${s?s[1]:'Gratidão'}${p?`<div>${toca(p)}${aviso()}</div>`:''}</div><main class="gg"><h1 data-f tabindex="-1">${s?s[2]:'Até segunda que vem!'}</h1></main><button class="sb e" data-a="ant" aria-label="Voltar" ${c?'':'disabled'}>${SETA}</button><button class="sb d" data-a="${s?'pro':'zero'}" aria-label="${s?'Avançar':'Ver de novo'}">${SETA}</button>`;cabe()}
+function cabe(){const g=$('.gg'),h=$('.gg h1');if(!h)return;const W=g.clientWidth-40,H=g.clientHeight-8;let a=24,b=220;while(b-a>1){const m=(a+b)/2;h.style.fontSize=m+'px';h.scrollWidth<=W+1&&h.offsetHeight<=H?a=m:b=m}h.style.fontSize=a+'px'}
+addEventListener('resize',cabe);
+
+window.claude?.hot?.snapshot(()=>({i,grande}));
+const ini=d=>{if(d&&d.i>0)i=Math.min(N,d.i);pinta(false)};window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.data);
+</script></body></html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reunião 7: A casa acesa</title>
+<meta name="claude:search" content="Protótipo de tela de celular para conduzir a noite familiar, uma parte por vez. À noite, com tela escura e calma. Cada parte acende uma janela da casa, e no fim a casa inteira está iluminada. Os nomes são de exemplo.">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--papel:#FFFBF3;--claro:#FFEEBF;--tinta:#2A3A41;--t2:#46606B;--marca:#0C557B;--ouro:#FFD747;--noite:#0A2733;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--papel);color:var(--tinta);font:1.125rem/1.4 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+#app{height:100%;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}h1,h2,p,ol{margin:0}
+:focus-visible{outline:3px solid #0B7497;outline-offset:2px}[tabindex="-1"]:focus{outline:0}
+.so{position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 20px;font-weight:700;width:100%;max-width:680px;margin:0 auto}
+.topo div{display:flex;gap:6px}.topo button{border:0;background:none;min-height:48px;min-width:48px;padding:0 6px;font-weight:700}.topo .fe{text-decoration:underline;text-underline-offset:4px;margin-right:-6px}
+.col{width:100%;max-width:640px;margin:0 auto;padding-inline:20px}
+.nome{font:600 clamp(2.4rem,11vw,3.6rem)/1.06 var(--serif);text-wrap:balance;overflow-wrap:anywhere}
+.parte{font-weight:700;font-size:1.3rem}
+.pes{display:grid;grid-template-columns:auto 1fr;gap:10px;width:100%;max-width:640px;margin:0 auto;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+.pro,.ant{min-height:64px;border-radius:12px;border:2px solid var(--marca);font-weight:700;padding:8px 18px}
+.pro{background:var(--marca);color:var(--papel);text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;line-height:1.2;font-size:1.2rem}.pro small{display:block;font-size:1rem;font-weight:400}.pro svg{flex:none}
+.ant{background:none;color:var(--marca)}.ant:disabled{opacity:.4}
+.toca{display:inline-flex;align-items:center;gap:14px;min-height:64px;border:0;border-radius:32px;background:var(--ouro);color:var(--noite);font-weight:700;font-size:1.2rem;padding:8px 26px 8px 20px;margin-top:18px;text-align:left}
+.toca small{display:block;font-weight:400;font-size:1rem}.toca svg{flex:none}
+.av{font-size:1rem;margin-top:8px}
+.passos{padding-left:1.35em;text-align:left;font-size:1.2rem;margin-top:12px}.passos li{padding:5px 0}.prec{margin-top:10px}
+dialog{border:0;border-radius:16px;padding:24px;background:var(--papel);color:var(--tinta);width:min(92vw,420px)}dialog::backdrop{background:#0A2733cc}dialog h2{font:600 1.6rem/1.15 var(--serif);color:var(--marca)}dialog p{margin:8px 0 18px}dialog button{width:100%;min-height:58px;border-radius:12px;border:2px solid var(--marca);font-weight:700;background:none;color:var(--marca);margin-top:8px}dialog .s{background:var(--marca);color:var(--papel)}
+@media (max-height:520px){#app .casa,#app .cena{height:26%;min-height:100px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+body,#app{background:var(--noite);color:var(--papel)}:focus-visible{outline-color:var(--ouro)}.casa{flex:none;height:36%;min-height:220px;display:block;width:100%}.casa rect,.casa path{transition:fill .9s}
+.jg .casa{height:20%;min-height:130px}.tx{flex:1;overflow-y:auto;text-align:center;padding-block:14px 12px}.tx .parte{color:var(--ouro)}.tx .d{font-size:1.25rem;margin-top:8px}
+.pro{background:var(--ouro);border-color:var(--ouro);color:var(--noite)}.ant{color:var(--papel);border-color:var(--papel)}dialog :focus-visible{outline-color:#0B7497}
+</style></head><body>
+<div id="app"></div><p id="voz" class="so" role="status"></p>
+<dialog id="sai" aria-labelledby="st"><h2 id="st">Parar a reunião?</h2><p>O Guia guarda onde vocês pararam.</p><button class="s" data-a="fica">Continuar a reunião</button><button data-a="zero">Voltar ao começo</button></dialog>
+<script>
+const P=[
+ {k:'Primeiro hino',t:'Conta as Bênçãos',s:'Hino 57',h:1},
+ {k:'Primeira oração',q:'Davi'},
+ {k:'Pensamento',q:'Lia',v:['Ação de Graças Diariamente','1:48']},
+ {k:'Brincadeira',q:'Pedro',t:'De quem é a bênção?',d:'Misturem as bênçãos e adivinhem quem escreveu.',n:'Precisa de: papéis pequenos, caneta e um pote.',p:['Cada um escreve três bênçãos, uma em cada papel, sem o nome.','Dobrem, coloquem no pote e misturem.','Tirem um papel por vez, leiam e adivinhem de quem é.']},
+ {k:'Último hino',t:'Sou um Filho de Deus',s:'Hino 193',h:1},
+ {k:'Última oração',q:'Ana'}];
+const FAM=['Ana','Pedro','Lia','Davi'],N=P.length,$=s=>document.querySelector(s);
+const SETA='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.5v17l14-8.5z"/></svg>',PAUSA='<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>';
+const CERTO='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg>';
+let i=0,sub=0,tocando=false,grande=0;
+const quem=p=>p.q||p.t;
+const toca=p=>p.h?`<button class="toca" data-a="play" aria-pressed="${tocando}">${tocando?PAUSA:PLAY}<span>${tocando?'Pausar':'Tocar o hino'}<small>${p.s}</small></span></button>`:p.v?`<button class="toca" data-a="play" aria-pressed="${tocando}">${tocando?PAUSA:PLAY}<span>${tocando?'Pausar':'Assistir ao vídeo'}<small>${p.v[0]}, ${p.v[1]}</small></span></button>`:'';
+const aviso=()=>tocando?'<p class="av">Nesta prévia o som não toca. No Guia, toca de verdade.</p>':'';
+const jogo=p=>p.p?`<p class="prec">${p.n}</p><ol class="passos">${p.p.map(x=>`<li>${x}</li>`).join('')}</ol>`:'';
+const topo=(t='')=>`<div class="topo"><span>${t||(i<N?`${i+1} de ${N}`:'Concluída')}</span><div><button data-a="letra" aria-label="Aumentar a letra">A+</button><button class="fe" data-a="fecha">Fechar</button></div></div>`;
+const prox=()=>i<N-1?`<small>Depois: ${P[i+1].k.toLowerCase()}</small>${quem(P[i+1])}`:'Terminar';
+const pes=()=>`<div class="pes"><button class="ant" data-a="ant" ${i?'':'disabled'}>Voltar</button><button class="pro" data-a="pro"><span>${prox()}</span>${SETA}</button></div>`;
+const pesFim=()=>`<div class="pes" style="grid-template-columns:1fr"><button class="pro" data-a="zero"><span>Ver a reunião de novo</span>${SETA}</button></div>`;
+function vai(n,foca=true){i=Math.max(0,Math.min(N,n));sub=0;tocando=false;pinta(foca)}
+function pinta(foca){desenha();const f=$('[data-f]');if(foca&&f)f.focus({preventScroll:true});$('#voz').textContent=i<N?`${P[i].k}. ${quem(P[i])}`:'Reunião concluída'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='pro')avanca();if(a==='ant')recua();if(a==='go')vai(+b.dataset.n);if(a==='zero'){$('#sai').close();vai(0)}
+ if(a==='play'){tocando=!tocando;desenha();$('[data-a=play]')?.focus({preventScroll:true})}
+ if(a==='letra'){grande=(grande+1)%3;document.documentElement.style.fontSize=[100,115,130][grande]+'%';desenha();$('[data-a=letra]').focus()}
+ if(a==='fecha')$('#sai').showModal();if(a==='fica')$('#sai').close();if(typeof extra==='function')extra(a,b)});
+let avanca=()=>vai(i+1),recua=()=>vai(i-1);
+document.addEventListener('keydown',e=>{if($('#sai').open)return;if(e.key==='ArrowRight'&&i<N)avanca();if(e.key==='ArrowLeft')recua()});
+let tx=0,ty=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if($('#sai').open)return;const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>70&&Math.abs(y)<50){if(x<0&&i<N)avanca();if(x>0)recua()}},{passive:true});
+try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}
+
+let pronto=false;const J=[[92,176],[92,116],[166,116],[240,116],[240,176],[166,62]];
+function desenha(){if(!pronto){pronto=true;const es=[[20,30],[60,64],[330,24],[372,70],[300,60],[96,22],[-40,50],[440,40],[-90,24],[490,76]];$('#app').innerHTML=`<div class="tp"></div><svg class="casa" viewBox="0 0 390 250" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${es.map(([x,y],n)=>`<circle cx="${x}" cy="${y}" r="${n%3?1.6:2.4}" fill="#FFEEBF"/>`).join('')}<path d="M322 34a20 20 0 1 0 22 26 16 16 0 0 1-22-26z" fill="#FFEEBF"/><path d="M-1500 226H-300C-100 204 60 220 195 222S500 206 700 226H2000V260H-1500z" fill="#123C3A"/><path d="M262 40h22v44h-22z" fill="#7A3B22"/><path d="M70 98h250v132H70z" fill="#1F5A78"/><path d="M262 98h58v132h-58z" fill="#184A64"/><path d="M50 102L195 22l145 80z" fill="#B5542B"/><path d="M195 22l145 80h-50z" fill="#96421F"/><path class="lz" d="M172 230l-46 30h140l-46-30z" fill="none"/><path d="M168 168h54v62h-54z" fill="#0A2733"/><path class="pt" d="M172 172h46v58h-46z" fill="#7A3B22"/><circle cx="210" cy="202" r="3" fill="#FFD747"/>${J.map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-4" y="-4" width="66" height="${y<70?38:50}" fill="#FFFBF3"/><rect class="jn" width="58" height="${y<70?30:42}" fill="#0A2733"/><path d="M29 0v${y<70?30:42}M0 ${y<70?15:21}h58" stroke="#FFFBF3" stroke-width="4"/></g>`).join('')}<g fill="#1C5A45"><circle cx="40" cy="214" r="24"/><circle cx="66" cy="222" r="16"/><circle cx="350" cy="216" r="22"/></g><path d="M-1500 230H2000v30H-1500z" fill="#123C3A"/><path class="lz2" d="M174 230h42l26 20h-94z" fill="#123C3A"/></svg><main class="tx"></main><div class="pf"></div>`}
+document.querySelectorAll('.jn').forEach((r,n)=>r.setAttribute('fill',n<=i?'#FFD747':'#0A2733'));$('.pt').setAttribute('fill',i===N?'#FFD747':'#7A3B22');$('.lz2').setAttribute('fill',i===N?'#FFEEBF':'#123C3A');
+const p=P[i];$('#app').classList.toggle('jg',!!p?.p);$('.tp').innerHTML=topo();$('.tx').innerHTML='<div class="col">'+(p?`<p class="parte">${p.k}</p><h1 class="nome" data-f tabindex="-1">${quem(p)}</h1>${p.q&&p.t?`<p class="d"><strong>${p.t}</strong> ${p.d}</p>`:''}${toca(p)}${aviso()}${jogo(p)}`:`<h1 class="nome" data-f tabindex="-1">A casa está cheia de luz</h1><p class="d">A próxima é segunda, 4 de janeiro.</p>`)+'</div>';$('.tx').scrollTop=0;$('.pf').innerHTML=p?pes():pesFim()}
+
+window.claude?.hot?.snapshot(()=>({i,grande}));
+const ini=d=>{if(d&&d.i>0)i=Math.min(N,d.i);pinta(false)};window.claude?.hot?.ready?window.claude.hot.ready(ini):ini(window.claude?.hot?.data);
+</script></body></html>
