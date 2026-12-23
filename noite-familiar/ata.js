@@ -39,11 +39,15 @@
   /* a folha */
   function estado() { return { tema: tema, dia: $("dia").value, id: aberta, fam: fam, partes: partes, fim: concluida }; }
   function rascunho() { concluida = false; grava("nf4-rascunho", estado()); $("st").textContent = ""; }
+  /* quem faz a primeira oração fica bloqueado na última */
+  function parteT(t) { return partes.filter(function (p) { return p.t === t; })[0]; }
+  function fezPrimeira() { var p = parteT("Primeira oração"); return p ? p.q : ""; }
+  function refazUltima() { var u = parteT("Última oração"), s; if (!u) return; if (u.q && u.q === fezPrimeira()) u.q = ""; s = $("partes").children[partes.indexOf(u)].querySelector("select"); s.parentNode.replaceChild(quem(u), s); }
   function quem(p) {
     var s = el("select", "q" + (p.q ? " tem" : "")), l = fam.slice(); if (p.q && l.indexOf(p.q) < 0) l.push(p.q);
-    s.setAttribute("aria-label", nomeParte(p) + ": quem?"); s.add(new Option("Quem?", "")); l.forEach(function (n) { s.add(new Option(n, n)); });
+    s.setAttribute("aria-label", nomeParte(p) + ": quem?"); s.add(new Option("Quem?", "")); l.forEach(function (n) { var o = new Option(n, n); if (p.t === "Última oração" && n === fezPrimeira()) { o.disabled = true; o.text = n + " (já faz a primeira)"; } s.add(o); });
     if (!l.length) { var o = new Option("Adicione os nomes acima", ""); o.disabled = true; s.add(o); }
-    s.value = p.q || ""; s.addEventListener("change", function () { p.q = s.value; s.classList.toggle("tem", !!p.q); rascunho(); }); return s;
+    s.value = p.q || ""; s.addEventListener("change", function () { p.q = s.value; s.classList.toggle("tem", !!p.q); if (p.t === "Primeira oração") refazUltima(); rascunho(); }); return s;
   }
   function pinta() {
     var c = $("partes"); c.textContent = "";
@@ -83,7 +87,7 @@
     c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
   }
   var alvoV = null, pedindo = null;
-  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=10"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=11"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
   function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
   /* busca que não exige o nome: olha título e descrição, aceita palavra parecida, erro de digitação e sinônimo */
   var VAZIAS = " esta estao ta ser foi era e eh meu minha meus minhas seu sua seus suas nosso nossa pessoa pessoas alguem outro outros outra outras muito mais como quando quem eu ele ela porque sem quer nao o a os as um uma de do da dos das e em no na nos nas para por com que se ao sobre video videos algum alguma quero queria falando fala tem mostrar mostra ".split(" ");
@@ -201,8 +205,9 @@
   $("ult").addEventListener("click", function () { fam = le("nf3-familia", []).slice(0, 20); familia(); pinta(); rascunho(); });
   function mistura(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[k]; l[k] = t; } return l; }
   $("emb").addEventListener("click", function () {
-    var ps = partes.filter(function (p) { return p.k !== "hino"; }), antes = ps.map(function (p) { return p.q; }).join("|"), v = 0, r;
-    do { r = []; while (r.length < ps.length) { var m = mistura(fam); if (r.length && m.length > 1 && m[0] === r[r.length - 1]) m.push(m.shift()); r = r.concat(m); } r = r.slice(0, ps.length); } while (fam.length > 1 && r.join("|") === antes && ++v < 8);
+    var ps = partes.filter(function (p) { return p.k !== "hino"; }), antes = ps.map(function (p) { return p.q; }).join("|"), v = 0, r, pri = ps.indexOf(parteT("Primeira oração")), ult = ps.indexOf(parteT("Última oração"));
+    do { r = []; while (r.length < ps.length) { var m = mistura(fam); if (r.length && m.length > 1 && m[0] === r[r.length - 1]) m.push(m.shift()); r = r.concat(m); } r = r.slice(0, ps.length); } while (fam.length > 1 && (r.join("|") === antes || r[pri] === r[ult]) && ++v < 40);
+    if (r[pri] === r[ult]) r[ult] = mistura(fam).filter(function (n) { return n !== r[pri]; })[0] || "";
     ps.forEach(function (p, i) { p.q = r[i]; }); pinta(); rascunho();
   });
 
@@ -229,10 +234,43 @@
     var t = atob(u.slice(u.indexOf(",") + 1)), n = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) n[i] = t.charCodeAt(i);
     arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("si").textContent = "";
     $("iv").textContent = ""; partes.forEach(function (p) { if (p.v) $("iv").appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); });
-    janela("di"); $("di").querySelector(".rol").scrollTop = 0;
+    $("dica").hidden = !partes.some(function (p) { return p.v; }); janela("di"); $("di").querySelector(".rol").scrollTop = 0;
   }
   function baixa() { var l = el("a"); l.href = URL.createObjectURL(arq); l.download = NOME; document.body.appendChild(l); l.click(); l.remove(); $("si").textContent = "Imagem baixada. Agora é só anexar no WhatsApp."; }
   $("env").addEventListener("click", function () { var d = { files: [arq] }; if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function (e) { if (e.name !== "AbortError") baixa(); }); else baixa(); });
+
+  /* link da ata: vai tudo depois do "#", que não é enviado ao servidor. Quem recebe abre a ata só para ver, tocar e assistir */
+  var TIPOS = ["hino", "ora", "pens", "brinc", "aula"], FIXOS = ["", "Primeiro hino", "Primeira oração", "Pensamento", "Brincadeira", "Último hino", "Última oração"];
+  function linkAta() {
+    var d = [1, tema, $("dia").value, fam, partes.map(function (p) { return [TIPOS.indexOf(p.k), Math.max(0, FIXOS.indexOf(p.t || "")), p.k === "hino" ? p.h || 0 : p.q || "", p.k === "brinc" ? p.x || "" : p.v ? p.v[3].slice(0, 10) : ""]; })];
+    d[4].forEach(function (p) { while (p.length > 2 && !p[p.length - 1]) p.pop(); if (typeof p[2] === "string" && fam.indexOf(p[2]) >= 0) p[2] = fam.indexOf(p[2]); });
+    return location.origin + location.pathname + "#a=" + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function leLink(t) {
+    var d = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))))), f = d[3].map(String);
+    return { tema: String(d[1]), dia: String(d[2]), fam: f, partes: d[4].map(function (p) { var k = TIPOS[p[0]], o = { k: k, t: FIXOS[p[1]] || "" }; if (!k) throw 0; if (k === "hino") o.h = +p[2] || 0; else o.q = typeof p[2] === "number" ? f[p[2]] || "" : p[2] ? String(p[2]) : ""; if (k === "brinc") o.x = p[3] ? String(p[3]) : ""; else if (p[3]) o.c = String(p[3]); return o; }) };
+  }
+  function mostraLink(a) {
+    var c = $("ver"); c.textContent = ""; c.appendChild(el("h2", "vt", a.tema)); c.appendChild(el("p", "vdia", dataTxt(a.dia))); if (a.fam.length) c.appendChild(el("p", "vfam", a.fam.join(", ")));
+    a.partes.forEach(function (p) {
+      var s = el("section", "l"), t = el("div", "t"), h = acha(p.h), bd = BR[p.x]; t.appendChild(el("h2", "", nomeParte(p))); if (p.q) t.appendChild(el("b", "vq", p.q)); s.appendChild(t);
+      if (h) { var d = el("div", "h"), b = tocador(h), x = el("div"); if (b.hidden) d.style.gridTemplateColumns = "1fr"; else d.appendChild(b); x.appendChild(el("b", "", h[1])); x.appendChild(el("span", "", "Hino " + h[0])); d.appendChild(x); s.appendChild(d); s.appendChild(el("p", "er")); }
+      if (p.k === "brinc" && p.x) { s.appendChild(el("b", "", bd ? p.x : "")); s.appendChild(el("p", "vr", bd ? bd[0] : p.x)); if (bd) { var dt = el("details", "como"); dt.appendChild(el("summary", "", "Como fazer")); dt.appendChild(comoFaz(bd)); s.appendChild(dt); } }
+      if (p.c) { var q = el("div", "vg"); s.appendChild(q); carregaV(q, p.c); }
+      c.appendChild(s);
+    });
+    c.appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = location.pathname; })); icones();
+  }
+  function carregaV(q, cod) {
+    q.textContent = "Abrindo o vídeo…";
+    todosV().then(function () { var v = window.VIDEOS.filter(function (z) { return z[3].indexOf(cod) === 0; })[0]; q.textContent = ""; if (!v) { q.textContent = "Este vídeo não está mais no acervo."; return; } q.appendChild(cartaoV(v, function () { abreVideo(v); })); q.appendChild(bt("bt", "Assistir ao vídeo", function () { abreVideo(v); })); },
+      function () { q.textContent = "Sem internet para abrir o vídeo. "; q.appendChild(bt("lk", "Tentar de novo", function () { carregaV(q, cod); })); });
+  }
+  $("lin").addEventListener("click", function () {
+    var tv = partes.some(function (p) { return p.v; }), th = partes.some(function (p) { return p.h; }), t = "Noite familiar: " + tema + "\n" + dataTxt($("dia").value) + "\n\n" + (tv ? "Para assistir ao vídeo" + (th ? " e tocar os hinos" : "") + ", abra a ata aqui:" : th ? "Para tocar os hinos, abra a ata aqui:" : "Abra a ata aqui:") + "\n" + linkAta();
+    function zap() { location.href = "https://wa.me/?text=" + encodeURIComponent(t); }
+    if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (e.name !== "AbortError") zap(); }); else zap();
+  });
 
   /* atas guardadas */
   function copia(a) { return JSON.parse(JSON.stringify(a)); }
@@ -258,6 +296,14 @@
   });
   $("dia").addEventListener("input", rascunho);
   function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; fam = Array.isArray(a.fam) ? a.fam.slice() : a.partes ? a.partes.map(function (p) { return p.q; }).filter(function (n, i, l) { return n && l.indexOf(n) === i; }) : []; familia(); titulo(); pinta(); }
+
+  /* veio pelo link de alguém: só mostra a ata recebida, sem mexer na que está neste aparelho */
+  window.addEventListener("hashchange", function () { if (location.hash.indexOf("#a=") === 0) location.reload(); });
+  if (location.hash.indexOf("#a=") === 0) {
+    ["temaw", "aviso", "corpo", "cont", "guw"].forEach(function (i) { $(i).hidden = true; }); $("ver").hidden = false;
+    try { mostraLink(leLink(location.hash.slice(3))); } catch (e) { $("ver").textContent = ""; $("ver").appendChild(el("p", "vfam", "Este link chegou incompleto. Peça para enviarem de novo.")); $("ver").appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = location.pathname; })); }
+    return;
+  }
 
   /* abre sempre fechada, pedindo o tema; a ata que ficou pela metade só volta se a pessoa tocar em "Continuar" */
   try { localStorage.removeItem("nf3-rascunho"); } catch (e) {}

@@ -73,9 +73,11 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 #lista .es{display:grid;grid-template-columns:52px minmax(0,1fr);border:0;background:none;text-align:left;padding:14px 0;min-height:60px}
 #lista .es span{color:var(--tinta2);font-variant-numeric:tabular-nums}#lista .tc{width:46px;height:46px}#lista .at .es b{color:var(--marca)}#lista .es b{font-weight:600}
 #lista .at{background:var(--claro);margin:0 -20px;padding:0 20px}
+#ver{padding-top:22px;padding-bottom:40px}.vt{font-size:1.9rem}.vdia{margin:4px 0 0}.vdia::first-letter{text-transform:uppercase}.vfam{margin:6px 0 10px;font-weight:700}.vq{text-align:right;overflow-wrap:anywhere}.vr{margin:0}#ver .l>b{display:block;margin-top:6px}
+.vg{margin-top:12px}.vg .vi{grid-template-columns:1fr;padding:0}.vg .vi .cp svg{width:64px;height:64px;padding:14px}.vg .bt{margin-top:12px}#dica{margin:8px 0 0;text-align:center;font-size:.95rem;color:var(--tinta2)}
 </style></head><body>
 <header><div class="col"><div class="mc"><img src="logo.webp" alt="" id="logo"><h1>Noite familiar</h1></div>
-<p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></header>
+<div id="temaw"><p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></div></header>
 <div class="col"><button type="button" class="bt b2" id="cont" hidden></button></div>
 <p class="aviso" id="aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.500v11h-13V10zM9 10h6V8a3 3 0 0 0-6 0z"/></svg><span>Escolha o tema para liberar a ata</span></p>
 <div id="corpo" class="trava"><section class="fam"><div class="col"><h2 id="fh">Quem vai participar?</h2>
@@ -86,16 +88,16 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 <div id="partes"></div>
 <div class="mais"><h2>Colocar mais uma parte</h2><div><button type="button" data-mais="hino">+ Hino</button><button type="button" data-mais="pens">+ Pensamento</button><button type="button" data-mais="aula">+ Aula</button><button type="button" data-mais="brinc">+ Brincadeira</button></div></div>
 <button type="button" class="bt" id="fim">Concluir ata</button><button type="button" class="bt b2" id="outra">Começar outra ata</button><button type="button" class="bt b2" id="rein">Reiniciar esta ata</button><p class="st" id="st" role="status"></p>
-</main></div><div class="col"><section id="gu" hidden><h2>Atas guardadas</h2><ul id="gl"></ul></section></div>
+</main></div><main class="col" id="ver" hidden></main><div class="col" id="guw"><section id="gu" hidden><h2>Atas guardadas</h2><ul id="gl"></ul></section></div>
 <dialog id="dt" aria-labelledby="dtt"><div class="dt"><div><h2 id="dtt">Escolher tema</h2><button type="button" class="lk" data-f>Fechar</button></div><form id="tf"><input id="tb" type="text" placeholder="Digite ou escolha na lista" aria-label="Digite o tema" autocomplete="off" maxlength="60" enterkeyhint="done"></form></div><div class="rol" id="tr"></div></dialog>
 <dialog id="db" aria-labelledby="dbt"><div class="dt"><div><h2 id="dbt">Escolher brincadeira</h2><button type="button" class="lk" data-f>Fechar</button></div></div><div class="rol" id="br"></div></dialog>
 <dialog id="dv" aria-labelledby="dvt"><div class="dt"><div><h2 id="dvt">Escolher vídeo</h2><button type="button" class="lk" data-f>Fechar</button></div><input id="vb" type="search" placeholder="Digite um assunto ou palavra" aria-label="Buscar vídeo" autocomplete="off"></div><div class="rol" id="vl"></div></dialog>
 <dialog id="dp" aria-labelledby="dpt"><div class="pt"><button type="button" class="lk" data-f>‹ Voltar para a ata</button></div><div class="pv"><video id="vd" controls playsinline preload="none" x-webkit-airplay="allow"></video></div>
 <div class="pb"><h2 id="dpt"></h2><p id="dps" role="status"></p><div><button type="button" class="bt" id="tv" hidden>Passar na TV</button><button type="button" class="bt" id="tc">Tela cheia</button></div></div></dialog>
 <dialog id="di" aria-labelledby="dit"><div class="dt"><div><h2 id="dit">Ata pronta</h2><button type="button" class="lk" data-f>Fechar</button></div></div>
-<div class="rol im"><img id="img" alt="Imagem da ata da noite familiar"><div id="iv"></div></div><div class="pe"><button type="button" class="bt" id="env">Compartilhar imagem</button><p class="st" id="si" role="status"></p></div></dialog>
+<div class="rol im"><img id="img" alt="Imagem da ata da noite familiar"><div id="iv"></div></div><div class="pe"><button type="button" class="bt" id="env">Compartilhar imagem</button><button type="button" class="bt b2" id="lin">Enviar o link da ata</button><p id="dica" hidden>Quem vai ensinar abre o link e assiste ao vídeo.</p><p class="st" id="si" role="status"></p></div></dialog>
 <dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" data-f>Fechar</button></div>
 <input id="bu" type="search" placeholder="Nome ou número" aria-label="Buscar hino" autocomplete="off"><div class="ab"><button type="button" data-l="0">Hinos</button><button type="button" data-l="1">Para o Lar e para a Igreja</button></div></div>
 <div class="rol" id="rol"><ul id="lista"></ul></div></dialog>
-<script src="hinos.js?v=10"></script><script src="brincadeiras.js?v=10"></script><script src="temas.js?v=10"></script><script src="videos-temas.js?v=10"></script><script src="imagem.js?v=10"></script><script src="ata.js?v=10"></script>
+<script src="hinos.js?v=11"></script><script src="brincadeiras.js?v=11"></script><script src="temas.js?v=11"></script><script src="videos-temas.js?v=11"></script><script src="imagem.js?v=11"></script><script src="ata.js?v=11"></script>
 </body></html>
