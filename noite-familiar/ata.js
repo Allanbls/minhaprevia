@@ -62,8 +62,11 @@
         if (bd) { var dt = el("details", "como"); dt.appendChild(el("summary", "", "Como fazer")); dt.appendChild(comoFaz(bd)); s.appendChild(dt); }
       }
       if (p.k === "pens" || p.k === "aula") {
-        if (p.v) { s.appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); var va = el("div", "va"); va.appendChild(bt("lk", "Trocar vídeo", function () { escolheV(p); })); va.appendChild(bt("lk", "Tirar vídeo", function () { delete p.v; pinta(); rascunho(); })); s.appendChild(va); }
-        else s.appendChild(bt("lk mv", "Colocar um vídeo", function () { escolheV(p); }));
+        (p.vs || []).forEach(function (v) {
+          var li = el("div", "vl1"), x = bt("vx", "×", function () { p.vs.splice(p.vs.indexOf(v), 1); pinta(); rascunho(); }); x.setAttribute("aria-label", "Tirar o vídeo " + v[1]);
+          li.appendChild(cartaoV(v, function () { abreVideo(v); })); li.appendChild(x); s.appendChild(li);
+        });
+        var qv = (p.vs || []).length; s.appendChild(bt("lk mv", !qv ? "Escolher vídeos (até " + MAXV + ")" : qv < MAXV ? "Escolher mais vídeos (" + qv + " de " + MAXV + ")" : "Trocar vídeos", function () { escolheV(p); }));
       }
       if (!p.t) s.appendChild(bt("lk tira", "Tirar da ata", function () { partes.splice(partes.indexOf(p), 1); pinta(); rascunho(); }));
       c.appendChild(s);
@@ -86,9 +89,14 @@
     var b = bt("vi", "", fn), c = el("span", "cp"), i = el("img"), x = el("span"); i.alt = ""; i.loading = "lazy"; i.src = "https://www.churchofjesuschrist.org/imgs/" + v[3] + "/full/!320,320/0/default"; i.addEventListener("error", function () { i.remove(); });
     c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
   }
-  var alvoV = null, pedindo = null;
-  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=11"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
-  function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
+  var alvoV = null, pedindo = null, MAXV = 4;
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=12"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  /* toca para marcar, toca de novo para tirar; a janela só fecha em "Pronto" */
+  function posV(v) { var l = alvoV.vs || []; for (var i = 0; i < l.length; i++) if (l[i][3] === v[3]) return i; return -1; }
+  function marcaV() { var n = (alvoV.vs || []).length; cada("#vl .vi", function (b) { var i = posV(b.v); b.setAttribute("aria-pressed", i >= 0); }); $("vok").textContent = n ? "Pronto: " + n + (n > 1 ? " vídeos" : " vídeo") : "Voltar sem vídeo"; $("vst").textContent = n + " de " + MAXV + " escolhidos"; }
+  function opcaoV(v) {
+    var b = cartaoV(v, function () { var i = posV(v); if (i >= 0) alvoV.vs.splice(i, 1); else if ((alvoV.vs || []).length >= MAXV) { $("vst").textContent = "Já são " + MAXV + ". Toque em um dos marcados para tirar."; return; } else (alvoV.vs = alvoV.vs || []).push(v.slice(0, 4)); marcaV(); }); b.v = v; return b;
+  }
   /* busca que não exige o nome: olha título e descrição, aceita palavra parecida, erro de digitação e sinônimo */
   var VAZIAS = " esta estao ta ser foi era e eh meu minha meus minhas seu sua seus suas nosso nossa pessoa pessoas alguem outro outros outra outras muito mais como quando quem eu ele ela porque sem quer nao o a os as um uma de do da dos das e em no na nos nas para por com que se ao sobre video videos algum alguma quero queria falando fala tem mostrar mostra ".split(" ");
   var SIN = { dinheiro: "dizimo oferta", oferta: "dizimo", rezar: "orar oracao", reza: "oracao", oracao: "orar ora", orar: "oracao", ajudar: "servico servir", ajuda: "servico servir", servir: "servico", servico: "servir", morte: "ressurreicao luto", luto: "esperanca consolo", triste: "esperanca consolo paz conforto", tristeza: "esperanca consolo paz conforto", ansiedade: "paz emocional medo", depressao: "emocional esperanca", medo: "coragem fe", coragem: "medo davi", casamento: "familia casal marido", casal: "marido casamento", mae: "mulher filhos", pai: "filhos pais", filho: "filhos familia", crianca: "filhos primaria", criancas: "filhos primaria", biblia: "escrituras testamento", escritura: "escrituras", perdoar: "perdao", perdao: "perdoar", briga: "paz perdoar ofendido", raiva: "paz perdoar ofendido", missao: "missionario missionarios", amor: "amar caridade", caridade: "amor", bondade: "amor servico samaritano", mentira: "honestidade verdade honesto", mentir: "honestidade verdade honesto", agradecer: "grato gratidao gracas", gratidao: "grato gracas", vicio: "sabedoria tentacao", drogas: "sabedoria", bebida: "sabedoria", saude: "sabedoria corpo", templo: "ordenancas antepassados", antepassados: "historia familia", pascoa: "ressurreicao aleluia", nascimento: "natal nasceu", natal: "nasceu salvador", jovem: "jovens", igreja: "convidar", amigo: "amigos convide", jesus: "cristo salvador", cristo: "jesus salvador", deus: "pai celestial", espirito: "santo revelacao", batismo: "batizado batizar", sacramento: "ceia" };
@@ -121,15 +129,17 @@
     var c = $("vl"), n = 20; c.textContent = ""; c.scrollTop = 0; if (volta) c.appendChild(bt("lk mv", "‹ Voltar", function () { $("vb").value = ""; listaV(); }));
     if (!l.length) { c.appendChild(el("p", "", "Não achei com essas palavras. Tente uma palavra só, como “fé” ou “família”, ou escolha um assunto.")); assuntos(c, "Procurar por assunto"); return; }
     c.appendChild(el("h3", "", tit)); var cx = el("div"), m = bt("bt b2", "Mostrar mais vídeos", function () { n += 20; mais(); }); c.appendChild(cx); c.appendChild(m);
-    function mais() { l.slice(cx.childNodes.length, n).forEach(function (v) { cx.appendChild(cartaoV(v, usaV(v.slice(0, 4)))); }); m.hidden = n >= l.length; } mais();
+    function mais() { l.slice(cx.childNodes.length, n).forEach(function (v) { cx.appendChild(opcaoV(v)); }); m.hidden = n >= l.length; marcaV(); } mais();
   }
   var esperaV;
   function listaV() {
     var c = $("vl"), q = $("vb").value, sug = window.VIDEOS_TEMA[tema] || [];
-    if (limpo(q).length < 2) { c.textContent = ""; c.scrollTop = 0; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(cartaoV(v, usaV(v))); }); } assuntos(c, sug.length ? "Não achou? Procure por assunto" : "Procurar por assunto"); return; }
+    if (limpo(q).length < 2) { c.textContent = ""; c.scrollTop = 0; if (sug.length) { c.appendChild(el("h3", "", "Sobre " + tema)); sug.forEach(function (v) { c.appendChild(opcaoV(v)); }); } assuntos(c, sug.length ? "Não achou? Procure por assunto" : "Procurar por assunto"); marcaV(); return; }
     todosV().then(function () { if ($("vb").value === q) mostraV("Vídeos encontrados", achaV(q)); }, semRede);
   }
-  function escolheV(p) { alvoV = p; $("vb").value = ""; janela("dv"); listaV(); }
+  function escolheV(p) { alvoV = p; $("vb").value = ""; janela("dv"); listaV(); marcaV(); }
+  $("vok").addEventListener("click", function () { $("dv").close(); });
+  $("dv").addEventListener("close", function () { pinta(); rascunho(); });
   $("vb").addEventListener("input", function () { clearTimeout(esperaV); esperaV = setTimeout(listaV, 180); });
   $("vb").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); } });
 
@@ -160,7 +170,7 @@
   function escolheTema(n) {
     var t = achaTema(n);
     if (!tema) { fam = []; partes = base(); familia(); } /* ata nova: sempre em branco, sem nomes da anterior */
-    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
+    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.vs; });
     titulo(); pinta(); rascunho(); $("dt").close();
   }
   /* escolher ou digitar o tema: filtra a lista; se não houver igual, vale o que a pessoa digitou */
@@ -230,25 +240,53 @@
   /* a ata em imagem */
   var arq = null, NOME = "Ata_noite_familiar.png";
   function mostra() {
-    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? (BR[p.x] ? p.x + ". " + BR[p.x][0] : p.x) : p.v ? "Vídeo: " + p.v[1] : "" }; }), familia: fam }).toDataURL("image/png");
+    var u = window.desenhaAta({ tema: tema || "Nossa família", data: dataTxt($("dia").value), logo: $("logo"), partes: partes.map(function (p) { var h = acha(p.h); return { t: nomeParte(p), v: p.k === "hino" ? (h ? h[1] : "") : p.q, s: h ? "Hino " + h[0] : "", x: p.k === "brinc" ? (BR[p.x] ? p.x + (/[?!.]$/.test(p.x) ? " " : ". ") + BR[p.x][0] : p.x) : (p.vs || []).map(function (v, i, l) { return "Vídeo" + (l.length > 1 ? " " + (i + 1) : "") + ": " + v[1]; }) }; }), link: temV() ? linkAta().replace(/^https?:\/\//, "") : "", familia: fam }).toDataURL("image/png");
     var t = atob(u.slice(u.indexOf(",") + 1)), n = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) n[i] = t.charCodeAt(i);
     arq = new File([n], NOME, { type: "image/png" }); $("img").src = u; $("si").textContent = "";
-    $("iv").textContent = ""; partes.forEach(function (p) { if (p.v) $("iv").appendChild(cartaoV(p.v, function () { abreVideo(p.v); })); });
-    $("dica").hidden = !partes.some(function (p) { return p.v; }); janela("di"); $("di").querySelector(".rol").scrollTop = 0;
+    $("iv").textContent = ""; partes.forEach(function (p) { (p.vs || []).forEach(function (v) { $("iv").appendChild(cartaoV(v, function () { abreVideo(v); })); }); });
+    janela("di"); $("di").querySelector(".rol").scrollTop = 0;
   }
   function baixa() { var l = el("a"); l.href = URL.createObjectURL(arq); l.download = NOME; document.body.appendChild(l); l.click(); l.remove(); $("si").textContent = "Imagem baixada. Agora é só anexar no WhatsApp."; }
-  $("env").addEventListener("click", function () { var d = { files: [arq] }; if (navigator.canShare && navigator.canShare(d)) navigator.share(d).catch(function (e) { if (e.name !== "AbortError") baixa(); }); else baixa(); });
-
-  /* link da ata: vai tudo depois do "#", que não é enviado ao servidor. Quem recebe abre a ata só para ver, tocar e assistir */
-  var TIPOS = ["hino", "ora", "pens", "brinc", "aula"], FIXOS = ["", "Primeiro hino", "Primeira oração", "Pensamento", "Brincadeira", "Último hino", "Última oração"];
-  function linkAta() {
-    var d = [1, tema, $("dia").value, fam, partes.map(function (p) { return [TIPOS.indexOf(p.k), Math.max(0, FIXOS.indexOf(p.t || "")), p.k === "hino" ? p.h || 0 : p.q || "", p.k === "brinc" ? p.x || "" : p.v ? p.v[3].slice(0, 10) : ""]; })];
-    d[4].forEach(function (p) { while (p.length > 2 && !p[p.length - 1]) p.pop(); if (typeof p[2] === "string" && fam.indexOf(p[2]) >= 0) p[2] = fam.indexOf(p[2]); });
-    return location.origin + location.pathname + "#a=" + btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function temV() { return partes.some(function (p) { return p.vs && p.vs.length; }); }
+  function convite() {
+    var v = partes.reduce(function (n, p) { return n + (p.vs || []).length; }, 0), h = partes.some(function (p) { return p.h; });
+    return "*Venha participar da nossa noite familiar!*\n\nTema: *" + tema + "*\n" + dataTxt($("dia").value) + "\n\n" + (v ? (v > 1 ? "Assista aos vídeos" : "Assista ao vídeo") + (h ? ", ouça os hinos" : "") + " e confira mais informações aqui:" : h ? "Ouça os hinos e confira mais informações aqui:" : "Confira mais informações aqui:") + "\n" + linkAta();
   }
+  /* alguns celulares mandam só a imagem: o convite fica copiado, pronto para colar */
+  function copiaT(t) { try { return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); } }
+  $("env").addEventListener("click", function () {
+    var t = convite(), d = { files: [arq], text: t }, c = copiaT(t);
+    function aviso(x) { c.then(function (ok) { $("si").textContent = x + (ok ? "O convite foi copiado: se ele não foi junto, é só colar na conversa." : ""); }); }
+    function sem() { baixa(); aviso("Imagem baixada. Anexe no WhatsApp. "); }
+    if (navigator.canShare && navigator.canShare(d)) navigator.share(d).then(function () { aviso(""); }, function (e) { if (e.name !== "AbortError") sem(); }); else sem();
+  });
+
+  /* link curto (/n/código): tema, dia, hinos, brincadeira e vídeos. Sem nomes: quem faz cada parte vai só na imagem.
+     Tema e brincadeira vão pela posição na lista: itens novos entram sempre no fim. */
+  var TIPOS = ["hino", "ora", "pens", "brinc", "aula"], FIXOS = ["", "Primeiro hino", "Primeira oração", "Pensamento", "Brincadeira", "Último hino", "Última oração"];
+  var B = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", SAL = 106, DIA0 = Date.UTC(2026, 0, 1), TEMAS1 = [].concat.apply([], T.map(function (g) { return g[1].map(function (t) { return t[0]; }); })), BR1 = Object.keys(BR);
+  function b62(n, c) { var r = ""; while (c--) { r = B[n % 62] + r; n = Math.floor(n / 62); } return r; }
+  function n62(t) { return t.split("").reduce(function (a, c) { return a * 62 + B.indexOf(c); }, 0); }
+  function codV(h) { var x = (2166136261 ^ SAL) >>> 0; for (var i = 0; i < h.length; i++) x = Math.imul(x ^ h.charCodeAt(i), 16777619) >>> 0; x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0; x = (x ^ (x >>> 13)) >>> 0; return b62(x % 238328, 3); }
+  function linkAta() {
+    var m = /^(\d+)-(\d+)-(\d+)$/.exec($("dia").value), d = m ? (Date.UTC(+m[1], m[2] - 1, +m[3]) - DIA0) / 864e5 + 1 : 0, br = partes.filter(function (p) { return p.k === "brinc" && BR[p.x]; })[0];
+    function vs(k) { return partes.filter(function (p) { return p.k === k; }).map(function (p) { return (p.vs || []).map(function (v) { return codV(v[3]); }).join(""); }).join(""); }
+    var h1 = parteT("Primeiro hino"), h2 = parteT("Último hino"), au = vs("aula"), hs = partes.filter(function (p) { return p.k === "hino" && !p.t && p.h; }).map(function (p) { return b62(p.h, 2); }).join("");
+    return location.origin + "/n/" + b62(TEMAS1.indexOf(tema) + 1, 1) + b62(d > 0 && d < 3844 ? d : 0, 2) + b62(br ? BR1.indexOf(br.x) + 1 : 0, 1) + b62(h1 ? h1.h || 0 : 0, 2) + b62(h2 ? h2.h || 0 : 0, 2) + vs("pens") + (au || hs ? "-" + au : "") + (hs ? "-" + hs : "");
+  }
+  function leCurto(t) {
+    var m = /^(\w)(\w\w)(\w)(\w\w)(\w\w)((?:\w{3})*)(?:-((?:\w{3})*))?(?:-((?:\w\w)*))?$/.exec(t); if (!m || /_/.test(t)) throw 0;
+    var d = n62(m[2]), l = [], pv = m[6].match(/.{3}/g), av = (m[7] || "").match(/.{3}/g), bx = BR1[n62(m[3]) - 1];
+    if (n62(m[4])) l.push({ k: "hino", t: "Primeiro hino", h: n62(m[4]) });
+    if (pv) l.push({ k: "pens", t: "Pensamento", c: pv }); if (av) l.push({ k: "aula", c: av });
+    ((m[8] || "").match(/../g) || []).forEach(function (h) { l.push({ k: "hino", h: n62(h) }); });
+    if (bx) l.push({ k: "brinc", t: "Brincadeira", x: bx }); if (n62(m[5])) l.push({ k: "hino", t: "Último hino", h: n62(m[5]) });
+    return { tema: TEMAS1[n62(m[1]) - 1] || "Nossa noite familiar", dia: d ? new Date(DIA0 + (d - 1) * 864e5).toISOString().slice(0, 10) : "", fam: [], partes: l };
+  }
+  /* links do primeiro formato (#a=), já enviados, continuam abrindo */
   function leLink(t) {
     var d = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))))), f = d[3].map(String);
-    return { tema: String(d[1]), dia: String(d[2]), fam: f, partes: d[4].map(function (p) { var k = TIPOS[p[0]], o = { k: k, t: FIXOS[p[1]] || "" }; if (!k) throw 0; if (k === "hino") o.h = +p[2] || 0; else o.q = typeof p[2] === "number" ? f[p[2]] || "" : p[2] ? String(p[2]) : ""; if (k === "brinc") o.x = p[3] ? String(p[3]) : ""; else if (p[3]) o.c = String(p[3]); return o; }) };
+    return { tema: String(d[1]), dia: String(d[2]), fam: f, partes: d[4].map(function (p) { var k = TIPOS[p[0]], o = { k: k, t: FIXOS[p[1]] || "" }; if (!k) throw 0; if (k === "hino") o.h = +p[2] || 0; else o.q = typeof p[2] === "number" ? f[p[2]] || "" : p[2] ? String(p[2]) : ""; if (k === "brinc") o.x = p[3] ? String(p[3]) : ""; else if (p[3]) o.c = [String(p[3])]; return o; }) };
   }
   function mostraLink(a) {
     var c = $("ver"); c.textContent = ""; c.appendChild(el("h2", "vt", a.tema)); c.appendChild(el("p", "vdia", dataTxt(a.dia))); if (a.fam.length) c.appendChild(el("p", "vfam", a.fam.join(", ")));
@@ -259,16 +297,20 @@
       if (p.c) { var q = el("div", "vg"); s.appendChild(q); carregaV(q, p.c); }
       c.appendChild(s);
     });
-    c.appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = location.pathname; })); icones();
+    c.appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = "/noite-familiar/"; })); icones();
   }
-  function carregaV(q, cod) {
-    q.textContent = "Abrindo o vídeo…";
-    todosV().then(function () { var v = window.VIDEOS.filter(function (z) { return z[3].indexOf(cod) === 0; })[0]; q.textContent = ""; if (!v) { q.textContent = "Este vídeo não está mais no acervo."; return; } q.appendChild(cartaoV(v, function () { abreVideo(v); })); q.appendChild(bt("bt", "Assistir ao vídeo", function () { abreVideo(v); })); },
-      function () { q.textContent = "Sem internet para abrir o vídeo. "; q.appendChild(bt("lk", "Tentar de novo", function () { carregaV(q, cod); })); });
+  function carregaV(q, cods) {
+    q.textContent = "Abrindo os vídeos…";
+    todosV().then(function () {
+      q.textContent = ""; cods.forEach(function (cod) {
+        var v = window.VIDEOS.filter(function (z) { return cod.length > 3 ? z[3].indexOf(cod) === 0 : codV(z[3]) === cod; })[0];
+        if (!v) { q.appendChild(el("p", "", "Este vídeo não está mais no acervo.")); return; }
+        q.appendChild(cartaoV(v, function () { abreVideo(v); })); if (cods.length === 1) q.appendChild(bt("bt", "Assistir ao vídeo", function () { abreVideo(v); }));
+      });
+    }, function () { q.textContent = "Sem internet para abrir os vídeos. "; q.appendChild(bt("lk", "Tentar de novo", function () { carregaV(q, cods); })); });
   }
   $("lin").addEventListener("click", function () {
-    var tv = partes.some(function (p) { return p.v; }), th = partes.some(function (p) { return p.h; }), t = "Noite familiar: " + tema + "\n" + dataTxt($("dia").value) + "\n\n" + (tv ? "Para assistir ao vídeo" + (th ? " e tocar os hinos" : "") + ", abra a ata aqui:" : th ? "Para tocar os hinos, abra a ata aqui:" : "Abra a ata aqui:") + "\n" + linkAta();
-    function zap() { location.href = "https://wa.me/?text=" + encodeURIComponent(t); }
+    var t = convite(); function zap() { location.href = "https://wa.me/?text=" + encodeURIComponent(t); }
     if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (e.name !== "AbortError") zap(); }); else zap();
   });
 
@@ -295,13 +337,14 @@
     var pr = f && f.load ? Promise.all([f.load('48px "Marcellus"'), f.load('400 40px "Alegreya Sans"'), f.load('700 40px "Alegreya Sans"')]) : Promise.resolve(); pr.then(mostra, mostra);
   });
   $("dia").addEventListener("input", rascunho);
-  function poe(a) { tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; fam = Array.isArray(a.fam) ? a.fam.slice() : a.partes ? a.partes.map(function (p) { return p.q; }).filter(function (n, i, l) { return n && l.indexOf(n) === i; }) : []; familia(); titulo(); pinta(); }
+  function poe(a) { (a.partes || []).forEach(function (p) { if (p.v) { p.vs = [p.v]; delete p.v; } }); tema = a.tema || ""; aberta = a.id || ""; partes = Array.isArray(a.partes) && a.partes.length ? a.partes : base(); $("dia").value = a.dia; fam = Array.isArray(a.fam) ? a.fam.slice() : a.partes ? a.partes.map(function (p) { return p.q; }).filter(function (n, i, l) { return n && l.indexOf(n) === i; }) : []; familia(); titulo(); pinta(); }
 
   /* veio pelo link de alguém: só mostra a ata recebida, sem mexer na que está neste aparelho */
   window.addEventListener("hashchange", function () { if (location.hash.indexOf("#a=") === 0) location.reload(); });
-  if (location.hash.indexOf("#a=") === 0) {
+  var curto = /^\/n\/([^\/]+)\/?$/.exec(location.pathname);
+  if (curto || location.hash.indexOf("#a=") === 0) {
     ["temaw", "aviso", "corpo", "cont", "guw"].forEach(function (i) { $(i).hidden = true; }); $("ver").hidden = false;
-    try { mostraLink(leLink(location.hash.slice(3))); } catch (e) { $("ver").textContent = ""; $("ver").appendChild(el("p", "vfam", "Este link chegou incompleto. Peça para enviarem de novo.")); $("ver").appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = location.pathname; })); }
+    try { mostraLink(curto ? leCurto(curto[1]) : leLink(location.hash.slice(3))); } catch (e) { $("ver").textContent = ""; $("ver").appendChild(el("p", "vfam", "Este link chegou incompleto. Peça para enviarem de novo.")); $("ver").appendChild(bt("bt b2", "Fazer a minha ata", function () { location.href = "/noite-familiar/"; })); }
     return;
   }
 

@@ -10,7 +10,7 @@ window.desenhaAta = function (a) {
   /* título: diminui até caber em 2 linhas */
   var tam = 92, tit; do { tit = quebra(a.tema, tam + "px " + F, L + 30); tam -= 6; } while (tit.length > 2 && tam > 54); tam += 6;
   var linhas = a.partes.map(function (p) {
-    g.font = "46px " + F; var lt = g.measureText(p.t).width, v = quebra(p.v || "", "700 45px " + S, L - lt - 70), x = p.x ? quebra(p.x, "400 37px " + S, L) : [];
+    g.font = "46px " + F; var lt = g.measureText(p.t).width, v = quebra(p.v || "", "700 45px " + S, L - lt - 70), x = [].concat.apply([], [].concat(p.x || []).map(function (z) { return quebra(z, "400 37px " + S, L); }));
     return { p: p, lt: lt, v: v, x: x, a: 88 + (v.length - 1) * 50 + (p.s ? 34 : 0) + (x.length ? x.length * 44 + 14 : 0) };
   });
   /* participantes: nomes inteiros, sem quebrar no meio */
@@ -53,6 +53,6 @@ window.desenhaAta = function (a) {
     g.textAlign = "left"; g.font = "400 37px " + S; g.fillStyle = T2; l.x.forEach(function (v, i) { g.fillText(v, X, e + 50 + i * 44); });
     y += l.a + folga;
   });
-  g.textAlign = "center"; g.fillStyle = AZ; g.font = "36px " + F; g.fillText("Guia do Membro", CX, H - M - 82); g.fillStyle = T2; g.font = "400 30px " + S; g.fillText("guia.amtecnologiabr.com.br", CX, H - M - 44);
+  g.textAlign = "center"; g.fillStyle = AZ; g.font = "36px " + F; g.fillText(a.link ? "Para assistir, acesse" : "Guia do Membro", CX, H - M - (a.link ? 94 : 82)); g.fillStyle = a.link ? TI : T2; g.font = a.link ? "700 29px Helvetica, Arial, sans-serif" : "400 30px " + S; g.fillText(a.link || "guia.amtecnologiabr.com.br", CX, H - M - (a.link ? 50 : 44));
   return cv;
 };

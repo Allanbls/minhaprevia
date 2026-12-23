@@ -2,7 +2,18 @@
   "headers": [
     {
       "source": "/gis-logos/(.*)\\.zip",
-      "headers": [{ "key": "Content-Disposition", "value": "attachment" }]
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/n/:codigo",
+      "destination": "/noite-familiar/index.html"
     }
   ]
 }

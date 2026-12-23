@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noite familiar | Prévia</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0C557B"><link rel="icon" href="logo.webp">
+<html lang="pt-BR"><head><meta charset="utf-8"><base href="/noite-familiar/"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noite familiar | Prévia</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:title" content="Venha participar da nossa noite familiar"><meta property="og:description" content="Assista aos vídeos, ouça os hinos e participe com a gente."><meta property="og:image" content="https://minhaprevia-five.vercel.app/noite-familiar/convite.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#0C557B"><link rel="icon" href="logo.webp">
 <style>
 @font-face{font-family:"Marcellus";src:url(fontes/marcellus-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fontes/alegreya-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
@@ -75,6 +75,9 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 #lista .at{background:var(--claro);margin:0 -20px;padding:0 20px}
 #ver{padding-top:22px;padding-bottom:40px}.vt{font-size:1.9rem}.vdia{margin:4px 0 0}.vdia::first-letter{text-transform:uppercase}.vfam{margin:6px 0 10px;font-weight:700}.vq{text-align:right;overflow-wrap:anywhere}.vr{margin:0}#ver .l>b{display:block;margin-top:6px}
 .vg{margin-top:12px}.vg .vi{grid-template-columns:1fr;padding:0}.vg .vi .cp svg{width:64px;height:64px;padding:14px}.vg .bt{margin-top:12px}#dica{margin:8px 0 0;text-align:center;font-size:.95rem;color:var(--tinta2)}
+.vl1{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}.vx{height:48px;border:0;background:none;color:var(--tinta2);font-size:1.4rem;line-height:1}
+#vl .vi[aria-pressed=true]{background:var(--claro);margin:0 -20px;padding:10px 20px;width:calc(100% + 40px)}#vl .vi[aria-pressed=true] .cp::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:var(--marca);color:var(--papel);font-size:1.9rem;font-weight:700}
+#vst{margin:10px 0 0}#dv .pe .bt{margin-top:8px}.vg .vi+.vi{margin-top:18px}
 </style></head><body>
 <header><div class="col"><div class="mc"><img src="logo.webp" alt="" id="logo"><h1>Noite familiar</h1></div>
 <div id="temaw"><p class="hl" id="tl">Escolha um tema para a sua noite familiar</p><button type="button" class="tema" id="mot" aria-describedby="tl"></button></div></div></header>
@@ -91,13 +94,13 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0A2
 </main></div><main class="col" id="ver" hidden></main><div class="col" id="guw"><section id="gu" hidden><h2>Atas guardadas</h2><ul id="gl"></ul></section></div>
 <dialog id="dt" aria-labelledby="dtt"><div class="dt"><div><h2 id="dtt">Escolher tema</h2><button type="button" class="lk" data-f>Fechar</button></div><form id="tf"><input id="tb" type="text" placeholder="Digite ou escolha na lista" aria-label="Digite o tema" autocomplete="off" maxlength="60" enterkeyhint="done"></form></div><div class="rol" id="tr"></div></dialog>
 <dialog id="db" aria-labelledby="dbt"><div class="dt"><div><h2 id="dbt">Escolher brincadeira</h2><button type="button" class="lk" data-f>Fechar</button></div></div><div class="rol" id="br"></div></dialog>
-<dialog id="dv" aria-labelledby="dvt"><div class="dt"><div><h2 id="dvt">Escolher vídeo</h2><button type="button" class="lk" data-f>Fechar</button></div><input id="vb" type="search" placeholder="Digite um assunto ou palavra" aria-label="Buscar vídeo" autocomplete="off"></div><div class="rol" id="vl"></div></dialog>
+<dialog id="dv" aria-labelledby="dvt"><div class="dt"><div><h2 id="dvt">Escolher até 4 vídeos</h2><button type="button" class="lk" data-f>Fechar</button></div><input id="vb" type="search" placeholder="Digite um assunto ou palavra" aria-label="Buscar vídeo" autocomplete="off"></div><div class="rol" id="vl"></div><div class="pe"><p class="st" id="vst" role="status"></p><button type="button" class="bt" id="vok">Pronto</button></div></dialog>
 <dialog id="dp" aria-labelledby="dpt"><div class="pt"><button type="button" class="lk" data-f>‹ Voltar para a ata</button></div><div class="pv"><video id="vd" controls playsinline preload="none" x-webkit-airplay="allow"></video></div>
 <div class="pb"><h2 id="dpt"></h2><p id="dps" role="status"></p><div><button type="button" class="bt" id="tv" hidden>Passar na TV</button><button type="button" class="bt" id="tc">Tela cheia</button></div></div></dialog>
 <dialog id="di" aria-labelledby="dit"><div class="dt"><div><h2 id="dit">Ata pronta</h2><button type="button" class="lk" data-f>Fechar</button></div></div>
-<div class="rol im"><img id="img" alt="Imagem da ata da noite familiar"><div id="iv"></div></div><div class="pe"><button type="button" class="bt" id="env">Compartilhar imagem</button><button type="button" class="bt b2" id="lin">Enviar o link da ata</button><p id="dica" hidden>Quem vai ensinar abre o link e assiste ao vídeo.</p><p class="st" id="si" role="status"></p></div></dialog>
+<div class="rol im"><img id="img" alt="Imagem da ata da noite familiar"><div id="iv"></div></div><div class="pe"><button type="button" class="bt" id="env">Compartilhar imagem e convite</button><button type="button" class="bt b2" id="lin">Enviar só o convite com o link</button><p class="st" id="si" role="status"></p></div></dialog>
 <dialog id="dl" aria-labelledby="dlt"><div class="dt"><div><h2 id="dlt">Escolher hino</h2><button type="button" class="lk" data-f>Fechar</button></div>
 <input id="bu" type="search" placeholder="Nome ou número" aria-label="Buscar hino" autocomplete="off"><div class="ab"><button type="button" data-l="0">Hinos</button><button type="button" data-l="1">Para o Lar e para a Igreja</button></div></div>
 <div class="rol" id="rol"><ul id="lista"></ul></div></dialog>
-<script src="hinos.js?v=11"></script><script src="brincadeiras.js?v=11"></script><script src="temas.js?v=11"></script><script src="videos-temas.js?v=11"></script><script src="imagem.js?v=11"></script><script src="ata.js?v=11"></script>
+<script src="hinos.js?v=12"></script><script src="brincadeiras.js?v=12"></script><script src="temas.js?v=12"></script><script src="videos-temas.js?v=12"></script><script src="imagem.js?v=12"></script><script src="ata.js?v=12"></script>
 </body></html>
