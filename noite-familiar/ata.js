@@ -4,7 +4,7 @@
   var $ = function (i) { return document.getElementById(i); }, H = window.HINOS, T = window.TEMAS, BR = window.BRINCADEIRAS;
   var FONTE = "https://binary-lookup.churchofjesuschrist.org/v1/assets/";
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-  var FINAIS = [191, 193, 188, 197, 70, 189, 42, 57], MAIS = { hino: "Hino", pens: "Pensamento", aula: "Aula", brinc: "Brincadeira" };
+  var MAIS = { hino: "Hino", pens: "Pensamento", aula: "Aula", brinc: "Brincadeira" };
   /* partes: k tipo, t nome fixo, q quem, h hino, x brincadeira; sem t = parte acrescentada, que pode ser tirada */
   function base() { return [{ k: "hino", t: "Primeiro hino", h: 0 }, { k: "ora", t: "Primeira oração", q: "" }, { k: "pens", t: "Pensamento", q: "" }, { k: "brinc", t: "Brincadeira", q: "", x: "" }, { k: "hino", t: "Último hino", h: 0 }, { k: "ora", t: "Última oração", q: "" }]; }
   var partes = base(), concluida = false, aberta = "", tema = "", fam = [], livro = 0, alvo = null;
@@ -83,7 +83,7 @@
     c.innerHTML = PLAY; c.insertBefore(i, c.firstChild); x.appendChild(el("b", "", v[1])); x.appendChild(el("small", "", tempo(v[2]))); b.appendChild(c); b.appendChild(x); return b;
   }
   var alvoV = null, pedindo = null;
-  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=9"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
+  function todosV() { if (window.VIDEOS) return Promise.resolve(); return pedindo || (pedindo = new Promise(function (ok, nao) { var s = el("script"); s.src = "videos-todos.js?v=10"; s.onload = ok; s.onerror = function () { pedindo = null; nao(); }; document.head.appendChild(s); })); }
   function usaV(v) { return function () { alvoV.v = v; $("dv").close(); pinta(); rascunho(); }; }
   /* busca que não exige o nome: olha título e descrição, aceita palavra parecida, erro de digitação e sinônimo */
   var VAZIAS = " esta estao ta ser foi era e eh meu minha meus minhas seu sua seus suas nosso nossa pessoa pessoas alguem outro outros outra outras muito mais como quando quem eu ele ela porque sem quer nao o a os as um uma de do da dos das e em no na nos nas para por com que se ao sobre video videos algum alguma quero queria falando fala tem mostrar mostra ".split(" ");
@@ -154,9 +154,9 @@
   /* tema: sem ele, a ata fica fechada */
   function titulo() { $("mot").textContent = tema || "Tocar para escolher"; $("corpo").inert = !tema; $("corpo").classList.toggle("trava", !tema); $("aviso").hidden = !!tema; if (tema) $("cont").hidden = true; }
   function escolheTema(n) {
-    var t = achaTema(n), nomes = [].concat.apply([], T.map(function (g) { return g[1]; })), i = nomes.indexOf(t), f = t ? FINAIS[i % FINAIS.length] : 191; if (t && f === t[1]) f = FINAIS[(i + 1) % FINAIS.length];
+    var t = achaTema(n);
     if (!tema) { fam = []; partes = base(); familia(); } /* ata nova: sempre em branco, sem nomes da anterior */
-    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Primeiro hino") p.h = t ? t[1] : 193; if (p.t === "Último hino") p.h = f; if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
+    tema = n; aberta = ""; cala(); partes.forEach(function (p) { if (p.t === "Brincadeira") p.x = t ? t[4] : ""; delete p.v; });
     titulo(); pinta(); rascunho(); $("dt").close();
   }
   /* escolher ou digitar o tema: filtra a lista; se não houver igual, vale o que a pessoa digitou */
