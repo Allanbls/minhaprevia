@@ -4,7 +4,7 @@
   if (!l) { try { l = localStorage.getItem("idioma"); } catch (e) {} }
   window.VLANG = l === "es" ? "es" : "pt";
   window.VT = function (s) { var d = window.VES; return d && d[s] ? d[s] : s; };
-  if (l === "es") { document.documentElement.lang = "es"; document.documentElement.classList.add("trad"); setTimeout(function () { document.documentElement.classList.remove("trad"); }, 4000); document.write('<script src="/livro-de-mormon/es.js?n=10"><\/script>'); }
+  if (l === "es") { document.documentElement.lang = "es"; document.documentElement.classList.add("trad"); setTimeout(function () { document.documentElement.classList.remove("trad"); }, 4000); document.write('<script src="/livro-de-mormon/es.js?n=11"><\/script>'); }
 })();
 /* tamanho do texto escolhido em Ajustes (A− / A+) no Guia: vale também aqui, já no primeiro desenho da tela */
 (function () {
@@ -20,7 +20,7 @@
 /* PRÉVIA: nada daqui conversa com o Guia. As chamadas que lá vão ao servidor são respondidas pelos arquivos de dados/ */
 window.SO_LIVRO = true;
 (function () {
-  var rede = window.fetch.bind(window), dados = rede("/livro-de-mormon/dados/" + window.VLANG + ".json?n=10").then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  var rede = window.fetch.bind(window), dados = rede("/livro-de-mormon/dados/" + window.VLANG + ".json?n=11").then(function (r) { if (!r.ok) throw 0; return r.json(); });
   dados.catch(function () {});
   function resposta(o) { return new Response(JSON.stringify(o), { status: 200, headers: { "Content-Type": "application/json" } }); }
   window.fetch = function (u, o) {
@@ -36,7 +36,7 @@ window.SO_LIVRO = true;
 /* saiu versão nova da prévia: a página se atualiza sozinha ao abrir ou ao voltar para ela (nunca com vídeo aberto).
    A cada ajuste, trocar o número em versao.txt, aqui e nos ?n= */
 (function () {
-  var N = "10";
+  var N = "11";
   function confere() {
     if (document.visibilityState !== "visible") return;
     fetch("/livro-de-mormon/versao.txt?" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : N; }).then(function (t) {
