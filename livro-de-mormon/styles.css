@@ -633,98 +633,117 @@ html.trad body{visibility:hidden}
 .m-entra-a { font-weight: 700; font-size: .98rem; border-bottom: 2px solid var(--m-ouro); padding-bottom: 1px; }
 .m-entra:active { background: var(--m-pag); }
 
-/* topo dentro do livro */
-.mor-volta, .mor-nome { display: none; }
+/* topo dentro do livro: uma linha só */
+.mor-volta, .mor-nome, .mor-lupa, .d-op { display: none; }
 body.mor .areas, body.mor .modos, body.mor .top .sair, body.mor .top-in, body.mor #b-filtro { display: none !important; }
-body.mor .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(var(--st, env(safe-area-inset-top, 0px)) + 8px) 12px 0; background: var(--m-capa); border-bottom: 0; }
-body.mor .mor-volta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--m-ouro); background: transparent; color: var(--m-texto); font: inherit; font-weight: 700; cursor: pointer; }
-body.mor .mor-nome { display: block; margin: 0 4px 0 0; font-family: "Marcellus", Georgia, serif; font-size: 1.15rem; color: var(--m-ouro); }
+body.mor .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: calc(var(--st, env(safe-area-inset-top, 0px)) + 4px) 8px 4px; background: var(--m-capa); border-bottom: 0; }
+body.mor .mor-volta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; border: 0; background: transparent; color: var(--m-texto); font: inherit; font-weight: 700; cursor: pointer; }
+body.mor .mor-nome { display: block; margin: 0; text-align: center; font-family: "Marcellus", Georgia, serif; font-size: 1.1rem; color: var(--m-ouro); }
+body.mor .mor-lupa { display: grid; place-items: center; width: 48px; height: 48px; border: 0; background: transparent; color: var(--m-texto); cursor: pointer; }
+.mor-lupa svg { width: 26px; height: 26px; fill: currentColor; }
 body.mor .busca, body.mor .b-conta { background: var(--m-capa); color: var(--m-texto); max-width: none; }
 body.mor .busca { padding-left: max(12px, calc(50vw - 308px)); padding-right: max(12px, calc(50vw - 308px)); }
-body.mor .busca .b-bt { background: transparent; color: var(--m-texto); border-color: var(--m-ouro); }
-body.mor .catalogo { background: var(--m-capa); color: var(--m-texto); padding-bottom: 0; position: relative; scroll-padding-top: 60px; }
-body.mor .resultado { padding-bottom: calc(24px + var(--sb, env(safe-area-inset-bottom, 0px))); }
+body.mor:not(.m-lupa) .busca, body.mor #b-limpa { display: none !important; }
+body.mor .catalogo { background: var(--m-capa); color: var(--m-texto); padding-bottom: calc(32px + var(--sb, env(safe-area-inset-bottom, 0px))); }
 
-/* capa */
-.m-foto { position: relative; overflow: hidden; background: #0A1229; }
-.m-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.m-capa .m-foto { height: min(86vw, 46vh); }
-.m-capa .m-foto img { object-position: 58% 30%; }
-.m-capa-t { position: relative; padding: 30px 20px 26px; }
-.m-capa-t::before, .m-abre-t::before, .m-fim-t::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: var(--m-gravado-h) 50% 0 / 36px 12px repeat-x; }
-.m-capa h2 { margin: 0; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: clamp(2.5rem, 12.5vw, 3.6rem); line-height: 1; color: var(--m-ouro); text-wrap: balance; }
-.m-outro { margin: 10px 0 0; font-family: "Marcellus", Georgia, serif; font-size: 1.18rem; line-height: 1.25; }
-.m-sobre { margin: 14px 0 0; color: var(--m-suave); max-width: 34em; text-wrap: pretty; }
+/* fotos: aproximadas um pouco, para a faixa gravada do vídeo original não disputar com o texto */
+.m-foto { position: relative; overflow: hidden; background: #0A1229; display: block; }
+.m-foto img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); transform-origin: 100% 0; object-position: 50% 12%; }
+.m-foto .pb { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(246, 239, 220, .35); }
+.m-foto .pb i { display: block; height: 100%; background: var(--m-ouro); }
+
+/* primeira tela */
+.m-capa .m-foto { height: min(62vw, 34vh); }
+.m-capa .m-foto img, .m-abre .m-foto img { object-position: 50% 0; }
+.m-capa-t { padding: 22px 20px 0; }
+.m-capa h2 { margin: 0; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 10.6vw, 3.4rem); line-height: 1.02; color: var(--m-ouro); }
+.m-outro { margin: 8px 0 0; font-size: 1.05rem; line-height: 1.3; }
 .m-fixos { margin-top: 20px; }
-.m-cont, body.mor .btn.m-cont { width: 100%; min-height: 60px; flex-direction: column; gap: 1px; padding: 10px 16px; background: var(--m-ouro); color: var(--m-capa); border-radius: 6px; line-height: 1.25; text-align: center; }
+.m-cont, body.mor .btn.m-cont { width: 100%; min-height: 60px; flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 16px; background: var(--m-ouro); color: var(--m-capa); border-radius: 6px; line-height: 1.3; text-align: left; }
 .m-cont:active, body.mor .btn.m-cont:active { background: #F0D28A; }
-.m-cont-a { font-size: 1.08rem; font-weight: 800; }
-.m-cont-t { font-size: .94rem; font-weight: 500; }
-.m-cont-n { margin: 12px 0 0; text-align: center; color: var(--m-suave); }
-.m-fixos .bloco { margin-left: -20px; margin-right: -20px; max-width: none; }
+.m-cont-a { font-size: 1.1rem; font-weight: 800; }
+.m-cont-t { font-size: 1rem; font-weight: 500; }
+.m-fixos .m-grupo { margin: 8px -4px 0; }
 
-/* índice dos livros: as abas recortadas da borda das escrituras */
-.m-indice { position: sticky; top: 0; z-index: 3; background: var(--m-capa); border-bottom: 2px solid var(--m-ouro); }
-.m-indice-in { position: relative; display: flex; gap: 4px; overflow-x: auto; padding: 8px 12px 0; scrollbar-width: none; }
-.m-indice-in::-webkit-scrollbar { display: none; }
-.m-aba { flex: none; min-height: 48px; padding: 0 15px; background: var(--m-pag); color: var(--m-texto); border: 0; border-radius: 12px 12px 0 0; font-family: "Marcellus", Georgia, serif; font-size: 1.08rem; cursor: pointer; white-space: nowrap; }
-.m-aba[aria-current] { background: var(--m-ouro); color: var(--m-capa); }
-.m-aba.lido::after { content: " ✓"; }
+.m-livros { margin: 24px 20px 0; }
+.m-livro-b { width: 100%; min-height: 84px; display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 16px; align-items: center; padding: 12px 0; background: transparent; border: 0; border-top: 1px solid #2B3B6B; color: var(--m-texto); font: inherit; text-align: left; cursor: pointer; }
+.m-livro-b .m-foto { width: 96px; height: 60px; border-radius: 4px; }
+.m-livro-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.m-livro-n { font-family: "Marcellus", Georgia, serif; font-size: 1.6rem; line-height: 1.12; }
+.m-meta { font-size: 1rem; line-height: 1.35; color: var(--m-suave); }
+.m-livro-b:active, .m-lin:active, .m-cena:active, .m-abrir:active { background: var(--m-pag); }
+body.mor .catalogo :focus-visible { outline: 3px solid var(--m-ouro); outline-offset: 2px; box-shadow: none; }
 
-/* abertura de cada livro */
-.m-abre .m-foto { height: 62vw; max-height: 420px; }
-.m-abre .m-foto img { object-position: 60% 35%; }
-.m-abre-t { position: relative; padding: 28px 20px 8px; }
-.m-abre h2 { margin: 0; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: clamp(2.9rem, 15vw, 4.4rem); line-height: .98; color: var(--m-ouro); outline: none; }
-.m-data { margin: 8px 0 0; font-weight: 700; }
-.m-hist { margin: 6px 0 0; font-size: 1.08rem; line-height: 1.45; color: var(--m-texto); max-width: 32em; text-wrap: pretty; }
-.m-verso { margin: 18px 0 0; padding: 0; max-width: 30em; }
-.m-verso p { margin: 0; font-family: "Marcellus", Georgia, serif; font-size: 1.24rem; line-height: 1.35; color: var(--m-ouro); text-wrap: balance; }
-.m-verso cite { display: block; margin-top: 6px; font-style: normal; font-size: .94rem; color: var(--m-suave); }
-body.mor .btn.m-longa { width: 100%; margin-top: 20px; min-height: 56px; justify-content: space-between; text-align: left; background: transparent; color: var(--m-texto); border: 2px solid var(--m-ouro); border-radius: 6px; }
-.m-longa span { font-weight: 500; flex: none; }
+/* um livro */
+.m-abre .m-foto { height: min(56vw, 32vh); }
+.m-abre-t { padding: 20px 20px 0; }
+.m-abre h2 { margin: 0; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: clamp(2.7rem, 13vw, 4rem); line-height: 1; color: var(--m-ouro); outline: none !important; }
+.m-data { margin: 6px 0 0; color: var(--m-suave); }
+.m-hist { margin: 10px 0 0; font-size: 1.1rem; line-height: 1.45; max-width: 32em; text-wrap: pretty; }
+.m-eps { margin: 24px 20px 0; }
+.m-ep { border-top: 1px solid #2B3B6B; padding: 14px 0 6px; }
+.m-lin { width: 100%; display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 14px; align-items: center; padding: 0 0 8px; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.m-lin .m-foto { width: 100%; aspect-ratio: 16 / 10; border-radius: 4px; }
+.m-lin-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.m-tit { font-size: 1.1rem; font-weight: 600; line-height: 1.28; text-wrap: pretty; }
+.m-abrir { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; background: transparent; border: 0; color: var(--m-ouro); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.m-abrir svg { width: 24px; height: 24px; fill: currentColor; flex: none; transition: transform .2s ease-out; }
+.m-abrir[aria-expanded="true"] svg { transform: rotate(180deg); }
+.m-lista { list-style: none; margin: 0 0 10px; padding: 0; }
+.m-cena { width: 100%; min-height: 52px; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 12px 4px; background: transparent; border: 0; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.m-cena-n { font-family: "Marcellus", Georgia, serif; color: var(--m-ouro); }
+.m-cena-d { color: var(--m-suave); font-variant-numeric: tabular-nums; }
+.m-verso { margin: 30px 20px 0; padding: 0; max-width: 30em; }
+.m-verso p { margin: 0; font-family: "Marcellus", Georgia, serif; font-size: 1.35rem; line-height: 1.35; color: var(--m-ouro); text-wrap: balance; }
+.m-verso cite { display: block; margin-top: 6px; font-style: normal; color: var(--m-suave); }
 
-/* episódio completo e suas cenas */
-.m-eps { padding: 14px 0 44px; }
-.m-ep { position: relative; padding-top: 22px; }
-.m-ep + .m-ep { margin-top: 14px; }
-.mini.m-full, html.emb .mini.m-full { width: 100%; display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 14px; align-items: center; padding: 0 16px; }
-.m-full .capa { border-radius: 4px; }
-.m-full-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.m-ref { font-weight: 700; font-size: .94rem; color: var(--m-ouro); }
-.m-tit { font-family: "Marcellus", Georgia, serif; font-size: 1.14rem; line-height: 1.22; text-wrap: pretty; }
-.m-sub { font-size: .94rem; color: var(--m-suave); }
-body.mor .mini .capa { background: #0A1229; border-color: transparent; }
-body.mor .mini:active .capa, body.mor .mini:focus-visible .capa { border-color: var(--m-ouro); }
-body.mor .mini .nome { color: var(--m-texto); }
-body.mor .mini .orador { color: var(--m-ouro); }
-body.mor .mini .pb i { background: var(--m-ouro); }
-body.mor .m-cenas, html.emb body.mor .m-cenas { margin-top: 14px; }
-.m-num { position: absolute; left: 0; top: 0; min-width: 28px; height: 28px; padding: 0 6px; display: grid; place-items: center; background: var(--m-capa); color: var(--m-ouro); font-family: "Marcellus", Georgia, serif; font-size: 1.05rem; border-radius: 0 0 6px 0; }
-.m-solto-h { margin: 0; padding: 0 16px; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: 1.4rem; line-height: 1.2; color: var(--m-ouro); }
+.m-achados .m-lin { border-top: 1px solid #2B3B6B; padding: 14px 0; }
 
-/* fecho */
-.m-fim .m-foto { height: 62vw; max-height: 460px; }
-.m-fim-t { position: relative; padding: 34px 20px calc(40px + var(--sb, env(safe-area-inset-bottom, 0px))); }
-.m-fim .m-verso { margin: 0 0 22px; }
-.m-fim .m-verso p { font-size: 1.6rem; line-height: 1.25; }
+/* teclas de navegação, ao alcance do polegar */
+.mor-teclas { display: none; }
+body.mor .mor-teclas:not([hidden]) { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; padding: 6px 8px calc(6px + var(--sb, env(safe-area-inset-bottom, 0px))); background: var(--m-pag); }
+body.mor.buscando .mor-teclas { display: none !important; }
+.m-tecla { min-height: 52px; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: transparent; border: 0; border-radius: 6px; color: var(--m-texto); font: inherit; font-weight: 600; cursor: pointer; }
+.m-tecla span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-tecla svg { width: 26px; height: 26px; fill: var(--m-ouro); flex: none; }
+.m-tecla:active { background: #21356B; }
+.m-meio { gap: 8px; padding: 0 14px; } .m-prox { justify-content: flex-end; }
 
-/* telas de vídeo com as cores do livro */
+/* tela do vídeo */
 body.mor .detalhe { background: var(--m-capa); color: var(--m-texto); }
-body.mor .det-topo { background: var(--m-capa); border-bottom: 2px solid var(--m-ouro); }
-body.mor .detalhe h2 { font-family: "Marcellus", Georgia, serif; font-weight: 400; }
-body.mor .tag { color: var(--m-ouro); border-bottom-color: var(--m-ouro); }
-body.mor .detalhe .btn { background: var(--m-pag); color: var(--m-texto); }
-body.mor .detalhe .btn-claro, body.mor .catalogo .btn-claro { background: var(--m-ouro); color: var(--m-capa); }
-body.mor .detalhe .btn-borda { background: transparent; border-color: var(--m-ouro); }
+body.mor .det-topo { background: var(--m-capa); border-bottom: 0; }
+body.mor .det-info { gap: 0; padding: 18px 20px 8px; }
+body.mor .det-info .tag { margin: 0 0 4px; padding: 0; border: 0; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--m-ouro); }
+body.mor .det-info h2 { font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.18; }
+body.mor .det-info .desc { order: 1; margin-top: 10px; font-size: 1.05rem; color: var(--m-suave); }
+body.mor .d-passos { order: 2; }
+body.mor .acoes { order: 3; } body.mor .d-op { order: 4; } body.mor .det-ajuste { order: 5; } body.mor .oficial { order: 6; } body.mor #d-prob { order: 7; }
+.d-passos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin-top: 20px; }
+.d-passos button { min-height: 60px; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 6px; font: inherit; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.d-passos svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.d-ante { background: var(--m-pag); color: var(--m-texto); padding-left: 8px !important; }
+.d-segue { background: var(--m-ouro); color: var(--m-capa); justify-content: space-between; text-align: left; }
+.d-segue-x { display: flex; flex-direction: column; min-width: 0; } .d-segue-t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.d-passos button:disabled { opacity: .4; cursor: default; }
+body.mor .det-info .acoes { padding-top: 8px; gap: 8px; }
+body.mor .det-info .btn, body.mor .det-info .curtir { background: var(--m-pag); color: var(--m-texto); border: 0; border-radius: 6px; font-weight: 600; }
+body.mor .det-info .curtir[aria-pressed="true"] { color: var(--m-ouro); }
+body.mor .d-op:not([hidden]) { display: block; min-height: 48px; margin-top: 4px; background: transparent; border: 0; color: var(--m-ouro); font: inherit; font-weight: 600; text-align: left; padding: 0; cursor: pointer; }
+body.mor .detalhe:not(.op) :is(.det-ajuste, #d-tv, .oficial, #d-prob) { display: none; }
+body.mor .det-ajuste { padding: 0 0 8px; } body.mor .det-ajuste select, body.mor .det-ajuste .b-bt { background: var(--m-pag); color: var(--m-texto); border-color: #4A5C92; }
 body.mor .oficial { color: var(--m-ouro); }
+body.mor #d-prox { display: none; }
+body.mor .det-mais h3 { font-family: "Marcellus", Georgia, serif; font-weight: 400; }
+@media (max-width: 999px) { body.mor .det-mais { display: none; } }
+body.mor .detalhe .btn-claro, body.mor .catalogo .btn-claro { background: var(--m-ouro); color: var(--m-capa); }
+body.mor .card .tag { color: var(--m-ouro); border-bottom: 0; text-transform: none; letter-spacing: 0; margin-bottom: 2px; }
 
 /* o livro abrindo */
 .m-livro { position: fixed; inset: 0; z-index: 60; perspective: 1600px; overflow: hidden; }
-.m-l-capa, .m-l-folha { position: absolute; inset: 0; transform-origin: 0 50%; backface-visibility: hidden; transition: transform 1.3s cubic-bezier(.65, 0, .2, 1); }
+.m-l-capa, .m-l-folha { position: absolute; inset: 0; transform-origin: 0 50%; backface-visibility: hidden; transition: transform 1s cubic-bezier(.65, 0, .2, 1); }
 .m-l-capa { background: var(--m-capa); padding: calc(var(--st, 0px) + 22px) 22px calc(var(--sb, 0px) + 22px) 40px; border-right: 6px solid #EFE4C6; }
 .m-l-capa::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 12px; background: var(--m-gravado) 0 0 / 12px 36px repeat-y; }
-.m-l-folha { background: #EFE4C6; transition-delay: .22s; }
+.m-l-folha { background: #EFE4C6; transition-delay: .16s; }
 .m-l-q { height: 100%; border: 2px solid var(--m-ouro); outline: 1px solid var(--m-ouro-2); outline-offset: -9px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; text-align: center; padding: 24px; }
 .m-l-t { font-family: "Marcellus", Georgia, serif; font-size: clamp(2.6rem, 13vw, 5rem); line-height: 1.04; color: var(--m-ouro); max-width: 6.5em; text-wrap: balance; }
 .m-l-s { font-family: "Marcellus", Georgia, serif; font-size: 1.15rem; line-height: 1.3; color: var(--m-ouro); max-width: 12em; }
@@ -733,29 +752,26 @@ body.mor .oficial { color: var(--m-ouro); }
 
 /* computador */
 @media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
-  .m-entra { max-width: calc(var(--lg) - 48px); min-height: 240px; margin-top: 24px; grid-template-columns: minmax(0, 1fr) 52%; }
-  .m-entra img { height: 260px; } .m-entra-n { font-size: 2.6rem; } .m-entra-d { font-size: 1.1rem; } .m-entra-t { padding-left: 28px; gap: 12px; }
   body.mor { --faixa: var(--m-capa); --risca: var(--m-capa); }
-  .m-capa .m-foto img { object-position: 50% 8%; } .m-entra img { object-position: 50% 14%; }
+  .m-entra { max-width: calc(var(--lg) - 48px); min-height: 240px; margin-top: 24px; grid-template-columns: minmax(0, 1fr) 52%; }
+  .m-entra img { height: 260px; object-position: 50% 14%; } .m-entra-n { font-size: 2.6rem; } .m-entra-d { font-size: 1.1rem; } .m-entra-t { padding-left: 28px; gap: 12px; }
   .m-entra:hover .m-entra-a { color: var(--m-ouro); }
-  body.mor .top { padding-left: max(24px, calc(50vw - var(--lg) / 2 + 24px)); padding-right: max(24px, calc(50vw - var(--lg) / 2 + 24px)); }
-  .m-capa, .m-abre { display: grid; grid-template-columns: 58% minmax(0, 1fr); align-items: stretch; max-width: var(--lg); margin: 0 auto; }
-  .m-capa .m-foto { height: auto; min-height: min(560px, 62vh); } .m-abre .m-foto { height: auto; max-height: none; min-height: 400px; }
-  .m-foto img { position: absolute; inset: 0; }
-  .m-capa-t, .m-abre-t { padding: 40px 32px 32px 44px; display: flex; flex-direction: column; justify-content: center; }
-  .m-capa-t::before, .m-abre-t::before { right: auto; left: 12px; top: 0; bottom: 0; height: auto; width: 12px; background: var(--m-gravado) 0 0 / 12px 36px repeat-y; }
-  .m-capa h2 { font-size: 4.2rem; } .m-abre { margin-top: 48px; }
-  .m-fixos .bloco { margin-left: 0; margin-right: 0; } .m-cont, body.mor .btn.m-cont { max-width: 420px; }
-  .m-indice-in { max-width: var(--lg); margin: 0 auto; padding: 8px 24px 0; justify-content: center; } .m-aba { padding: 0 13px; }
-  .m-aba:not([aria-current]):hover { background: #1D3163; }
-  .m-eps { max-width: var(--lg); margin: 0 auto; }
-  .mini.m-full, html.emb .mini.m-full { grid-template-columns: 340px minmax(0, 1fr); gap: 24px; padding: 0 24px; }
-  .m-tit { font-size: 1.6rem; } .m-full-t { gap: 8px; } .m-solto-h { padding: 0 24px; font-size: 1.8rem; }
+  body.mor > .top:not(#_) { grid-area: 1 / 1 / 2 / -1; display: grid; padding: 6px max(24px, calc(50vw - 560px)); }
+  body.mor > .busca:not(#_) { grid-area: 2 / 1 / 3 / -1; justify-content: center; }
+  body.mor > .b-conta:not(#_) { grid-area: 2 / 1; display: none; }
+  body.mor > .mor-teclas:not([hidden]) { grid-area: 4 / 1 / 5 / -1; padding: 8px max(24px, calc(50vw - 560px)); }
+  body.mor { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .m-capa, .m-abre { display: grid; grid-template-columns: 55% minmax(0, 1fr); max-width: 1072px; margin: 0 auto; }
+  .m-capa, .m-abre { padding: 0 24px; }
+  .m-capa .m-foto { height: 380px; } .m-abre .m-foto { height: 340px; }
+  .m-capa-t, .m-abre-t { padding: 0 24px 0 40px; display: flex; flex-direction: column; justify-content: center; }
+  .m-livros { max-width: 1072px; margin: 36px auto 0; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .m-eps { max-width: 1072px; margin: 32px auto 0; padding: 0 24px; } .m-lin { grid-template-columns: 240px minmax(0, 1fr); gap: 24px; } .m-tit { font-size: 1.25rem; }
+  .m-grupo { margin-left: 264px; } .m-fixos .m-grupo { margin-left: 0; } .m-verso { max-width: 1072px; margin: 36px auto 0; padding: 0 24px; }
+  .m-livro-b:hover .m-livro-n, .m-lin:hover .m-tit, .m-cena:hover .m-cena-t { color: var(--m-ouro); }
+  .m-tecla:hover { background: #21356B; } .m-cena:hover { background: var(--m-pag); }
   body.mor .mini:hover .capa { border-color: var(--m-ouro); }
-  .m-fim { position: relative; max-width: var(--lg); margin: 0 auto; display: grid; grid-template-columns: 58% minmax(0, 1fr); } .m-fim .m-foto { height: auto; max-height: none; min-height: 420px; }
-  .m-fim-t { padding: 40px 32px 40px 44px; display: flex; flex-direction: column; justify-content: center; }
 }
 
-/* só na prévia: não existe a aba Vídeos para voltar */
-body.mor .mor-volta { display: none; }
-body.mor .mor-nome { margin: 6px auto; }
+/* só na prévia: na lista dos livros não existe a aba Vídeos para voltar */
+body.mor:not(.m-dentro) .mor-volta { visibility: hidden; }
