@@ -491,13 +491,17 @@
     var g = el('div', 'm-grupo'), cx = el('div'), b = bot('m-abrir', null, function () { var on = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on && !cx.firstChild) cx.appendChild(filaMor(itens)); cx.hidden = !on; });
     b.appendChild(el('span', null, rotulo)); b.insertAdjacentHTML('beforeend', ICO.desce); b.setAttribute('aria-expanded', 'false'); cx.hidden = true; g.appendChild(b); g.appendChild(cx); return g;
   }
+  /* no quadrado pequeno, estes dois livros pedem uma cena mais clara */
+  var QUADRO = { ete: 'd4646cec90bb11efa8c902d0ea859845cac50a66', ori: '4d85e682cbb611eca46deeeeac1e1e13df4a35ac' };
   function renderMor() {
     catEl.textContent = ''; catEl.scrollTop = 0; urgentes = 0; fixos = null; mor.tabs = {};
     var c = mor.capa = el('header', 'm-capa'), foto = el('div', 'm-foto'), im = img(CAPA_MOR, [640, 800, 1200], '(min-width: 1000px) 60vw, 100vw'); im.loading = 'eager'; im.setAttribute('fetchpriority', 'high'); foto.appendChild(im); c.appendChild(foto);
     var tx = el('div', 'm-capa-t'); tx.appendChild(el('h2', null, T('O Livro de Mórmon').replace(/de (?=M)/, 'de\u00a0'))); tx.appendChild(el('p', 'm-outro', T('Outro Testamento de Jesus Cristo')));
     fixos = el('div', 'm-fixos'); tx.appendChild(fixos); c.appendChild(tx); catEl.appendChild(c);
     var nav = el('nav', 'm-indice'), tr = el('div', 'm-indice-in'); nav.setAttribute('aria-label', T('Livros')); nav.appendChild(tr); catEl.appendChild(nav); mor.trilho = tr;
-    livrosMor().forEach(function (l) { var b = bot('m-aba', l.n, function () { verLivro(l.k); }); mor.tabs[l.k] = b; tr.appendChild(b); });
+    livrosMor().forEach(function (l) { var b = bot('m-aba', l.n, function () { verLivro(l.k); }); mor.tabs[l.k] = b;
+      /* na capa cada livro é um quadrado com a imagem dele; dentro dos livros volta a ser só a aba */
+      var fq = img(QUADRO[l.k] || l.h, [480, 640], '(min-width: 1000px) 190px, 32vw'); fq.className = 'm-aba-f m-f-' + l.k; b.textContent = ''; b.appendChild(fq); b.appendChild(el('span', 'm-aba-n', l.n)); tr.appendChild(b); });
     mor.corpo = el('div', 'm-corpo'); catEl.appendChild(mor.corpo); montaFixos(); mostraMor(mor.k || '');
   }
   function verLivro(k) {
