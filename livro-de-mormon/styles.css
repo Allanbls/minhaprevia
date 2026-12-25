@@ -617,11 +617,12 @@ html.trad body{visibility:hidden}
    O LIVRO DE MÓRMON
    Azul de capa de livro, letras de ouro e uma faixa gravada (degraus, como nas placas). Cores sempre chapadas.
    ===================================================== */
+@font-face { font-family: "Pagella"; src: url(fontes/pagella-regular.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url(fontes/marcellus-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 :root {
-  --m-capa: #0E1A38; --m-pag: #13224A; --m-ouro: #E3C067; --m-ouro-2: #B08D3C; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
-  --m-gravado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36'%3E%3Cpath d='M0 1h12M0 19h12M1.500 16V4.500h3v3h3v3h3V16zM6 22.500l4.500 5.500L6 33.500 1.500 28z' fill='none' stroke='%23E3C067' stroke-width='1.200'/%3E%3C/svg%3E");
-  --m-gravado-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M1 0v12M19 0v12M16 10.500H4.500v-3h3v-3h3v-3H16zM22.500 6L28 1.500 33.500 6 28 10.500z' fill='none' stroke='%23E3C067' stroke-width='1.200'/%3E%3C/svg%3E");
+  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=6); --m-couro-l: url(couro-leitura.webp?n=6); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
+  --m-gravado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36'%3E%3Cpath d='M0 1h12M0 19h12M1.500 16V4.500h3v3h3v3h3V16zM6 22.500l4.500 5.500L6 33.500 1.500 28z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
+  --m-gravado-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M1 0v12M19 0v12M16 10.500H4.500v-3h3v-3h3v-3H16zM22.500 6L28 1.500 33.500 6 28 10.500z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
 }
 /* convite */
 .m-entra { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44%; width: calc(100% - 32px); max-width: 608px; min-height: 176px; margin: 16px auto 4px; padding: 0 0 0 20px; overflow: hidden; text-align: left; background: var(--m-capa); color: var(--m-texto); border: 0; border-radius: 4px 10px 10px 4px; font: inherit; cursor: pointer; }
@@ -645,7 +646,7 @@ body.mor .mor-lupa { display: grid; place-items: center; width: 48px; height: 48
 body.mor .busca, body.mor .b-conta { background: var(--m-capa); color: var(--m-texto); max-width: none; }
 body.mor .busca { padding-left: max(12px, calc(50vw - 308px)); padding-right: max(12px, calc(50vw - 308px)); }
 body.mor:not(.m-lupa) .busca, body.mor #b-limpa { display: none !important; }
-body.mor .catalogo { position: relative; background: var(--m-capa); color: var(--m-texto); padding-bottom: calc(32px + var(--sb, env(safe-area-inset-bottom, 0px))); }
+body.mor .catalogo { position: relative; color: var(--m-texto); padding-bottom: 0; }
 
 /* fotos: aproximadas um pouco, para a faixa gravada do vídeo original não disputar com o texto */
 .m-foto { position: relative; overflow: hidden; background: #0A1229; display: block; }
@@ -654,14 +655,14 @@ body.mor .catalogo { position: relative; background: var(--m-capa); color: var(-
 .m-foto .pb i { display: block; height: 100%; background: var(--m-ouro); }
 
 /* capa: tudo no centro */
-.m-capa .m-foto { height: min(78vw, 42vh); }
+.m-capa .m-foto { height: min(88vw, 46vh); }
 .m-capa .m-foto img, .m-abre .m-foto img { object-position: 50% 0; }
 .m-capa-t { padding: 26px 20px 28px; text-align: center; }
 .m-capa h2 { margin: 0; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 13vw, 3.8rem); line-height: 1; color: var(--m-ouro); text-wrap: balance; }
 .m-outro { margin: 12px 0 0; font-size: 1.05rem; line-height: 1.3; }
 .m-fixos { margin-top: 22px; }
-.m-cont, body.mor .btn.m-cont { width: 100%; max-width: 380px; margin: 0 auto; min-height: 58px; flex-direction: column; gap: 0; padding: 10px 16px; background: var(--m-ouro); color: var(--m-capa); border-radius: 6px; line-height: 1.3; text-align: center; }
-.m-cont:active, body.mor .btn.m-cont:active { background: #F0D28A; }
+.m-cont, body.mor .btn.m-cont { width: 100%; max-width: 380px; margin: 0 auto; min-height: 58px; flex-direction: column; gap: 0; padding: 10px 16px; background: var(--m-ouro); color: #131E4C; border-radius: 6px; line-height: 1.3; text-align: center; }
+.m-cont:active, body.mor .btn.m-cont:active { background: #F6EACB; }
 .m-cont-a { font-size: 1.1rem; font-weight: 800; }
 .m-cont-t { font-size: 1rem; font-weight: 500; }
 .m-fixos .m-grupo { margin: 10px -20px 0; }
@@ -687,7 +688,7 @@ body.mor .catalogo :focus-visible { outline: 3px solid var(--m-ouro); outline-of
 .m-verso cite { display: block; margin-top: 6px; font-style: normal; color: var(--m-suave); }
 
 /* episódio e as suas cenas */
-.m-eps { padding: 12px 0 56px; }
+.m-eps { padding: 12px 0 40px; }
 .m-ep { padding-top: 24px; }
 .m-lin { width: 100%; display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 14px; align-items: center; padding: 0 16px; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .m-lin .m-foto { width: 100%; aspect-ratio: 16 / 10; border-radius: 4px; }
@@ -707,6 +708,12 @@ body.mor .mini .pb i { background: var(--m-ouro); }
 .m-solto + .m-solto { padding-top: 0; }
 .m-achados { padding: 0; } .m-achados .m-lin { padding: 12px 16px; }
 
+/* fim do livro */
+.m-fim { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 30px 64px 34px; background: transparent; border: 0; border-top: 2px solid var(--m-ouro); color: var(--m-texto); font: inherit; text-align: center; cursor: pointer; }
+.m-fim-a { font-size: 1rem; } .m-fim-n { font-family: "Marcellus", Georgia, serif; font-size: 2.2rem; line-height: 1.1; color: var(--m-ouro); }
+.m-fim svg { position: absolute; right: 22px; top: 50%; width: 34px; height: 34px; margin-top: -17px; fill: var(--m-ouro); }
+.m-fim:active { background: rgba(234, 218, 176, .12); }
+
 /* teclas de navegação, ao alcance do polegar */
 .mor-teclas { display: none; }
 body.mor .mor-teclas:not([hidden]) { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0; padding: 6px 8px calc(6px + var(--sb, env(safe-area-inset-bottom, 0px))); background: var(--m-pag); }
@@ -714,7 +721,7 @@ body.mor.buscando .mor-teclas { display: none !important; }
 .m-tecla { min-height: 52px; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: transparent; border: 0; border-radius: 6px; color: var(--m-texto); font: inherit; font-weight: 600; cursor: pointer; }
 .m-tecla span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-tecla svg { width: 26px; height: 26px; fill: var(--m-ouro); flex: none; }
-.m-tecla:active { background: #21356B; }
+.m-tecla:active { background: #31458F; }
 .m-meio { padding: 0 6px; } .m-prox { justify-content: flex-end; }
 
 /* tela do vídeo */
@@ -731,7 +738,7 @@ body.mor .acoes { order: 3; } body.mor .d-op { order: 4; } body.mor .det-ajuste 
 .d-passos svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
 .d-ante { background: var(--m-pag); color: var(--m-texto); padding-left: 8px !important; }
 .d-segue { background: var(--m-ouro); color: var(--m-capa); justify-content: space-between; text-align: left; }
-.d-segue-x { display: flex; flex-direction: column; min-width: 0; } .d-segue-t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.d-segue-x { display: flex; flex-direction: column; min-width: 0; } .d-segue-t { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .d-passos button:disabled { opacity: .4; cursor: default; }
 body.mor .det-info .acoes { padding-top: 8px; gap: 8px; }
 body.mor .det-info .btn, body.mor .det-info .curtir { background: var(--m-pag); color: var(--m-texto); border: 0; border-radius: 6px; font-weight: 600; }
@@ -750,7 +757,7 @@ body.mor .card .tag { color: var(--m-ouro); border-bottom: 0; text-transform: no
 .m-livro { position: fixed; inset: 0; z-index: 60; perspective: 1600px; overflow: hidden; }
 .m-l-capa, .m-l-folha { position: absolute; inset: 0; transform-origin: 0 50%; backface-visibility: hidden; transition: transform 1s cubic-bezier(.65, 0, .2, 1); }
 .m-l-capa { background: var(--m-capa); padding: calc(var(--st, 0px) + 22px) 22px calc(var(--sb, 0px) + 22px) 40px; border-right: 6px solid #EFE4C6; }
-.m-l-capa::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 12px; background: var(--m-gravado) 0 0 / 12px 36px repeat-y; }
+.m-l-capa::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 5px; background: rgba(6, 12, 40, .5); border-right: 1px solid rgba(150, 168, 226, .28); }
 .m-l-folha { background: #EFE4C6; transition-delay: .16s; }
 .m-l-q { height: 100%; border: 2px solid var(--m-ouro); outline: 1px solid var(--m-ouro-2); outline-offset: -9px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; text-align: center; padding: 24px; }
 .m-l-t { font-family: "Marcellus", Georgia, serif; font-size: clamp(2.6rem, 13vw, 5rem); line-height: 1.04; color: var(--m-ouro); max-width: 6.5em; text-wrap: balance; }
@@ -770,15 +777,36 @@ body.mor .card .tag { color: var(--m-ouro); border-bottom: 0; text-transform: no
   body.mor > .mor-teclas:not([hidden]) { grid-area: 4 / 1 / 5 / -1; padding: 8px max(24px, calc(50vw - 576px)); }
   body.mor { grid-template-rows: auto auto minmax(0, 1fr) auto; }
   .m-capa, .m-abre { display: grid; grid-template-columns: 56% minmax(0, 1fr); max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-  .m-capa .m-foto { height: min(480px, 58vh); } .m-abre { margin-top: 56px; } .m-abre .m-foto { height: 400px; max-height: none; }
+  .m-capa .m-foto { height: min(480px, 58vh); } .m-abre { margin-top: 24px; } .m-abre .m-foto { height: 400px; max-height: none; }
   .m-capa-t, .m-abre-t { padding: 0 0 0 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .m-fixos { width: 100%; }
-  .m-indice { margin-top: 24px; } .m-indice-in { max-width: 1200px; margin: 0 auto; justify-content: center; padding: 4px 24px 0; } .m-aba { padding: 0 14px; }
-  .m-aba:not([aria-current]):hover, .m-tecla:hover { background: #21356B; }
+  body.mor:not(.m-rolou) .m-indice { margin-top: 24px; } .m-indice-in { max-width: 1200px; margin: 0 auto; justify-content: center; padding: 4px 24px 0; } .m-aba { padding: 0 14px; }
+  .m-aba:not([aria-current]):hover, .m-tecla:hover { background: #31458F; }
   .m-eps { max-width: 1200px; margin: 0 auto; } .m-lin { grid-template-columns: 300px minmax(0, 1fr); gap: 24px; padding: 0 24px; } .m-ep { padding-top: 40px; } .m-tit { font-size: 1.6rem; }
   body.mor .m-cenas, html.emb body.mor .m-cenas { min-height: calc(200px * .5625 + 5rem); margin-top: 16px; } body.mor .m-cenas .mini, html.emb body.mor .m-cenas .mini { width: 200px; }
+  .m-fim { max-width: 1152px; margin: 24px auto 0; padding: 44px 64px 48px; } .m-fim:hover { background: rgba(234, 218, 176, .1); }
   .m-lin:hover .m-tit, body.mor .mini:hover .nome { color: var(--m-ouro); }
 }
 
 /* só na prévia: não existe a aba Vídeos para voltar */
 body.mor .mor-volta { visibility: hidden; }
+
+/* ---------- a capa: couro azul e letras romanas gravadas em ouro claro ----------
+   couro.webp: capa, topo e abas. couro-leitura.webp: o mesmo couro, mais suave, atrás dos textos e vídeos. */
+.m-l-capa, .m-entra, body.mor .top, body.mor .busca, body.mor .b-conta, .m-indice { background: #1B2962 var(--m-couro) 0 0 / 290px 290px; }
+body.mor .catalogo, body.mor .detalhe, body.mor .det-topo { background: var(--m-capa) var(--m-couro-l) 0 0 / 290px 290px; }
+body.mor .catalogo { background-attachment: local; overscroll-behavior: contain; }
+body.mor:not(.m-rolou) .catalogo:not(.resultado) { background: #1B2962 var(--m-couro) 0 0 / 290px 290px; }
+.m-capa h2, .m-abre h2, .m-l-t, .m-l-s, .m-fim-n, .m-entra-n, .m-outro, .m-aba, body.mor .mor-nome { font-family: "Pagella", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; font-weight: 400; }
+.m-capa h2, .m-abre h2, .m-l-t, .m-l-s, .m-fim-n, .m-entra-n, .m-outro { text-transform: uppercase; color: var(--m-ouro); text-shadow: 0 -1px 0 rgba(5, 10, 34, .85), 0 1px 0 rgba(140, 160, 224, .3); }
+.m-capa h2 { font-size: clamp(2.35rem, 11.6vw, 3.6rem); line-height: 1.04; letter-spacing: -.01em; }
+.m-outro { font-size: 1.06rem; letter-spacing: .02em; text-wrap: balance; max-width: 16em; margin-left: auto; margin-right: auto; }
+.m-l-t { font-size: clamp(2.9rem, 14.5vw, 5rem); line-height: 1.04; letter-spacing: -.01em; max-width: 5.6em; }
+.m-l-s { font-size: 1.1rem; letter-spacing: .02em; max-width: 13em; }
+.m-l-q { outline: 0; border-width: 1px; }
+.m-abre h2 { font-size: clamp(2.7rem, 13.5vw, 4.2rem); letter-spacing: -.01em; }
+.m-fim-n { font-size: 2rem; }
+.m-aba { font-size: 1.05rem; } .m-aba[aria-current] { color: #131E4C; }
+.m-entra-n { font-size: 1.45rem; }
+.m-l-s { text-wrap: balance; }
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) { body.mor > .top:not(#_), body.mor > .busca:not(#_) { background: #1B2962 var(--m-couro) 0 0 / 290px 290px; } }

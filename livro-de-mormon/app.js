@@ -418,7 +418,7 @@
      O LIVRO DE MÓRMON: uma área própria, na ordem do livro.
      Abertura (o livro abre), capa, índice dos livros e, em cada livro, o episódio completo com as suas cenas.
      ===================================================== */
-  var mor = { k: null, secs: [], tabs: {} };
+  var mor = { k: '', tabs: {} };
   function img(h, larg, sizes) {
     var im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.width = 640; im.height = 360;
     im.srcset = larg.map(function (w) { return poster(h, w) + ' ' + w + 'w'; }).join(', '); im.sizes = sizes; im.src = poster(h, larg[0]);
@@ -437,7 +437,7 @@
     if (mor.dentro) return; mor.dentro = true;
     /* prévia: a página é só o livro */
     if (window.SO_LIVRO) { if (!S.semAbertura && !visita('acervo.livro')) abreLivro(); S.semAbertura = false; visita('acervo.livro', '1'); return; } mor.antes = S.area === 'mormon' ? 'geral' : S.area;
-    abreCamada($('mor-camada'), function () { mor.dentro = false; mor.k = null; document.body.classList.remove('m-rolou', 'm-lupa'); $('mor-teclas').hidden = true; fechaLivro(); var a = mor.antes; trocarArea(a); });
+    abreCamada($('mor-camada'), function () { mor.dentro = false; mor.k = ''; document.body.classList.remove('m-rolou', 'm-lupa'); $('mor-teclas').hidden = true; fechaLivro(); var a = mor.antes; trocarArea(a); });
     if (!S.semAbertura && !visita('acervo.livro')) abreLivro(); S.semAbertura = false; visita('acervo.livro', '1');
   }
   $('mor-volta').addEventListener('click', fechaCamada);
@@ -458,7 +458,7 @@
     var n = ep.slice(u + 1).filter(function (x) { return !S.vistos[x.id]; })[0] || ep.filter(function (x) { return !S.vistos[x.id]; })[0];
     return { it: n || ep[0], inicio: u < 0 };
   }
-  /* ---------- a página: capa, abas dos livros e os livros em sequência ---------- */
+  /* ---------- a página: capa, abas dos livros e um livro por vez. Cada livro termina nele mesmo e oferece o próximo ---------- */
   function eps() { return dadosArea().filter(function (x) { return x.i === 1; }); }
   function livrosMor() { return (S.livros || []).filter(function (l) { return dadosArea().some(function (x) { return x.c === l.k; }); }); }
   /* dentro de 1 Néfi não é preciso repetir "1 Néfi": basta o capítulo */
@@ -469,7 +469,7 @@
   function pintaMor() {
     if (!fixos) return;
     Array.prototype.forEach.call(document.querySelectorAll('.m-lin'), function (b) { if (b._meta) b._meta(); }); fixos.textContent = '';
-    var p = proximoMor(), b = bot('btn m-cont', null, function () { abrirItem(p.it, dadosArea().filter(function (x) { return x.g === p.it.g; })); });
+    var p = proximoMor(), b = bot('btn m-cont', null, function () { if (p.inicio && !p.meio) { verLivro(p.it.c); return; } abrirItem(p.it, dadosArea().filter(function (x) { return x.g === p.it.g; })); });
     b.appendChild(el('span', 'm-cont-a', p.meio ? T('Continuar') : p.inicio ? T('Começar por 1 Néfi') : T('Próximo episódio'))); if (!p.inicio || p.meio) b.appendChild(el('span', 'm-cont-t', p.it.t)); fixos.appendChild(b);
     var minha = S.lista_minha.map(achar).filter(Boolean); if (minha.length) fixos.appendChild(grupoMor(T('Minha lista'), minha));
     Object.keys(mor.tabs).forEach(function (k) { var e = eps().filter(function (x) { return x.c === k; }), ok = e.length && e.every(visto); mor.tabs[k].classList.toggle('lido', !!ok); mor.tabs[k].setAttribute('aria-label', (livroDe(k) || {}).n + (ok ? T(', já assistido') : '')); });
@@ -491,54 +491,55 @@
     b.appendChild(el('span', null, rotulo)); b.insertAdjacentHTML('beforeend', ICO.desce); b.setAttribute('aria-expanded', 'false'); cx.hidden = true; g.appendChild(b); g.appendChild(cx); return g;
   }
   function renderMor() {
-    var todos = dadosArea(), todosEp = eps(); catEl.textContent = ''; catEl.scrollTop = 0; urgentes = 0; fixos = null; mor.secs = []; mor.tabs = {}; mor.k = null;
-    var c = el('header', 'm-capa'), foto = el('div', 'm-foto'), im = img(CAPA_MOR, [640, 800, 1200], '(min-width: 1000px) 60vw, 100vw'); im.loading = 'eager'; im.setAttribute('fetchpriority', 'high'); foto.appendChild(im); c.appendChild(foto);
+    catEl.textContent = ''; catEl.scrollTop = 0; urgentes = 0; fixos = null; mor.tabs = {};
+    var c = mor.capa = el('header', 'm-capa'), foto = el('div', 'm-foto'), im = img(CAPA_MOR, [640, 800, 1200], '(min-width: 1000px) 60vw, 100vw'); im.loading = 'eager'; im.setAttribute('fetchpriority', 'high'); foto.appendChild(im); c.appendChild(foto);
     var tx = el('div', 'm-capa-t'); tx.appendChild(el('h2', null, T('O Livro de Mórmon'))); tx.appendChild(el('p', 'm-outro', T('Outro Testamento de Jesus Cristo')));
     fixos = el('div', 'm-fixos'); tx.appendChild(fixos); c.appendChild(tx); catEl.appendChild(c);
-    var nav = el('nav', 'm-indice'), tr = el('div', 'm-indice-in'); nav.setAttribute('aria-label', T('Livros')); nav.appendChild(tr); catEl.appendChild(nav); mor.nav = nav; mor.trilho = tr;
-    livrosMor().forEach(function (l) {
-      var its = todos.filter(function (x) { return x.c === l.k; }), s = el('section', 'm-liv'), ab = el('header', 'm-abre'), f = el('div', 'm-foto'), t = el('div', 'm-abre-t'), h = el('h2', null, l.n); s._k = l.k;
-      f.appendChild(img(l.h, [640, 800, 1200], '(min-width: 1000px) 50vw, 100vw')); ab.appendChild(f); h.tabIndex = -1; t.appendChild(h);
-      if (l.k !== 'ori') t.appendChild(el('p', 'm-data', l.q));
-      if (l.v) { var q = el('blockquote', 'm-verso'); q.appendChild(el('p', null, '“' + l.v + '”')); q.appendChild(el('cite', null, l.r)); t.appendChild(q); }
-      ab.appendChild(t); s.appendChild(ab);
-      var corpo = el('div', 'm-eps'), gs = [], por = {};
-      its.forEach(function (x) { if (x.i === 2) return; if (!por[x.g]) { por[x.g] = []; gs.push(x.g); } por[x.g].push(x); });
-      gs.forEach(function (g) {
-        var v = por[g], e = el('section', 'm-ep');
-        if (v[0].i === 1) { e.appendChild(linhaMor(v[0], todosEp)); if (v.length > 1) e.appendChild(filaMor(v.slice(1))); }
-        else if (g === 'hist') { e.className = 'm-ep m-solto'; e.appendChild(filaMor(v)); }
-        else { e.className = 'm-ep m-solto'; e.appendChild(grupoMor(g === 'prof' ? T('Mensagens') : g === 'vida' ? T('O livro na vida das pessoas') : T('Trailers e bastidores'), v)); }
-        corpo.appendChild(e);
-      });
-      var longa = its.filter(function (x) { return x.i === 2; })[0]; if (longa) { var sl = el('section', 'm-ep'); sl.appendChild(linhaMor(longa, [longa], T('Filme completo'))); corpo.insertBefore(sl, corpo.firstChild); }
-      s.appendChild(corpo); catEl.appendChild(s); mor.secs.push(s);
-      var b = bot('m-aba', l.n, function () { irLivro(l.k, true); }); mor.tabs[l.k] = b; tr.appendChild(b);
-    });
-    montaFixos(); marcaAba();
+    var nav = el('nav', 'm-indice'), tr = el('div', 'm-indice-in'); nav.setAttribute('aria-label', T('Livros')); nav.appendChild(tr); catEl.appendChild(nav); mor.trilho = tr;
+    livrosMor().forEach(function (l) { var b = bot('m-aba', l.n, function () { verLivro(l.k); }); mor.tabs[l.k] = b; tr.appendChild(b); });
+    mor.corpo = el('div', 'm-corpo'); catEl.appendChild(mor.corpo); montaFixos(); mostraMor(mor.k || '');
   }
-  function secDe(k) { return mor.secs.filter(function (s) { return s._k === k; })[0]; }
-  function irLivro(k, focar) { var s = secDe(k); if (!s) return; var y = s.offsetTop - mor.nav.offsetHeight + 1; catEl.scrollTo({ top: y, behavior: Math.abs(y - catEl.scrollTop) > 2500 ? 'auto' : rolagem() }); if (focar) foco(s.querySelector('h2'));
-    /* as fileiras de cima acabam de montar logo depois do salto: acerta o ponto, se a pessoa não rolou */
-    clearTimeout(mor.ta); mor.ta = setTimeout(function () { var z = s.offsetTop - mor.nav.offsetHeight + 1; if (z !== catEl.scrollTop && Math.abs(z - catEl.scrollTop) < 60 && !S.feedAberto && !S.detAberto) catEl.scrollTop = z; }, 700); }
-  /* a rolagem acende a aba do livro e atualiza as teclas de baixo */
-  function marcaAba() {
-    if (S.area !== 'mormon' || !mor.nav || !mor.secs.length || catEl.hidden) return;
-    document.body.classList.toggle('m-rolou', catEl.scrollTop > mor.nav.offsetTop - 60 && catEl.scrollTop > 120);
-    var y = catEl.scrollTop + mor.nav.offsetHeight + 80, k = ''; mor.secs.forEach(function (s) { if (s.offsetTop <= y) k = s._k; }); if (k === mor.k) return; mor.k = k;
+  function verLivro(k) {
+    if (!livroDe(k)) return;
+    if (!mor.k) abreCamada($('mor-camada-2'), function () { if (S.area === 'mormon') mostraMor(''); });
+    mostraMor(k); foco(mor.corpo.querySelector('h2'));
+  }
+  /* k vazio = capa */
+  function mostraMor(k) {
+    mor.k = k; mor.capa.hidden = !!k; mor.corpo.textContent = ''; document.body.classList.toggle('m-rolou', !!k);
+    if (k) montaLivro(livroDe(k)); catEl.scrollTop = 0;
     Object.keys(mor.tabs).forEach(function (x) { if (x === k) mor.tabs[x].setAttribute('aria-current', 'true'); else mor.tabs[x].removeAttribute('aria-current'); });
-    var b = mor.tabs[k], t = mor.trilho; if (b) t.scrollTo({ left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2, behavior: rolagem() }); else t.scrollLeft = 0;
-    var ls = livrosMor(), i = ls.indexOf(livroDe(k)), tc = $('mor-teclas'); tc.hidden = !k; if (!k) return;
-    tecla($('mt-ante'), ls[i - 1], T('Livro anterior: ')); tecla($('mt-prox'), ls[i + 1], T('Próximo livro: '));
+    var b = mor.tabs[k], t = mor.trilho; t.scrollLeft = b ? b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2 : 0;
+    var ls = livrosMor(), i = ls.indexOf(livroDe(k)); $('mor-teclas').hidden = !k; if (k) { tecla($('mt-ante'), ls[i - 1], T('Livro anterior: ')); tecla($('mt-prox'), ls[i + 1], T('Próximo livro: ')); }
+  }
+  function montaLivro(l) {
+    var its = dadosArea().filter(function (x) { return x.c === l.k; }), todosEp = eps(), s = el('section', 'm-liv'), ab = el('header', 'm-abre'), f = el('div', 'm-foto'), t = el('div', 'm-abre-t'), h = el('h2', null, l.n), im = img(l.h, [640, 800, 1200], '(min-width: 1000px) 50vw, 100vw');
+    im.loading = 'eager'; f.appendChild(im); ab.appendChild(f); h.tabIndex = -1; t.appendChild(h);
+    if (l.k !== 'ori') t.appendChild(el('p', 'm-data', l.q));
+    if (l.v) { var q = el('blockquote', 'm-verso'); q.appendChild(el('p', null, '“' + l.v + '”')); q.appendChild(el('cite', null, l.r)); t.appendChild(q); }
+    ab.appendChild(t); s.appendChild(ab);
+    var corpo = el('div', 'm-eps'), gs = [], por = {};
+    its.forEach(function (x) { if (x.i === 2) return; if (!por[x.g]) { por[x.g] = []; gs.push(x.g); } por[x.g].push(x); });
+    gs.forEach(function (g) {
+      var v = por[g], e = el('section', 'm-ep');
+      if (v[0].i === 1) { e.appendChild(linhaMor(v[0], todosEp)); if (v.length > 1) e.appendChild(filaMor(v.slice(1))); }
+      else if (g === 'hist') { e.className = 'm-ep m-solto'; e.appendChild(filaMor(v)); }
+      else { e.className = 'm-ep m-solto'; e.appendChild(grupoMor(g === 'prof' ? T('Mensagens') : g === 'vida' ? T('O livro na vida das pessoas') : T('Trailers e bastidores'), v)); }
+      corpo.appendChild(e);
+    });
+    var longa = its.filter(function (x) { return x.i === 2; })[0]; if (longa) { var sl = el('section', 'm-ep'); sl.appendChild(linhaMor(longa, [longa], T('Filme completo'))); corpo.insertBefore(sl, corpo.firstChild); }
+    s.appendChild(corpo);
+    /* fim do livro: aqui a página acaba; seguir é uma escolha */
+    var ls = livrosMor(), p = ls[ls.indexOf(l) + 1], fim = bot('m-fim', null, function () { if (p) verLivro(p.k); else fechaCamada(); });
+    fim.appendChild(el('span', 'm-fim-a', p ? T('Próximo livro') : T('Fim'))); fim.appendChild(el('span', 'm-fim-n', p ? p.n : T('Voltar à capa'))); fim.insertAdjacentHTML('beforeend', p ? ICO.prox : ICO.sobe); s.appendChild(fim);
+    mor.corpo.appendChild(s);
   }
   function tecla(b, l, rot) { b.style.visibility = l ? '' : 'hidden'; b._k = l ? l.k : ''; if (l) { b.querySelector('span').textContent = l.n; b.setAttribute('aria-label', rot + l.n); } }
-  $('mt-ante').addEventListener('click', function () { irLivro(this._k); }); $('mt-prox').addEventListener('click', function () { irLivro(this._k); });
-  $('mt-topo').addEventListener('click', function () { catEl.scrollTo({ top: 0, behavior: catEl.scrollTop > 2500 ? 'auto' : rolagem() }); });
-  catEl.addEventListener('scroll', function () { if (S.area === 'mormon' && !mor.raf) mor.raf = requestAnimationFrame(function () { mor.raf = 0; marcaAba(); }); }, { passive: true });
+  $('mt-ante').addEventListener('click', function () { verLivro(this._k); }); $('mt-prox').addEventListener('click', function () { verLivro(this._k); }); $('mt-topo').addEventListener('click', fechaCamada);
   /* no computador, as setas do teclado também trocam de livro */
   document.addEventListener('keydown', function (e) {
     if (S.area !== 'mormon' || !mor.k || S.feedAberto || S.detAberto || filtrando() || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    var k = e.key === 'ArrowRight' ? $('mt-prox')._k : e.key === 'ArrowLeft' ? $('mt-ante')._k : ''; if (k) { e.preventDefault(); irLivro(k); }
+    var k = e.key === 'ArrowRight' ? $('mt-prox')._k : e.key === 'ArrowLeft' ? $('mt-ante')._k : ''; if (k) { e.preventDefault(); verLivro(k); }
   });
   /* a busca fica guardada na lupa */
   function lupa(on) { document.body.classList.toggle('m-lupa', on); $('mor-lupa').setAttribute('aria-expanded', on ? 'true' : 'false'); $('mor-lupa').innerHTML = on ? ICO.fecha : ICO.lupa; $('mor-lupa').setAttribute('aria-label', on ? T('Fechar a busca') : T('Buscar')); if (!on && filtrando()) $('b-limpa').click(); }
@@ -913,7 +914,7 @@
     });
   }
   /* o Guia pinta a faixa da barra de status com a cor do menu da área */
-  function avisaCor() { if (!EMB) return; try { parent.postMessage({ acervoCor: S.area === 'mormon' ? '#0E1A38' : S.area === 'primaria' ? '#FFD747' : S.area === 'jovens' ? '#0E4F73' : '#0C557B' }, location.origin); } catch (e) {} }
+  function avisaCor() { if (!EMB) return; try { parent.postMessage({ acervoCor: S.area === 'mormon' ? '#1B2962' : S.area === 'primaria' ? '#FFD747' : S.area === 'jovens' ? '#0E4F73' : '#0C557B' }, location.origin); } catch (e) {} }
   $('a-geral').addEventListener('click', function () { if (S.area !== 'geral') trocarArea('geral'); }); $('a-jov').addEventListener('click', function () { if (S.area !== 'jovens') trocarArea('jovens'); }); $('a-prim').addEventListener('click', function () { if (S.area !== 'primaria') trocarArea('primaria'); });
   function aba(c) { if (S.area === 'conferencia') { S.cat = c; trocarArea('geral'); } else if (S.cat !== c) setCat(c); }
   $('m-cat').addEventListener('click', function () { aba(T('curtos')); }); $('m-des').addEventListener('click', function () { aba(T('longos')); });
@@ -937,7 +938,7 @@
   });
   function abreLink() {
     if (S.area !== a0 || S.feedAberto || S.detAberto) return;
-    var it = achar(vid); if (it && S.area === 'mormon') irLivro(it.c);
+    var it = achar(vid); if (it && S.area === 'mormon') verLivro(it.c);
     /* link de um vídeo que a Igreja só tem em português: abre em português mesmo */
     if (!it && ES && !/[?&]l=/.test(location.search)) { location.replace(location.pathname + location.search + '&l=pt'); return; }
     if (!it) { $('b-conta').textContent = T('O vídeo deste link não está mais no acervo. Veja outros abaixo.'); return; }
