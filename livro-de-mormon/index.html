@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prévia: O Livro de Mórmon</title>
+<meta name="description" content="Prévia da seção do Livro de Mórmon.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1A38">
+<link rel="icon" type="image/png" href="/livro-de-mormon/icone.png">
+<link rel="apple-touch-icon" href="/livro-de-mormon/icone.png">
+<link rel="preconnect" href="https://binary-lookup.churchofjesuschrist.org">
+<link rel="preconnect" href="https://www.churchofjesuschrist.org">
+<link rel="stylesheet" href="/livro-de-mormon/styles.css">
+<script src="/livro-de-mormon/cedo.js"></script>
+<script src="/livro-de-mormon/app.js" defer></script>
+</head>
+<body class="mor">
+<a class="skip" href="#catalogo">Ir para os vídeos</a>
+<header class="top">
+  <h1 class="so-leitor">Vídeos do Membro</h1>
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="Vídeos do Membro, início"><img src="/livro-de-mormon/logo-selo-p.webp" width="36" height="36" alt="" decoding="async"><span>Vídeos do Membro</span></a>
+    <a class="ir-guia" href="../#videos">&larr; Guia do Membro</a>
+  </div>
+  <button type="button" class="mor-volta" id="mor-volta">&larr; Vídeos</button>
+  <p class="mor-nome" id="mor-nome" aria-hidden="true">O Livro de Mórmon</p>
+  <button type="button" class="sair" id="sair">&larr; Guia</button>
+  <nav class="areas" aria-label="Áreas">
+    <button type="button" class="area" id="a-geral" aria-pressed="true">Geral</button>
+    <button type="button" class="area" id="a-jov" aria-pressed="false">Jovens</button>
+    <button type="button" class="area" id="a-prim" aria-pressed="false">Primária</button>
+  </nav>
+</header>
+<nav class="modos" aria-label="Tipo de vídeo">
+  <button type="button" class="modo" id="m-cat" aria-pressed="true"><span class="mv">Vídeos </span>curtos<small>até 5 min</small></button>
+  <button type="button" class="modo" id="m-des" aria-pressed="false"><span class="mv">Vídeos </span>longos<small>mais de 5 min</small></button>
+  <button type="button" class="modo" id="m-conf" aria-pressed="false">Conferência<small>por sessão</small></button>
+</nav>
+<form class="busca" id="b-form" role="search">
+  <label class="so-leitor" for="b-q">Buscar vídeos por título ou tema</label>
+  <input type="search" id="b-q" maxlength="60" placeholder="Buscar vídeos" autocomplete="off" enterkeyhint="search">
+  <button type="button" class="b-bt" id="b-limpa" hidden>Limpar</button>
+  <button type="button" class="b-bt" id="b-filtro" aria-pressed="false" aria-haspopup="dialog">Filtros</button>
+</form>
+<p class="b-conta" id="b-conta" role="status" aria-live="polite"></p>
+<main id="catalogo" class="catalogo" tabindex="-1"></main>
+<section id="resultado" class="catalogo resultado" aria-label="Resultado da busca" hidden></section>
+
+<section class="tela" id="tela" hidden role="dialog" aria-modal="true" aria-label="Vídeos em tela cheia">
+  <div class="tela-barra"><button type="button" class="tbt" id="t-voltar">&larr; Voltar</button></div>
+  <div class="feed" id="feed" tabindex="-1"></div>
+</section>
+
+<section class="detalhe" id="detalhe" hidden role="dialog" aria-modal="true" aria-labelledby="d-titulo">
+  <div class="det-topo"><button type="button" class="voltar" id="d-voltar">&larr; Voltar</button></div>
+  <div class="det-corpo" id="d-corpo">
+    <div class="det-player" id="d-player">
+      <div class="erro"><strong>Este vídeo não abriu.</strong><span>Ele pode estar fora do ar ou a internet falhou.</span><div class="erro-bts"><button type="button" class="btn btn-claro" id="d-outro">Ver outro vídeo</button><button type="button" class="btn btn-borda" id="d-tenta">Tentar de novo</button><button type="button" class="btn btn-borda" id="d-prob2">Avisar problema</button></div></div>
+    </div>
+    <div class="det-fim" id="d-fim" hidden><div class="d-conta" id="d-conta" hidden><p id="d-conta-t" role="timer" aria-live="off"></p><button type="button" class="btn btn-claro" id="d-conta-p">Parar</button></div><button type="button" class="btn btn-claro" id="d-prox"></button><button type="button" class="btn btn-borda" id="d-dnovo">Ver de novo</button></div>
+    <div class="det-info">
+      <span class="tag" id="d-tag"></span>
+      <h2 id="d-titulo"></h2>
+      <p class="d-orador" id="d-orador" hidden></p>
+      <button type="button" class="lk-bt" id="d-ora" hidden></button>
+      <div class="det-ajuste">
+        <label for="d-vel">Velocidade</label>
+        <select id="d-vel"><option value="0.75">0,75x</option><option value="1" selected>Normal</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option></select>
+        <button type="button" class="b-bt" id="d-leg" aria-pressed="false" hidden>Legenda desligada</button>
+        <button type="button" class="b-bt" id="d-visto" aria-pressed="false" hidden>Marcar como assistido</button>
+        <label class="d-seq" id="d-seq-l" hidden><input type="checkbox" id="d-seq"><span>Tocar em sequência</span></label>
+      </div>
+      <div class="acoes">
+        <button type="button" class="btn" id="d-comp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.080c-.760 0-1.440.300-1.960.770L8.910 12.700c.050-.230.090-.460.090-.700s-.040-.470-.090-.700l7.050-4.110c.540.500 1.250.810 2.040.810 1.660 0 3-1.340 3-3s-1.340-3-3-3-3 1.340-3 3c0 .240.040.470.090.700L8.040 9.810C7.500 9.310 6.790 9 6 9c-1.660 0-3 1.340-3 3s1.340 3 3 3c.790 0 1.500-.310 2.040-.810l7.120 4.160c-.050.210-.080.430-.080.650 0 1.610 1.310 2.920 2.920 2.920s2.920-1.310 2.920-2.920-1.310-2.920-2.920-2.920z"/></svg>Compartilhar</button>
+        <button type="button" class="btn curtir" id="d-cur" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.350l-1.450-1.320C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540L12 21.350z"/></svg><span>Minha lista</span></button>
+        <button type="button" class="btn" id="d-tv">Modo TV</button>
+      </div>
+      <p class="desc" id="d-desc"></p>
+      <a class="oficial" id="d-oficial" target="_blank" rel="noopener">Ver no site oficial da Igreja</a>
+      <button type="button" class="lk-bt" id="d-prob">Avisar problema no vídeo</button>
+    </div>
+    <div class="det-mais"><h3 id="d-mais-t"></h3><div class="fila" id="d-mais"></div></div>
+  </div>
+</section>
+
+<div id="mor-camada" hidden></div>
+
+<div class="dica" id="dica" role="status" aria-live="polite" hidden>Deslize para cima para ver o próximo</div>
+
+<div class="folha" id="filtros" hidden role="dialog" aria-modal="true" aria-labelledby="fi-t">
+  <div class="folha-in">
+    <h2 id="fi-t">Filtrar vídeos</h2>
+    <p class="folha-r" id="fi-d">Duração</p>
+    <div class="ops" id="f-dur" role="group" aria-labelledby="fi-d"><button type="button" value="" aria-pressed="true">Todas</button><button type="button" value="a" aria-pressed="false">Até 2 min</button><button type="button" value="b" aria-pressed="false">2 a 5 min</button><button type="button" value="c" aria-pressed="false">5 a 15 min</button><button type="button" value="d" aria-pressed="false">Mais de 15</button></div>
+    <label class="folha-r" for="f-tema" id="f-tema-l">Tema</label>
+    <select id="f-tema"></select>
+    <label class="folha-ck"><input type="checkbox" id="f-novos"><span>Só novidades (últimos 60 dias)</span></label>
+    <label class="folha-ck"><input type="checkbox" id="f-leg"><span>Só com legenda em português</span></label>
+    <button type="button" class="btn" id="f-ver">Ver vídeos</button>
+    <button type="button" class="btn btn-fraco" data-fecha>Fechar</button>
+  </div>
+</div>
+
+<div class="folha" id="oradores" hidden role="dialog" aria-modal="true" aria-labelledby="or-t">
+  <div class="folha-in or-in">
+    <h2 id="or-t" tabindex="-1">Escolher o orador</h2>
+    <label class="so-leitor" for="or-q">Procurar pelo nome</label>
+    <input type="search" id="or-q" class="or-q" maxlength="40" placeholder="Procurar pelo nome" autocomplete="off">
+    <p class="or-n" id="or-n" role="status" aria-live="polite"></p>
+    <ul class="or-lista" id="or-lista"></ul>
+    <button type="button" class="btn btn-fraco" data-fecha>Fechar</button>
+  </div>
+</div>
+
+<div class="folha" id="mais" hidden role="dialog" aria-modal="true" aria-labelledby="m-t">
+  <div class="folha-in">
+    <h2 id="m-t"></h2>
+    <button type="button" class="btn" id="m-tv">Modo TV (tela deitada)</button>
+    <a class="btn btn-oficial" id="m-of" target="_blank" rel="noopener">Ver no site oficial da Igreja</a>
+    <button type="button" class="btn btn-oficial" id="m-prob">Avisar problema no vídeo</button>
+    <button type="button" class="btn btn-fraco" data-fecha>Fechar</button>
+  </div>
+</div>
+
+<div class="folha" id="problema" hidden role="dialog" aria-modal="true" aria-labelledby="p-t">
+  <div class="folha-in">
+    <h2 id="p-t">Avisar problema</h2>
+    <p class="folha-v" id="p-v"></p>
+    <div class="ops ops-1" id="p-ops"><button type="button" value="nao_abre">O vídeo não abre</button><button type="button" value="som">Está sem som</button><button type="button" value="legenda">Problema na legenda</button><button type="button" value="errado">Não é o vídeo do título</button><button type="button" value="outro">Outro problema</button></div>
+    <p class="folha-v" id="p-ok" hidden>Aviso recebido. Obrigado por ajudar!</p>
+    <p class="folha-v" id="p-erro" role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn-fraco" id="p-fecha" data-fecha>Fechar</button>
+  </div>
+</div>
+
+<div class="folha" id="quem" hidden role="dialog" aria-modal="true" aria-labelledby="q-t">
+  <form class="folha-in" id="q-form">
+    <h2 id="q-t" tabindex="-1">Quem está compartilhando?</h2>
+    <label class="folha-r" for="q-nome">Seu nome (opcional)</label>
+    <input type="text" id="q-nome" class="or-q" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="go">
+    <p class="folha-v">Seu nome, o vídeo, o dia e a hora aparecem só para o administrador do Guia, por até 6 meses. Ao continuar com o nome, você concorda. <a href="/privacidade" target="_blank" rel="noopener">Ver a política</a></p>
+    <button type="submit" class="btn">Continuar</button>
+    <button type="button" class="btn btn-fraco" id="q-pula">Pular</button>
+  </form>
+</div>
+
+<div class="folha" id="folha" hidden role="dialog" aria-modal="true" aria-labelledby="folha-t">
+  <div class="folha-in">
+    <h2 id="folha-t">Compartilhar</h2>
+    <p class="folha-v" id="folha-v"></p>
+    <a class="btn btn-wpp" id="f-wpp" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button type="button" class="btn" id="f-copiar">Copiar o link</button>
+    <a class="btn btn-oficial" id="f-oficial" target="_blank" rel="noopener">Ver no site oficial da Igreja</a>
+    <button type="button" class="btn btn-fraco" data-fecha>Fechar</button>
+  </div>
+</div>
+
+</body>
+</html>
