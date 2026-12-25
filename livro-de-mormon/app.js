@@ -524,7 +524,7 @@
       var v = por[g], e = el('section', 'm-ep');
       if (v[0].i === 1) { e.appendChild(linhaMor(v[0], todosEp)); if (v.length > 1) e.appendChild(filaMor(v.slice(1))); }
       else if (g === 'hist') { e.className = 'm-ep m-solto'; e.appendChild(filaMor(v)); }
-      else { e.className = 'm-ep m-solto'; e.appendChild(grupoMor(g === 'prof' ? T('Mensagens') : g === 'vida' ? T('O livro na vida das pessoas') : T('Trailers e bastidores'), v)); }
+      else { e.className = 'm-ep m-solto'; e.appendChild(el('h3', 'm-solto-h', g === 'prof' ? T('Mensagens') : g === 'vida' ? T('O livro na vida das pessoas') : T('Trailers e bastidores'))); e.appendChild(filaMor(v)); }
       corpo.appendChild(e);
     });
     var longa = its.filter(function (x) { return x.i === 2; })[0]; if (longa) { var sl = el('section', 'm-ep'); sl.appendChild(linhaMor(longa, [longa], T('Filme completo'))); corpo.insertBefore(sl, corpo.firstChild); }

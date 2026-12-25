@@ -620,7 +620,7 @@ html.trad body{visibility:hidden}
 @font-face { font-family: "Pagella"; src: url(fontes/pagella-regular.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url(fontes/marcellus-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 :root {
-  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=6); --m-couro-l: url(couro-leitura.webp?n=6); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
+  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=7); --m-couro-l: url(couro-leitura.webp?n=7); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
   --m-gravado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36'%3E%3Cpath d='M0 1h12M0 19h12M1.500 16V4.500h3v3h3v3h3V16zM6 22.500l4.500 5.500L6 33.500 1.500 28z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
   --m-gravado-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M1 0v12M19 0v12M16 10.500H4.500v-3h3v-3h3v-3H16zM22.500 6L28 1.500 33.500 6 28 10.500z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
 }
@@ -810,3 +810,43 @@ body.mor:not(.m-rolou) .catalogo:not(.resultado) { background: #1B2962 var(--m-c
 .m-entra-n { font-size: 1.45rem; }
 .m-l-s { text-wrap: balance; }
 @media (min-width: 1000px) and (hover: hover) and (pointer: fine) { body.mor > .top:not(#_), body.mor > .busca:not(#_) { background: #1B2962 var(--m-couro) 0 0 / 290px 290px; } }
+
+/* ---------- ritmo: um só jeito de espaçar (múltiplos de 8) ----------
+   20 na lateral · 8 da imagem ao texto · 16 do episódio às cenas · 56 de um episódio ao outro */
+.m-capa-t { padding: 32px 20px 40px; }
+.m-capa h2, .m-l-t { letter-spacing: .015em; line-height: 1.1; }
+.m-outro { margin-top: 16px; letter-spacing: .04em; line-height: 1.45; }
+.m-l-s { letter-spacing: .04em; line-height: 1.5; } .m-l-q { gap: 28px; }
+.m-fixos { margin-top: 32px; }
+.m-indice-in { gap: 6px; padding: 8px 20px 0; } .m-aba { padding: 0 16px; letter-spacing: .01em; }
+.m-abre-t { padding: 40px 28px 0; }
+.m-abre h2 { letter-spacing: .02em; line-height: 1.05; }
+.m-data { margin-top: 12px; line-height: 1.5; }
+.m-verso { margin-top: 28px; } .m-verso p { line-height: 1.5; letter-spacing: .005em; } .m-verso cite { margin-top: 12px; line-height: 1.5; }
+.m-eps { padding: 48px 0 64px; }
+.m-ep { padding-top: 0; } .m-ep + .m-ep, .m-solto + .m-solto { margin-top: 56px; padding-top: 0; }
+.m-lin { grid-template-columns: 44% minmax(0, 1fr); gap: 16px; padding: 0 20px; }
+.m-lin-t { gap: 10px; } .m-tit { line-height: 1.32; letter-spacing: .005em; } .m-meta { line-height: 1.5; }
+body.mor .m-cenas, html.emb body.mor .m-cenas { margin-top: 20px; gap: 16px; padding: 2px 20px 0; scroll-padding: 0 20px; min-height: calc(min(42vw, 176px) * .5625 + 5.6rem); }
+body.mor .m-cenas .mini, html.emb body.mor .m-cenas .mini { width: min(42vw, 176px); }
+body.mor .mini .nome, html.emb body.mor .mini .nome { margin-top: 10px; line-height: 1.42; letter-spacing: .003em; }
+.m-solto-h { margin: 0; padding: 0 20px; font-family: "Marcellus", Georgia, serif; font-weight: 400; font-size: 1.5rem; line-height: 1.3; letter-spacing: .01em; color: var(--m-ouro); text-align: center; }
+.m-solto .m-cenas { text-align: left; }
+.m-fim { gap: 8px; padding: 40px 64px 44px; } .m-fim-a { line-height: 1.5; } .m-fim-n { letter-spacing: .02em; line-height: 1.2; }
+.m-achados { padding: 8px 0 40px; } .m-achados .m-lin { padding: 16px 20px; }
+body.mor .det-info { padding: 28px 20px 32px; } body.mor .det-info .tag { margin-bottom: 8px; } body.mor .det-info h2 { line-height: 1.28; letter-spacing: .005em; }
+body.mor .det-info .desc { margin-top: 16px; line-height: 1.6; }
+.d-passos { margin-top: 32px; gap: 12px; } .d-passos button { padding: 14px 16px; line-height: 1.4; } .d-segue-x { gap: 4px; }
+body.mor .det-info .acoes { padding-top: 12px; gap: 12px; } body.mor .d-op:not([hidden]) { margin-top: 12px; } body.mor .det-ajuste { padding: 8px 0 16px; gap: 16px; }
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .m-capa-t, .m-abre-t { padding: 0 0 0 56px; }
+  .m-eps { padding: 72px 0 80px; } .m-ep + .m-ep, .m-solto + .m-solto { margin-top: 80px; }
+  .m-lin { grid-template-columns: 320px minmax(0, 1fr); gap: 32px; padding: 0 24px; }
+  body.mor .m-cenas, html.emb body.mor .m-cenas { margin-top: 28px; gap: 20px; padding: 2px 24px 0; scroll-padding: 0 24px; min-height: calc(212px * .5625 + 5.6rem); } body.mor .m-cenas .mini, html.emb body.mor .m-cenas .mini { width: 212px; }
+  .m-solto-h { padding: 0 24px; font-size: 1.8rem; text-align: left; } .m-fim { padding: 56px 64px 60px; }
+}
+/* a fileira tem a altura do que há nela: a distância até o próximo episódio é sempre a mesma */
+body.mor .m-cenas, html.emb body.mor .m-cenas { min-height: 0; padding-bottom: 0; margin-bottom: 0; align-items: flex-start; }
+@media (max-width: 379px) { .m-lin { grid-template-columns: 42% minmax(0, 1fr); gap: 14px; } .m-meta { font-size: .8rem; } }
+/* enquanto a fileira não carregou, o lugar dela fica guardado (a página não pula) */
+body.mor .m-cenas:not(:has(.mini)), html.emb body.mor .m-cenas:not(:has(.mini)) { min-height: calc(min(42vw, 176px) * .5625 + 5rem); }
