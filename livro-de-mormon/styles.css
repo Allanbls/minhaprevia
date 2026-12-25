@@ -620,7 +620,7 @@ html.trad body{visibility:hidden}
 @font-face { font-family: "Pagella"; src: url(fontes/pagella-regular.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url(fontes/marcellus-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 :root {
-  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=7); --m-couro-l: url(couro-leitura.webp?n=7); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
+  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=8); --m-couro-l: url(couro-leitura.webp?n=8); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
   --m-gravado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36'%3E%3Cpath d='M0 1h12M0 19h12M1.500 16V4.500h3v3h3v3h3V16zM6 22.500l4.500 5.500L6 33.500 1.500 28z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
   --m-gravado-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M1 0v12M19 0v12M16 10.500H4.500v-3h3v-3h3v-3H16zM22.500 6L28 1.500 33.500 6 28 10.500z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
 }
@@ -850,3 +850,34 @@ body.mor .m-cenas, html.emb body.mor .m-cenas { min-height: 0; padding-bottom: 0
 @media (max-width: 379px) { .m-lin { grid-template-columns: 42% minmax(0, 1fr); gap: 14px; } .m-meta { font-size: .8rem; } }
 /* enquanto a fileira não carregou, o lugar dela fica guardado (a página não pula) */
 body.mor .m-cenas:not(:has(.mini)), html.emb body.mor .m-cenas:not(:has(.mini)) { min-height: calc(min(42vw, 176px) * .5625 + 5rem); }
+
+/* ---------- v8 ---------- */
+/* capa: os doze livros à vista, sem precisar deslizar */
+body.mor:not(.m-rolou) .m-indice { position: static; margin-top: 0; border-bottom: 0; background: none; }
+body.mor:not(.m-rolou) .m-indice-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 20px 40px; overflow: visible; }
+body.mor:not(.m-rolou) .m-aba { min-height: 52px; padding: 0 4px; border-radius: 6px; }
+@media (max-width: 999px) { .m-capa .m-foto { height: min(78vw, 36vh); } .m-capa-t { padding: 28px 20px 24px; } .m-fixos { margin-top: 24px; } }
+/* ler o capítulo */
+.d-ler { display: none; }
+body.mor .d-ler:not([hidden]) { order: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-top: 24px; padding: 10px 16px; border: 1.5px solid var(--m-ouro); border-radius: 6px; color: var(--m-ouro); font-weight: 700; text-decoration: none; }
+.d-ler svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+body.mor .d-passos { margin-top: 12px; }
+.mor-teclas.sem-prox .m-prox, .mor-teclas.sem-capa .m-meio { visibility: hidden !important; }
+/* origem: por onde começar */
+.m-destaque .m-lin { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.m-destaque .m-lin-t { align-items: center; text-align: center; } .m-destaque .m-tit { font-size: 1.5rem; }
+.m-destaque .m-cenas { margin-top: 32px; }
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .m-capa { grid-template-columns: 58% minmax(0, 1fr); max-width: 1440px; padding: 0; }
+  .m-capa .m-foto { height: max(380px, calc(100vh - 236px)); } .m-capa-t { padding: 0 56px; }
+  .m-capa h2 { font-size: clamp(3rem, 4.6vw, 4.6rem); } .m-outro { font-size: 1.2rem; }
+  body.mor:not(.m-rolou) .m-indice { margin-top: 0; }
+  body.mor:not(.m-rolou) .m-indice-in { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 1200px; gap: 12px; padding: 28px 24px 32px; }
+  .m-destaque .m-lin { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 40px; } .m-destaque .m-lin-t { align-items: flex-start; text-align: left; } .m-destaque .m-tit { font-size: 2rem; }
+}
+@media (max-width: 999px) {
+  body.mor:not(.m-rolou) .m-indice-in { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; padding: 0 20px 32px; }
+  body.mor:not(.m-rolou) .m-aba { min-height: 48px; padding: 0; font-size: 1rem; letter-spacing: 0; }
+  .m-capa .m-foto { height: min(78vw, 35vh); }
+  body.mor .det-fim { padding: 16px 20px 0; gap: 12px; }
+}
