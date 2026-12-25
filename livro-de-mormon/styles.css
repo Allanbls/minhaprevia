@@ -620,7 +620,7 @@ html.trad body{visibility:hidden}
 @font-face { font-family: "Pagella"; src: url(fontes/pagella-regular.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url(fontes/marcellus-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 :root {
-  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=9); --m-couro-l: url(couro-leitura.webp?n=9); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
+  --m-capa: #131E4C; --m-pag: #26377A; --m-couro: url(couro.webp?n=10); --m-couro-l: url(couro-leitura.webp?n=10); --m-ouro: #EADAB0; --m-ouro-2: #C4B182; --m-texto: #F6EFDC; --m-suave: #C9CFDF;
   --m-gravado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='36'%3E%3Cpath d='M0 1h12M0 19h12M1.500 16V4.500h3v3h3v3h3V16zM6 22.500l4.500 5.500L6 33.500 1.500 28z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
   --m-gravado-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='12'%3E%3Cpath d='M1 0v12M19 0v12M16 10.500H4.500v-3h3v-3h3v-3H16zM22.500 6L28 1.500 33.500 6 28 10.500z' fill='none' stroke='%23EADAB0' stroke-width='1.200'/%3E%3C/svg%3E");
 }
@@ -896,3 +896,14 @@ body.mor:not(.m-rolou) .m-aba.lido::after { content: none; } body.mor:not(.m-rol
 .m-f-ete { object-position: 40% 50%; } .m-f-ori { object-position: 28% 50%; } .m-f-hel { object-position: 58% 50%; }
 @media (max-width: 999px) { body.mor:not(.m-rolou) .m-aba-n { padding: 5px 4px 6px; } }
 @media (min-width: 1000px) and (hover: hover) and (pointer: fine) { .m-capa .m-foto { height: max(360px, calc(100vh - 520px)); } }
+
+/* ---------- v10: "Capa" no alto, à esquerda; embaixo só livro anterior e próximo ---------- */
+.mor-topo { display: none; }
+body.mor .top { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } body.mor .mor-lupa { justify-self: end; } body.mor .mor-nome { white-space: nowrap; }
+body.mor.m-rolou .mor-volta { display: none; }
+body.mor.m-rolou .mor-topo { display: inline-flex; justify-self: start; align-items: center; gap: 2px; min-height: 48px; padding: 0 12px 0 4px; border: 0; background: transparent; color: var(--m-texto); font: inherit; font-weight: 700; cursor: pointer; }
+.mor-topo svg { width: 26px; height: 26px; fill: currentColor; flex: none; }
+body.mor.m-lupa .mor-topo { visibility: hidden; }
+body.mor .mor-teclas:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 999px) { body.mor .top { grid-template-columns: 1fr auto 1fr; gap: 6px; } .m-meta { font-size: .9375rem; } }
+@media (max-width: 379px) { body.mor .mor-nome { font-size: 1rem; } body.mor.m-rolou .mor-topo { padding-right: 4px; } .m-meta { font-size: .8rem; } }

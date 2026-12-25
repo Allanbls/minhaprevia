@@ -540,8 +540,8 @@
     mor.corpo.appendChild(s);
     /* com o botão grande na tela, a barra não repete o mesmo destino */
     if (mor.olho) mor.olho.disconnect();
-    if ('IntersectionObserver' in window) { mor.olho = new IntersectionObserver(function (es) { var on = es[es.length - 1].isIntersecting; $('mor-teclas').classList.toggle(p ? 'sem-prox' : 'sem-capa', on); }, { root: catEl, threshold: .35 }); mor.olho.observe(fim); }
-    $('mor-teclas').classList.remove('sem-prox', 'sem-capa');
+    if ('IntersectionObserver' in window) { mor.olho = new IntersectionObserver(function (es) { var on = es[es.length - 1].isIntersecting; $('mor-teclas').classList.toggle('sem-prox', on && !!p); }, { root: catEl, threshold: .35 }); mor.olho.observe(fim); }
+    $('mor-teclas').classList.remove('sem-prox');
   }
   function tecla(b, l, rot) { b.style.visibility = l ? '' : 'hidden'; b._k = l ? l.k : ''; if (l) { b.querySelector('span').textContent = l.n; b.setAttribute('aria-label', rot + l.n); } }
   $('mt-ante').addEventListener('click', function () { verLivro(this._k); }); $('mt-prox').addEventListener('click', function () { verLivro(this._k); }); $('mt-topo').addEventListener('click', fechaCamada);
