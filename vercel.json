@@ -15,5 +15,17 @@
       "source": "/n/:codigo",
       "destination": "/noite-familiar/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/trechos/:p*",
+      "destination": "https://guiadomembro.com.br/trechos",
+      "permanent": false
+    },
+    {
+      "source": "/trechos",
+      "destination": "https://guiadomembro.com.br/trechos",
+      "permanent": false
+    }
   ]
 }
