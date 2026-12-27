@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="/trechos/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Trechos da Conferência</title>
+<meta name="claude:search" content="Prévia de uma seção de vídeos curtos da Conferência Geral, em formato de stories, com botões de tema no topo e cards pequenos separados pelo momento de vida de quem vai receber. A pessoa toca em uma capa e assiste em tela cheia, passando de um trecho para o outro. Legendas grandes em azul, creme e amarelo.">
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--az:#0C557B;--pa:#FFFBF3;--ti:#2A3A41;--ou:#FFD747;--li:#E9DFC2;--tx:#0C557B}
+:root[data-theme=dark]{color-scheme:dark;--pa:#13191C;--ti:#E8EEF0;--li:#2F3C42;--tx:#8CC8E6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--pa:#13191C;--ti:#E8EEF0;--li:#2F3C42;--tx:#8CC8E6}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--pa);color:var(--ti);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gelasio,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ou);outline-offset:3px}
+.in{max-width:1040px;margin:0 auto;padding-inline:20px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--az);color:#FFFBF3;padding-block:12px 8px}
+.marca{display:flex;align-items:center;gap:12px;font:600 20px Gelasio,Georgia,serif}
+.marca img{width:56px;height:56px}
+header h1{font-size:clamp(30px,8vw,46px);margin-top:16px}
+header p{margin:10px 0 0;max-width:34ch;font-size:18px}
+.fila{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(20px,calc(50vw - 500px));padding:4px max(20px,calc(50vw - 500px)) 18px;scrollbar-width:none}
+.fila::-webkit-scrollbar{display:none}
+.capa{flex:0 0 clamp(128px,34vw,160px);scroll-snap-align:start;border:0;background:none;padding:0;text-align:left}
+.capa span{display:block;position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0a1418}
+.capa img{width:100%;height:100%;object-fit:cover;display:block}
+.capa svg{position:absolute;right:8px;bottom:8px;width:34px;height:34px}
+.capa h3{font-size:18px;line-height:1.2;margin:9px 0 3px;text-wrap:pretty}
+.capa p{margin:0;font-size:15px;line-height:1.35}
+</style>
+<header><div class="in">
+  <div class="marca"><img src="logo.webp" alt="">Guia do Membro</div>
+  <h1>Trechos da Conferência</h1>
+  <p>Mensagens curtas para enviar a quem está precisando.</p>
+</div></header>
+<main>
+<style>
+#temas{position:sticky;top:0;z-index:2;background:var(--az);color:#FFFBF3;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px max(20px,calc(50vw - 500px)) 12px}
+#temas::-webkit-scrollbar{display:none}
+#temas button{flex:none;min-height:44px;padding:0 16px;border:2px solid #FFFBF3;border-radius:8px;background:none;font-weight:600}
+#temas button:active{background:var(--ou);border-color:var(--ou);color:#2A3A41}
+.grupo h2{scroll-margin-top:84px}
+#grupos{padding-top:20px}
+</style>
+<nav id="temas" aria-label="Temas"></nav>
+<div id="grupos"></div>
+<style>
+.grupo{padding-bottom:16px}
+.grupo h2{font-size:24px;padding-bottom:10px}
+
+footer{background:var(--az);color:#FFFBF3;padding-block:24px 30px;font-size:15px}
+footer p{margin:0 0 8px;max-width:70ch}footer a{color:#FFD747}
+</style>
+</main>
+<footer><div class="in"><p>Vídeos © Intellectual Reserve, Inc. Trechos das Conferências Gerais de outubro de 2025, abril e outubro de 2026.</p><p>Discursos completos em <a href="https://www.churchofjesuschrist.org/study/general-conference?lang=por">ChurchofJesusChrist.org</a></p></div></footer>
+
+<style>
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#0a1418;color:#fff}
+dialog[open]{display:grid;place-items:center}
+.pal{position:relative;height:100%;width:100%;max-width:calc((100dvh - 74px)*9/16);overflow:hidden;background:#0a1418}
+.pal{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.pal video{width:100%;height:100%;object-fit:contain;display:block}
+.env{position:relative;z-index:3;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#0a1418}
+.env button,.env a{min-height:52px;padding:6px 10px;border:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:9px;font:700 16px/1.15 Inter,system-ui,sans-serif;text-decoration:none;text-align:center}
+.env svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#zap{background:var(--ou);color:#2A3A41}#sto,#bai{background:#FFFBF3;color:#0C557B}
+#nota{grid-column:1/-1;margin:0;font-size:15px;line-height:1.35;text-align:center}#nota:empty{display:none}
+.bar{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:5px}
+.bar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:#fff}
+.lado{position:absolute;z-index:1;top:80px;bottom:130px;border:0;background:none;padding:0}
+.lado,.lado:focus,.lado:focus-visible,dialog:focus,dialog:focus-visible{outline:0;-webkit-tap-highlight-color:transparent}
+#ant{left:0;width:30%}#pau{left:30%;width:40%}#pro{right:0;width:30%}
+.top{position:absolute;z-index:3;top:calc(22px + env(safe-area-inset-top));right:8px;display:flex;gap:6px}
+.top button{width:48px;height:48px;border:0;border-radius:50%;background:#0a1418;display:grid;place-items:center}
+.top svg,.capa svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.top svg{width:26px;height:26px}
+#toca{position:absolute;inset:0;margin:auto;width:84px;height:84px;pointer-events:none}
+#msg{position:absolute;left:20px;right:20px;top:45%;text-align:center;font-size:18px}
+</style>
+<dialog id="ver" aria-label="Assistir ao trecho" tabindex="-1" autofocus><div class="pal">
+  <video id="vid" playsinline preload="auto"></video>
+  <div class="bar" id="bar"></div>
+  <button class="lado" id="ant" aria-label="Trecho anterior"></button>
+  <button class="lado" id="pau" aria-label="Pausar ou continuar"></button>
+  <button class="lado" id="pro" aria-label="Próximo trecho"></button>
+  <svg id="toca" viewBox="0 0 52 52" hidden><circle cx="26" cy="26" r="26" fill="#0C557B"/><path d="M21 16l16 10-16 10z" fill="#FFD747"/></svg>
+  <p id="msg" hidden>Não consegui abrir este vídeo. Feche e tente de novo.</p>
+  <div class="env">
+    <button id="zap"><svg viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 18.800z"/><path d="M9 9.200c0 3 2.800 5.800 5.800 5.800l1.200-1.700-2.200-1-.8.8a4.500 4.500 0 0 1-2-2l.8-.8-1-2.200z"/></svg><span>Enviar no WhatsApp</span></button>
+    <button id="sto"><svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg><span>Postar no story</span></button>
+    <a id="bai" download hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></svg><span>Baixar o vídeo</span></a>
+    <p id="nota" role="status"></p>
+  </div>
+  <div class="top">
+    <button id="som" aria-label="Tirar o som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="ond" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button>
+    <button id="fec" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div></dialog>
+<script>
+{
+const G=[["Força", "Para quem precisa de força", [["sofre", "Quem está com medo", "Élder Kevin J. Hathaway" ],
+ ["cansado", "Quem está cansado", "Élder Matthew J. Eyring" ],
+ ["fundo", "Quem está no fundo do poço", "Élder Matthew S. Holland" ],
+ ["eyring", "Quem pergunta por que a vida é tão difícil", "Presidente Henry B. Eyring"]] ],
+ ["Amor", "Para quem precisa se sentir amado", [["amado", "Quem esqueceu o quanto é amado", "Élder Hutch U. Fale" ],
+ ["ninguem", "Quem acha que não se encaixa", "Élder Ronald A. Rasband" ],
+ ["rotulo", "Quem se vê só pelos próprios erros", "Élder Brik V. Eyre"]] ],
+ ["Saudade", "Para quem sente saudade", [["ressur", "Quem perdeu alguém", "Élder Neil L. Andersen" ],
+ ["reencontro", "Quem espera um reencontro", "Élder Ronald A. Rasband" ],
+ ["promessa", "Quem não vê saída", "Élder Dieter F. Uchtdorf"]] ],
+ ["Paz e oração", "Para quem busca paz e resposta", [["espera", "Quem espera uma resposta de Deus", "Élder Jeremiah J. Morgan" ],
+ ["secreta", "Quem não consegue orar", "Presidente Henry B. Eyring" ],
+ ["paz", "Quem precisa de paz", "Élder Dale G. Renlund"]] ],
+ ["Recomeço", "Para quem quer recomeçar", [["tarde", "Quem acha que é tarde demais", "Élder Hutch U. Fale" ],
+ ["perdao", "Quem deseja ser perdoado", "Élder Neil L. Andersen" ],
+ ["volta", "Quem quer voltar", "Élder Clark G. Gilbert" ],
+ ["novo", "Quem quer um novo começo", "Élder Thabo Lebethoa" ],
+ ["kearon", "Quem precisa de ânimo", "Élder Patrick Kearon"]] ],
+ ["Família", "Para a família", [["palavras", "Uma casa que precisa de paz", "Élder Alfred Kyungu" ],
+ ["casal", "Um casal", "Élder Neil L. Andersen" ],
+ ["filho", "Quem sofre por alguém que se afastou", "Élder Ronald A. Rasband"]] ],
+ ["Jovens", "Para crianças e jovens", [["crianca", "Uma criança da Primária", "Élder Gary E. Stevenson" ],
+ ["dia", "Um bom começo de dia", "Irmã Susan H. Porter" ],
+ ["munoz", "Uma moça que se sente sozinha", "Irmã Andrea Muñoz Spannaus" ],
+ ["alivio", "Um jovem pensando em se afastar", "Irmão David J. Wunderli"]] ],
+ ["Servir", "Para quem serve", [["missao", "Quem está na missão", "Bispo Sean Douglas" ],
+ ["servico", "Missionários de serviço", "Élder James E. Evanson" ],
+ ["capaz", "Quem foi chamado para ensinar", "Irmão Gabriel W. Reid" ],
+ ["recem", "Quem acabou de se batizar", "Élder Gerrit W. Gong"]]]];
+const V=G.flatMap((g,x)=>g[2].map((v,y)=>({id:v[0],t:v[1],q:v[2],g:x,y})));
+const D={"kearon": "Jesus vive para elevar", "munoz": "Deus está ao seu lado", "eyring": "“Não temas, porque eu estou contigo”", "amado": "Sou um filho de Deus", "tarde": "Sou um filho de Deus", "espera": "O poder infinito de Deus em nossos convênios", "sofre": "Jesus Cristo é o Grande Libertador!", "cansado": "O consolo do Espírito Santo", "capaz": "Você é bom o suficiente para ensinar", "filho": "Amar como Jesus", "recem": "Venham ao Senhor em Sua santa casa", "novo": "Jesus Cristo é a luz e a vida do mundo", "fundo": "Não abandonem a sua própria misericórdia", "alivio": "Jesus Cristo não é nosso fardo; Ele é nossa fonte de alívio", "rotulo": "Saber quem realmente somos", "ninguem": "A proclamação sobre a família — Palavras de Deus", "perdao": "O amor expiatório de Jesus Cristo", "volta": "“Ao lar voltai”", "ressur": "Coragem nascida de nossa fé em Jesus Cristo", "reencontro": "Ele ressuscitou", "promessa": "Façam sua parte de todo o coração", "secreta": "Orações pela paz", "paz": "“Até quando não me crerão?”", "palavras": "Adotar a linguagem dos pacificadores", "casal": "O casamento eterno é uma jornada eterna", "crianca": "O fruto para fazer uma pessoa feliz", "dia": "“Eis-me aqui, envia-me”", "missao": "“É chegada a hora de tua missão”", "servico": "“Vai, e faze da mesma maneira”"};
+const SITE='https://guiadomembro.com.br';
+const $=i=>document.getElementById(i),vid=$('vid'),dlg=$('ver');let n=0,volta=null;
+$('grupos').innerHTML=G.map((g,x)=>`<section class="grupo${x?'':' prim'}"><h2 class="in" id="t${x}">${g[1]}</h2><div class="fila">${V.map((v,i)=>v.g!==x?'':`<button class="capa" data-i="${i}" aria-label="Assistir: ${v.t}, ${v.q}"><span><img src="${v.id}-p.jpg" alt="" ${x?'loading="lazy"':''}><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="26" fill="#0C557B" stroke="none"/><path d="M21 16l16 10-16 10z" fill="#FFD747" stroke="none"/></svg></span><h3>${v.t}</h3><p>${v.q}</p></button>`).join('')}</div></section>`).join('');
+$('temas').innerHTML=G.map((g,x)=>`<button data-t="${x}">${g[0]}</button>`).join('');
+$('temas').onclick=e=>{const b=e.target.closest('[data-t]');if(b)$('t'+b.dataset.t).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+const toca=$('toca');let bs=[];
+const play=()=>{const p=vid.play();if(p)p.catch(()=>toca.toggleAttribute('hidden',!vid.paused))};
+/* compartilhar: WhatsApp leva o vídeo com texto e endereço do Guia; no story vai só o arquivo, porque com texto junto o Instagram some da lista em alguns celulares */
+let arq=null,indo=false;
+const CEL=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const pode=(()=>{try{return CEL&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.mp4',{type:'video/mp4'})]})}catch(e){return false}})();
+const ROT={zap:'Enviar no WhatsApp',sto:'Postar no story'};
+const diz=(b,t)=>{$(b).querySelector('span').textContent=t};
+const texto=v=>`Um trecho da Conferência Geral para você.\n${v.q}, “${D[v.id].replace(/[“”]/g,'')}”\n\nVeja mais mensagens no Guia do Membro: ${SITE}`;
+function prepara(){diz('zap',ROT.zap);diz('sto',ROT.sto);$('nota').textContent='';$('sto').hidden=!pode;$('bai').hidden=pode;$('bai').href=V[n].id+'.mp4';$('bai').download='Guia_do_Membro_'+V[n].id+'.mp4'}
+async function pega(b,id){
+  const r=await fetch(id+'.mp4');if(!r.ok)throw new Error('rede');
+  const tot=+r.headers.get('content-length')||0;let bl;
+  if(r.body&&tot){const l=r.body.getReader(),ps=[];let c=0;for(;;){const x=await l.read();if(x.done)break;ps.push(x.value);c+=x.value.length;if(V[n].id===id)diz(b,'Preparando '+Math.min(99,Math.round(c/tot*100))+'%')}bl=new Blob(ps,{type:'video/mp4'})}else bl=await r.blob();
+  return new File([bl],'Guia_do_Membro_'+id+'.mp4',{type:'video/mp4'});
+}
+async function envia(b){
+  const v=V[n];
+  if(!pode){if(b==='zap')window.open('https://wa.me/?text='+encodeURIComponent(texto(v)),'_blank','noopener');return}
+  if(indo)return;
+  let cp=Promise.resolve(false);if(b==='sto')try{cp=navigator.clipboard.writeText(SITE).then(()=>true,()=>false)}catch(e){}
+  vid.pause();
+  if(!arq){indo=true;try{const f=await pega(b,v.id);if(V[n]===v)arq=f}catch(e){diz(b,'Tentar de novo');$('nota').textContent='Não consegui preparar o vídeo. Confira a internet.';indo=false;return}indo=false;if(V[n]!==v||!dlg.open)return}
+  const o=b==='zap'?{files:[arq],text:texto(v)}:{files:[arq]};
+  $('nota').textContent=b==='zap'?'Escolha o WhatsApp e a pessoa.':'Escolha Instagram e depois Story.';
+  cp.then(ok=>{if(ok&&V[n]===v)$('nota').textContent='Escolha Instagram e depois Story. O endereço do Guia já foi copiado: use a figurinha Link e cole.'});
+  try{await navigator.share(o);diz(b,ROT[b])}catch(e){diz(b,e&&e.name==='NotAllowedError'?'Pronto: toque de novo':ROT[b]);if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')$('nota').textContent='Não consegui abrir o compartilhamento. Tente de novo.'}
+}
+$('zap').onclick=()=>envia('zap');$('sto').onclick=()=>envia('sto');
+function vai(i){if(i<0)i=0;if(i>=V.length)return fecha();n=i;$('msg').hidden=true;vid.poster=V[i].id+'.jpg';vid.src=V[i].id+'.mp4';arq=null;prepara();const v=V[i];$('bar').innerHTML=G[v.g][2].map(()=>'<i><b></b></i>').join('');bs=[...document.querySelectorAll('#bar b')];bs.forEach((b,j)=>b.style.width=j<v.y?'100%':'0');play()}
+function abre(i,b){volta=b;dlg.showModal();dlg.focus({preventScroll:true});vai(i)}
+function fecha(){vid.pause();if(dlg.open)dlg.close()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)abre(+b.dataset.i,b)});
+dlg.addEventListener('close',()=>{vid.pause();vid.removeAttribute('src');vid.load();if(volta)volta.focus({preventScroll:true})});
+$('ant').onclick=()=>vid.currentTime>3?(vid.currentTime=0):vai(n-1);
+$('pro').onclick=()=>vai(n+1);$('fec').onclick=fecha;
+$('pau').onclick=()=>vid.paused?play():vid.pause();
+$('som').onclick=()=>{vid.muted=!vid.muted;$('ond').style.display=vid.muted?'none':'';$('som').setAttribute('aria-label',vid.muted?'Ligar o som':'Tirar o som')};
+vid.onplay=()=>toca.setAttribute('hidden','');vid.onpause=()=>{if(!vid.ended&&dlg.open)toca.removeAttribute('hidden')};
+vid.onended=()=>vai(n+1);vid.onerror=()=>{if(vid.getAttribute('src'))$('msg').hidden=false};
+vid.ontimeupdate=()=>{if(vid.duration)bs[V[n].y].style.width=100*vid.currentTime/vid.duration+'%'};
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')vai(n+1);if(e.key==='ArrowLeft')vai(n-1)});
+}
+</script>
+</body></html>
