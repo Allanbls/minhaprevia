@@ -23,7 +23,7 @@ function monta(){
  const hs=[0,1,2,3].map(i=>{const v=$('h'+i).value.trim(),h=HINOS.find(x=>x[0]===Number(v)),s=$('h'+i).nextElementSibling;s.className=v&&!h?'er':'';s.textContent=v?h?h[1]:'Não achei esse número':'';return h?h[0]:''});
  $('pronto').hidden=!f;$('trava').hidden=!f||f[0]!=='m';if(!f)return;
  const e=encodeURIComponent,p=[f[0]+'='+f[1]];if($('a').value.trim())p.push('a='+e($('a').value.trim()));if($('q').value.trim())p.push('q='+e($('q').value.trim()));if(hs.some(Boolean))p.push('h='+hs.join('-'));
- link=location.origin+'/assistir/#'+p.join('&');$('ver').href=link;$('zap').href='https://api.whatsapp.com/send?text='+e('Para assistir à reunião sacramental de casa, toque aqui:\n'+link);
+ link=location.origin+'/assistir#'+p.join('&');$('ver').href=link;$('zap').href='https://api.whatsapp.com/send?text='+e('Para assistir à reunião sacramental de casa, toque aqui:\n'+link);
 }
 for(const k of C){$(k).value=le(k)||'';$(k).addEventListener('input',()=>{try{localStorage.setItem('gm-as-'+k,$(k).value)}catch(e){}monta()})}
 $('cop').onclick=()=>navigator.clipboard.writeText(link).then(()=>{$('cop').textContent='Link copiado';setTimeout(()=>$('cop').textContent='Copiar o link',2500)}).catch(()=>prompt('Copie o link:',link));
