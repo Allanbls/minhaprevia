@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0A2733"><title>Preparar o link da reunião</title><link rel="icon" href="/assistir/logo.webp"><link rel="stylesheet" href="/assistir/estilo.css">
+<style>header{padding:18px 0}header h1{font-size:1.6rem}main{padding-top:8px;padding-bottom:48px}label{display:block;margin-top:20px;font-weight:700}input{display:block;width:100%;min-height:58px;margin-top:6px;padding:0 14px;border:2px solid #7C8E95;border-radius:10px;background:#fff;font-weight:400}label small{display:block;font-size:1.05rem;font-weight:400;color:var(--tinta2);margin-top:6px}label small.er{color:#A33A2B;font-weight:700}.bt{margin-top:14px}#pronto{margin-top:30px}h2{font-size:1.5rem;color:var(--marca)}ol{padding-left:1.3em;margin:8px 0 0}li{margin-top:8px}#trava{margin-top:36px}</style></head><body>
+<header class="esc"><div class="col"><h1>Preparar o link da reunião</h1></div></header>
+<main class="col">
+<label>Link do Meet ou do YouTube<input id="l" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cole aqui"><small id="sl"></small></label>
+<label>Ala<input id="a" maxlength="40" autocomplete="off"></label>
+<label>Dia e horário<input id="q" maxlength="30" autocomplete="off" placeholder="domingo, 9h"></label>
+<label>Hino inicial, número<input id="h0" inputmode="numeric" maxlength="3"><small></small></label>
+<label>Hino do sacramento, número<input id="h1" inputmode="numeric" maxlength="3"><small></small></label>
+<label>Hino intermediário, se tiver<input id="h2" inputmode="numeric" maxlength="3"><small></small></label>
+<label>Hino final, número<input id="h3" inputmode="numeric" maxlength="3"><small></small></label>
+<div id="pronto" hidden><h2>Link pronto</h2><a class="bt" id="zap" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button class="bt b2" id="cop">Copiar o link</button><a class="bt b2" id="ver" target="_blank" rel="noopener">Ver como a pessoa vê</a></div>
+<section id="trava" hidden><h2>Para o microfone ficar sempre fechado</h2><ol><li>No computador ou no iPhone, entre na reunião com a conta que criou o Meet.</li><li>Abra <b>Controles do organizador</b>.</li><li>Ligue o gerenciamento do organizador e desligue as opções de ligar o microfone e o vídeo.</li></ol></section>
+</main>
+<script src="/ao-vivo/hinos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),C=['l','a','q','h0','h1','h2','h3'],le=k=>{try{return localStorage.getItem('gm-as-'+k)}catch(e){return ''}};let link='';
+const fonte=t=>{let m=t.match(/meet\.google\.com\/([a-z]{3}-[a-z]{4}-[a-z]{3})/i);if(m)return ['m',m[1].toLowerCase()];m=t.match(/(?:youtu\.be\/|youtube\.com\/(?:live\/|embed\/|shorts\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})/);return m?['y',m[1]]:null};
+function monta(){
+ const t=$('l').value.trim(),f=fonte(t);$('sl').className=t&&!f?'er':'';$('sl').textContent=!t?'':f?(f[0]==='m'?'Meet: abre no aplicativo do Google Meet.':'YouTube: o vídeo toca dentro da tela.'):'Não reconheci este link. Copie de novo do Meet ou do YouTube.';
+ const hs=[0,1,2,3].map(i=>{const v=$('h'+i).value.trim(),h=HINOS.find(x=>x[0]===Number(v)),s=$('h'+i).nextElementSibling;s.className=v&&!h?'er':'';s.textContent=v?h?h[1]:'Não achei esse número':'';return h?h[0]:''});
+ $('pronto').hidden=!f;$('trava').hidden=!f||f[0]!=='m';if(!f)return;
+ const e=encodeURIComponent,p=[f[0]+'='+f[1]];if($('a').value.trim())p.push('a='+e($('a').value.trim()));if($('q').value.trim())p.push('q='+e($('q').value.trim()));if(hs.some(Boolean))p.push('h='+hs.join('-'));
+ link=location.origin+'/assistir/#'+p.join('&');$('ver').href=link;$('zap').href='https://api.whatsapp.com/send?text='+e('Para assistir à reunião sacramental de casa, toque aqui:\n'+link);
+}
+for(const k of C){$(k).value=le(k)||'';$(k).addEventListener('input',()=>{try{localStorage.setItem('gm-as-'+k,$(k).value)}catch(e){}monta()})}
+$('cop').onclick=()=>navigator.clipboard.writeText(link).then(()=>{$('cop').textContent='Link copiado';setTimeout(()=>$('cop').textContent='Copiar o link',2500)}).catch(()=>prompt('Copie o link:',link));
+monta();
+}
+</script></body></html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0A2733">
+<title>Reunião sacramental</title><meta property="og:title" content="Assistir à reunião sacramental"><meta property="og:description" content="Toque para assistir de casa."><link rel="icon" href="/assistir/logo.webp"><link rel="stylesheet" href="/assistir/estilo.css">
+<style>
+.topo{display:flex;align-items:center;gap:14px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}.topo img{width:64px;height:64px}.topo h1{font-size:1.5rem}.topo p{font-size:1.1rem}
+.tela{max-width:900px;margin:0 auto;aspect-ratio:16/9;background:#000}.tela svg,.tela iframe{display:block;width:100%;height:100%;border:0}
+.acao{padding-top:18px;padding-bottom:26px}.acao p{text-align:center;margin-top:14px}
+.ouro{background:var(--ouro);border-color:var(--ouro);color:var(--fundo);font-size:1.55rem;min-height:84px}
+.acao .b2{border:2px solid var(--papel);color:var(--papel);font-size:1.15rem;min-height:60px;margin-top:18px}
+.hinos{padding:26px 0 10px}.hinos h2,.aula h2{font-size:1.7rem;color:var(--marca)}
+ul{list-style:none;margin:6px 0 0;padding:0}li{padding:18px 0;border-bottom:1px solid var(--linha)}li:last-child{border:0}li p{font-size:1.1rem;color:var(--tinta2)}li b{display:block;font:600 1.5rem/1.2 var(--serif);margin:2px 0 12px}li .bt{min-height:60px;font-size:1.2rem}
+.aula{padding:10px 0 max(44px,env(safe-area-inset-bottom))}
+@media(min-width:760px){li{display:grid;grid-template-columns:1fr 200px;column-gap:20px;align-items:center}li p,li b{grid-column:1}li b{margin-bottom:0}li .bt{grid-column:2;grid-row:1/3}}
+</style></head><body>
+<div class="esc">
+<header class="col topo"><img src="/assistir/logo.webp" alt="Guia do Membro"><div><h1>Reunião sacramental</h1><p id="ala"></p></div></header>
+<div class="tela" id="tela"><svg viewBox="0 0 320 180" role="img" aria-label="Desenho do púlpito da capela"><path fill="#C99A5E" d="M0 0h320v180H0z"/><path fill="#B98849" d="M0 0h52v130H0zM268 0h52v130h-52z"/><path fill="#E9D9B4" d="M78 14h164v92H78z"/><path fill="#C9B27A" d="M90 44h9v62h-9zM104 34h9v72h-9zM118 26h9v80h-9zM132 34h9v72h-9zM179 34h9v72h-9zM193 26h9v80h-9zM207 34h9v72h-9zM221 44h9v62h-9z"/><path fill="#7C5230" d="M0 122h320v58H0z"/><path fill="#94653C" d="M0 118h320v8H0z"/><circle cx="160" cy="68" r="11" fill="#8A5A3B"/><path fill="#24313B" d="M137 112c0-22 8-31 23-31s23 9 23 31z"/><path fill="#fff" d="M154 81h12l-6 14z"/><path fill="#0C557B" d="M158.500 84h3l1.500 18h-6z"/><path fill="#5E3B20" d="M124 106h72v9h-72z"/><path fill="#6E4727" d="M129 115h62v65h-62z"/><path fill="#5E3B20" d="M138 124h44v46h-44z"/><g fill="#F3E9D2"><circle cx="226" cy="104" r="7"/><circle cx="237" cy="98" r="7"/><circle cx="246" cy="106" r="7"/></g><path fill="#4E7F4A" d="M221 108h30l-5 9h-20z"/><path fill="#E9D9B4" d="M226 116h20l-3 14h-14z"/></svg></div>
+<div class="col acao" id="acao"></div>
+</div>
+<main class="col">
+<section class="hinos" id="hinos"><h2>Hinos de hoje</h2><ul id="lista"></ul></section>
+<section class="aula"><a class="bt" href="https://guiadomembro.com.br/aula-de-domingo">Assistir à próxima aula<small>Ver o resumo do Vem, e Segue-Me</small></a></section>
+</main>
+<script src="/ao-vivo/hinos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.hash.slice(1));
+const meet=/^[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(q.get('m')||'')?q.get('m'):'',yt=/^[\w-]{11}$/.test(q.get('y')||'')?q.get('y'):'';
+const el=(t,c,x,h)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;if(h)e.href=h;return e};
+$('ala').textContent=[q.get('a'),q.get('q')].filter(Boolean).join(', ').slice(0,80);
+const A=$('acao');
+if(meet){
+ const u='https://meet.google.com/'+meet,b=el('a','bt ouro','Assistir à reunião',u);b.target='_blank';b.rel='noopener';
+ const g=el('a','bt b2','Entrar com o Google','https://accounts.google.com/AccountChooser?continue='+encodeURIComponent(u));g.target='_blank';g.rel='noopener';
+ A.append(b,el('p','','Abre no Google Meet. Você só assiste.'),g,el('p','','Use este botão só se o Google pedir a sua conta.'));
+}else if(yt){
+ const b=el('button','bt ouro','Assistir à reunião'),p=el('p','','Ninguém vê nem ouve você.');A.append(b,p);
+ b.onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&playsinline=1&rel=0&hl=pt';f.title='Reunião sacramental';f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';$('tela').replaceChildren(f);b.remove();f.focus();
+  try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+}else A.append(el('p','','Abra pelo link que você recebeu no WhatsApp.'));
+const nomes=['Hino inicial','Hino do sacramento','Hino intermediário','Hino final'];
+(q.get('h')||'').split('-').slice(0,4).forEach((n,i)=>{const h=HINOS.find(x=>x[0]===Number(n));if(!h)return;
+ const li=el('li');li.append(el('p','',nomes[i]),el('b','',h[0]+'. '+h[1]));const a=el('a','bt b2','Ver a letra','https://www.churchofjesuschrist.org/study/manual/hymns/'+h[2]+'?lang=por');a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver a letra de '+h[1]);li.append(a);$('lista').append(li)});
+$('hinos').hidden=!$('lista').children.length;
+addEventListener('hashchange',()=>location.reload());
+}
+</script></body></html>
