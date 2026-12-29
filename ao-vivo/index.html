@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0C557B">
+<title>Assistir de casa</title><meta property="og:title" content="Assistir de casa"><meta property="og:description" content="É só tocar e assistir. Ninguém vê nem ouve você."><link rel="icon" href="/ao-vivo/logo.webp"><link rel="stylesheet" href="/ao-vivo/sala.css"></head><body>
+<header><div class="col"><img src="/ao-vivo/logo.webp" alt=""><div><h1>Assistir de casa</h1><p id="sub">Teste de transmissão</p></div></div></header>
+<main>
+<div class="tv"><div class="tela" id="tela"><video id="v" playsinline></video><span class="vivo" id="vivo" hidden>Ao vivo</span><div class="av" id="av" role="status"><b id="avt">Tudo pronto</b><span id="avd"></span><button id="ir">Assistir à reunião</button></div></div></div>
+<div class="ct" id="faixa"><div class="col"><p><b>Ninguém vê nem ouve você.</b> Esta tela não usa a sua câmera nem o seu microfone.</p><button class="bt" id="cheia">Ver em tela cheia</button></div></div>
+<div class="col">
+<section id="sprog" hidden><h2>Programa de hoje</h2><ul class="pg" id="prog"></ul></section>
+<section class="au" style="padding-bottom:40px"><h2 id="ah">Depois da reunião</h2><img src="/ao-vivo/aula.jpg" alt="Maria visita Isabel, imagem de abertura da lição"><p class="at">Maria e Isabel: para Deus nada é impossível</p><p class="dc">Vem, e Segue-Me, 28 de dezembro a 3 de janeiro</p><a class="bt b2" id="al" href="https://guiadomembro.com.br/aula/2027-01-03">Ver o resumo da aula</a></section>
+</div></main>
+<script src="/ao-vivo/peerjs-1.5.5.min.js"></script><script src="/ao-vivo/hinos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),sala=location.hash.slice(1).replace(/[^a-z0-9]/g,'');
+let peer,con,fase='',ligado=false,timer,trava;
+const diz=(t,d,o={})=>{$('avt').textContent=t;$('avd').textContent=d||'';$('av').className='av'+(o.sac?' sac':'');$('ir').hidden=!o.bt;if(o.bt)$('ir').textContent=o.bt;$('av').hidden=false;$('vivo').hidden=true};
+function toca(){v.play().then(()=>{if(fase==='vivo'){$('av').hidden=true;$('vivo').hidden=false}}).catch(()=>diz('A reunião está no ar','',{bt:'Tocar para ouvir'}))}
+function mostra(){
+ const fim=fase==='fim';$('ah').textContent=fim?'Agora, a aula de hoje':'Depois da reunião';$('al').className='bt'+(fim?'':' b2');$('faixa').hidden=fim;if(fim)$('sprog').hidden=true;
+ if(fase==='vivo'){if(v.srcObject)toca();else diz('Conectando ao vídeo','Só um instante.')}
+ else if(fase==='sacramento')diz('Momento do sacramento','A transmissão está em pausa. Ela volta sozinha logo depois.',{sac:1});
+ else if(fim)diz('A reunião terminou','Obrigado por estar conosco. A aula de hoje está logo abaixo.');
+ else diz('A reunião ainda não começou','Deixe esta tela aberta. O vídeo aparece sozinho.');
+}
+function programa(p){
+ const ul=$('prog');ul.textContent='';
+ for(const [r,t,n] of p){const li=document.createElement('li'),s=document.createElement('small'),b=document.createElement('b');s.textContent=r;b.textContent=t;li.append(s,b);
+  const h=n&&HINOS.find(h=>h[0]===n);if(h){const a=document.createElement('a');a.href='https://www.churchofjesuschrist.org/study/manual/hymns/'+h[2]+'?lang=por';a.target='_blank';a.rel='noopener';a.textContent='Abrir a letra';li.append(a)}ul.append(li)}
+ $('sprog').hidden=!p.length||fase==='fim';
+}
+function outra(seg=3){clearTimeout(timer);if(fase!=='fim')timer=setTimeout(entra,seg*1000)}
+function entra(){
+ clearTimeout(timer);if(!peer||peer.destroyed)return abre();if(peer.disconnected){peer.reconnect();return outra()}
+ if(con)con.close();const c=con=peer.connect('gm-'+sala,{reliable:true});
+ const lim=setTimeout(()=>{if(!c.open&&c===con)outra(0)},12000);
+ c.on('open',()=>clearTimeout(lim));
+ c.on('data',d=>{if(c!==con||!d)return;if(d.fase){fase=String(d.fase);mostra()}if(d.ala)$('sub').textContent=String(d.ala);if(Array.isArray(d.prog))programa(d.prog)});
+ c.on('close',()=>{if(c!==con||fase==='fim')return;v.srcObject=null;fase='';diz('A conexão caiu','Tentando voltar sozinho.');outra()});
+}
+function abre(){
+ peer=new Peer();
+ peer.on('open',entra);
+ peer.on('call',m=>{if(m.peer!=='gm-'+sala)return m.close();m.on('stream',s=>{if(v.srcObject!==s)v.srcObject=s;if(fase==='vivo')toca()});m.answer();
+  const pc=m.peerConnection;if(pc)pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'&&fase==='vivo'){v.srcObject=null;diz('O vídeo não chegou','Tentando de novo. Se continuar assim, troque entre Wi-Fi e internet do celular.');outra(4)}})});
+ peer.on('error',e=>{if(e.type==='peer-unavailable'){if(!fase)mostra()}else if(!fase)diz('Conectando','Se demorar, confira a sua internet.');outra(e.type==='peer-unavailable'?3:5)});
+ peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{if(peer.disconnected&&!peer.destroyed)peer.reconnect()},3000)});
+}
+async function acordado(){try{trava=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(ligado&&!document.hidden){acordado();if(fase==='vivo'&&v.srcObject)toca()}});
+$('ir').onclick=()=>{if(ligado)return toca();ligado=true;v.play().catch(()=>{});acordado();diz('Conectando','Só um instante.');abre()};
+$('cheia').onclick=()=>{const t=$('tela');if(t.requestFullscreen)t.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen&&v.srcObject)v.webkitEnterFullscreen()};
+if(!sala){diz('Falta o link da reunião','Abra pelo link que você recebeu no WhatsApp.');}
+}
+</script></body></html>

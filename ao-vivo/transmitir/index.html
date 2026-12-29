@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0C557B">
+<title>Transmitir</title><link rel="icon" href="/ao-vivo/logo.webp"><link rel="stylesheet" href="/ao-vivo/sala.css"></head><body>
+<header><div class="col"><img src="/ao-vivo/logo.webp" alt=""><div><h1>Transmitir</h1><p>Teste de transmissão</p></div></div></header>
+<main>
+<div class="tv" id="tv" hidden><div class="tela"><video id="v" playsinline muted autoplay></video><span class="vivo" id="vivo">No ar</span><div class="av sac" id="av" hidden><b>Câmera e microfone desligados</b></div></div></div>
+<div class="ct"><div class="col"><h2 id="eh"></h2><p id="ep" role="status"></p><p class="er" id="er" role="alert" hidden></p><div id="eb"></div></div></div>
+<div class="col">
+<section><h2>Mandar para quem vai assistir</h2><p class="dc" style="margin-bottom:12px">Só mande para quem você quer que veja. Entra quem tiver o link.</p><a class="bt" id="zap" target="_blank" rel="noopener">Enviar pelo WhatsApp</a><button class="bt b2" id="cop">Copiar o link</button></section>
+<section class="fim"><details><summary>Preencher o programa (opcional)</summary>
+<label>Ala e horário<input id="f-ala" maxlength="60" autocomplete="off"></label><label>Quem dirige<input id="f-dir" maxlength="50" autocomplete="off"></label>
+<label>Hino inicial, número<input id="f-h1" inputmode="numeric" maxlength="3"><small id="n-h1"></small></label><label>Primeira oração<input id="f-o1" maxlength="50" autocomplete="off"></label>
+<label>Hino do sacramento, número<input id="f-h2" inputmode="numeric" maxlength="3"><small id="n-h2"></small></label><label>Primeiro discursante<input id="f-d1" maxlength="50" autocomplete="off"></label><label>Segundo discursante<input id="f-d2" maxlength="50" autocomplete="off"></label>
+<label>Hino final, número<input id="f-h3" inputmode="numeric" maxlength="3"><small id="n-h3"></small></label><label>Última oração<input id="f-o2" maxlength="50" autocomplete="off"></label></details></section>
+</div></main>
+<script src="/ao-vivo/peerjs-1.5.5.min.js"></script><script src="/ao-vivo/hinos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),v=$('v'),MAX=5,campos=['ala','dir','h1','o1','h2','d1','d2','h3','o2'];
+const le=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},grava=(k,x)=>{try{sessionStorage.setItem(k,x)}catch(e){}};
+let sala=le('gm-sala');if(!sala){sala=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>'abcdefghjkmnpqrstuvwxyz23456789'[n%31]).join('');grava('gm-sala',sala)}
+const link=location.origin+'/ao-vivo/#'+sala;
+let fase='espera',peer,stream,lado='environment',ocupado=false,trava;const gente=new Map();
+const OP={
+espera:['Pronto para começar','O celular vai pedir para usar a câmera e o microfone. Toque em permitir.',[['Começar a transmissão','comeca']]],
+vivo:['No ar','',[['Pausar para o sacramento','pausa'],['Trocar a câmera','troca',1],['Encerrar','fim',1]]],
+sacramento:['Em pausa para o sacramento','A câmera e o microfone estão desligados. Quem assiste vê só o aviso.',[['Voltar a transmitir','volta'],['Encerrar','fim',1]]],
+fim:['Reunião encerrada','Nada foi gravado. Quem assistiu já vê o convite para a aula.',[['Fazer outro teste','novo',1]]]};
+const hino=n=>HINOS.find(h=>h[0]===Number(n)),nomeH=n=>{const h=hino(n);return h?h[0]+'. '+h[1]:''},val=k=>$('f-'+k).value.trim();
+function prog(){return [['Quem dirige',val('dir')],['Hino inicial',nomeH(val('h1')),Number(val('h1'))],['Primeira oração',val('o1')],['Hino do sacramento',nomeH(val('h2')),Number(val('h2'))],['Primeiro discurso',val('d1')],['Segundo discurso',val('d2')],['Hino final',nomeH(val('h3')),Number(val('h3'))],['Última oração',val('o2')]].filter(x=>x[1])}
+const estado=()=>({fase,ala:val('ala')||'Teste de transmissão',prog:prog()});
+const avisa=()=>{for(const g of gente.values())if(g.con.open)g.con.send(estado())};
+function pinta(){
+ const o=OP[fase],n=[...gente.values()].filter(g=>g.con.open).length;$('eh').textContent=o[0];
+ $('ep').textContent=fase==='vivo'?(n===0?'Ninguém entrou ainda. Mande o link abaixo.':n===1?'1 pessoa está assistindo.':n+' pessoas estão assistindo.')+' Deixe esta tela aberta.':o[1];
+ if($('eb').dataset.f!==fase){$('eb').dataset.f=fase;$('eb').innerHTML=o[2].map(b=>'<button class="bt'+(b[2]?' b2':'')+'" data-a="'+b[1]+'">'+b[0]+'</button>').join('')}
+ $('eb').querySelectorAll('button').forEach(b=>b.disabled=ocupado);
+ $('tv').hidden=!(fase==='vivo'||fase==='sacramento');$('av').hidden=fase!=='sacramento';$('vivo').hidden=fase!=='vivo';
+}
+const erro=t=>{$('er').hidden=!t;$('er').textContent=t||''};
+async function camera(){
+ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:lado,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}},audio:true});
+ stream=s;v.srcObject=s;v.play().catch(()=>{});return s;
+}
+const para=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null};
+async function limita(pc){for(const s of pc.getSenders())if(s.track&&s.track.kind==='video'){const p=s.getParameters();if(p.encodings&&p.encodings[0]){p.encodings[0].maxBitrate=1200000;try{await s.setParameters(p)}catch(e){}}}}
+function manda(g){
+ if(!stream||!g.con.open)return;if(g.cham)g.cham.close();
+ const m=g.cham=peer.call(g.con.peer,stream);if(!m)return;const pc=m.peerConnection;
+ if(pc)pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='connected')limita(pc)});
+}
+const mandaTodos=()=>{for(const g of gente.values())manda(g)};
+function abre(){
+ peer=new Peer('gm-'+sala);
+ peer.on('open',()=>erro(''));
+ peer.on('connection',c=>{
+  if(gente.size>=MAX){c.on('open',()=>c.close());return}
+  const g={con:c};c.on('open',()=>{gente.set(c.connectionId,g);c.send(estado());if(fase==='vivo')manda(g);pinta()});
+  const sai=()=>{if(g.cham)g.cham.close();if(gente.delete(c.connectionId))pinta()};c.on('close',sai);c.on('error',sai);
+  const pc=c.peerConnection;if(pc)pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed')sai()});
+ });
+ peer.on('disconnected',()=>setTimeout(()=>{if(peer.disconnected&&!peer.destroyed)peer.reconnect()},2000));
+ peer.on('error',e=>{if(e.type==='peer-unavailable'||e.type==='webrtc')return;if(e.type==='unavailable-id'){peer.destroy();setTimeout(abre,4000)}else erro('Sem conexão com a sala. Confira a internet.')});
+}
+async function acordado(){try{trava=await navigator.wakeLock.request('screen')}catch(e){}}
+const A={
+async comeca(){await camera();fase='vivo';acordado();avisa();mandaTodos()},
+async pausa(){fase='sacramento';avisa();para();for(const g of gente.values())if(g.cham){g.cham.close();g.cham=null}},
+async volta(){await camera();fase='vivo';avisa();mandaTodos()},
+async troca(){lado=lado==='environment'?'user':'environment';para();await camera();mandaTodos()},
+async fim(){fase='fim';avisa();para();for(const g of gente.values())if(g.cham){g.cham.close();g.cham=null}if(trava)trava.release().catch(()=>{})},
+async novo(){try{sessionStorage.removeItem('gm-sala')}catch(e){}location.reload()}};
+$('eb').onclick=async e=>{const b=e.target.closest('button');if(!b||ocupado)return;ocupado=true;erro('');pinta();
+ try{await A[b.dataset.a]()}catch(x){erro(x.name==='NotAllowedError'?'A câmera foi bloqueada. Libere a câmera e o microfone deste site nos ajustes do navegador. Se abriu pelo WhatsApp ou Instagram, abra no Safari ou no Chrome.':'Não consegui abrir a câmera. Feche outros aplicativos que usam a câmera e tente de novo.')}
+ ocupado=false;pinta()};
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||fase!=='vivo'||ocupado)return;acordado();if(stream&&stream.getTracks().some(t=>t.readyState==='ended')){try{para();await camera();mandaTodos()}catch(e){erro('A câmera parou. Toque em Trocar a câmera.')}}});
+for(const k of campos){const i=$('f-'+k);i.value=le('gm-'+k)||'';i.addEventListener('input',()=>{grava('gm-'+k,i.value);nomes();clearTimeout(i._t);i._t=setTimeout(avisa,500)})}
+function nomes(){for(const k of ['h1','h2','h3'])$('n-'+k).textContent=val(k)?nomeH(val(k))||'Não achei esse número':''}
+$('zap').href='https://wa.me/?text='+encodeURIComponent('Estou testando uma transmissão ao vivo. É só tocar no link e depois em "Assistir à reunião". Ninguém vê nem ouve você:\n'+link);
+$('cop').onclick=()=>navigator.clipboard.writeText(link).then(()=>{$('cop').textContent='Link copiado'}).catch(()=>prompt('Copie o link:',link));
+nomes();pinta();if(!navigator.mediaDevices)erro('Este navegador não deixa usar a câmera. Abra no Safari ou no Chrome.');abre();
+}
+</script></body></html>
