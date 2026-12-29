@@ -19,7 +19,7 @@ ul{list-style:none;margin:6px 0 0;padding:0}li{padding:18px 0;border-bottom:1px 
 </div>
 <main class="col">
 <section class="hinos" id="hinos"><h2>Hinos de hoje</h2><ul id="lista"></ul></section>
-<section class="aula"><a class="bt" href="https://guiadomembro.com.br/aula-de-domingo">Assistir à próxima aula<small>Ver o resumo do Vem, e Segue-Me</small></a></section>
+<section class="aula"><a class="bt" id="aula" href="https://guiadomembro.com.br/aula-de-domingo">Assistir à próxima aula<small>Ver o resumo do Vem, e Segue-Me</small></a></section>
 </main>
 <script src="/ao-vivo/hinos.js"></script>
 <script>
@@ -42,6 +42,8 @@ const nomes=['Hino inicial','Hino do sacramento','Hino intermediário','Hino fin
 (q.get('h')||'').split('-').slice(0,4).forEach((n,i)=>{const h=HINOS.find(x=>x[0]===Number(n));if(!h)return;
  const li=el('li');li.append(el('p','',nomes[i]),el('b','',h[0]+'. '+h[1]));const a=el('a','bt b2','Ver a letra','https://www.churchofjesuschrist.org/study/manual/hymns/'+h[2]+'?lang=por');a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','Ver a letra de '+h[1]);li.append(a);$('lista').append(li)});
 $('hinos').hidden=!$('lista').children.length;
+/* a aula do domingo que vem (ou de hoje, se for domingo), direto, sem passar pela janela de entrada do Guia */
+{const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);const z=n=>String(n).padStart(2,'0');$('aula').href='https://guiadomembro.com.br/aula/'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
 addEventListener('hashchange',()=>location.reload());
 }
 </script></body></html>
