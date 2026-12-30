@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), K = 'missao-v1', IG = 'https://www.chu
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 
 // ---------- o que a pessoa já fez (só neste aparelho) ----------
-let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {} };
+let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null };
 try { const g = JSON.parse(localStorage.getItem(K) || '{}'); for (const k in S) if (g[k]) S[k] = g[k]; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 
@@ -264,7 +264,7 @@ function concluido() {
   const p = TUDO[TUDO.findIndex(x => x.id === U.id) + 1];
   $('#cx').innerHTML = `<div class="fimc"><h2>${hab(U) ? 'Treino feito' : rot(U) + (U.parte.id === 'licoes' && U.n !== '+' ? ' concluída' : ' concluído')}</h2>` + (hab(U) ? '<p>Repita este treino com outra pessoa. Cada repetição fica mais natural.</p>'
     : `<p>Para você não esquecer, estes ${U.p.length} tópicos voltam aos poucos. Quando você lembra, o intervalo aumenta.</p><ul class="agenda">${INT.map((d, k) => `<li><span>${k + 1}ª revisão</span><b>${k ? `${d} dias depois` : 'amanhã'}</b></li>`).join('')}</ul>`) +
-    `</div><div class="fimb">${fim ? '<a class="bt y" href="#capitulos">Tarefa de hoje feita. Voltar</a>' : ''}${p ? `<a class="bt ${fim ? '' : 'y'}" href="#${p.id}">Próximo: ${p.t}</a>` : ''}${fim ? '' : '<a class="bt" href="#capitulos">Parar por hoje</a>'}</div>`;
+    `</div><div class="fimb">${fim ? '<a class="bt y" href="#capitulos">Tarefa de hoje feita. Voltar</a>' : ''}${p ? `<a class="bt ${fim ? '' : 'y'}" href="#${p.id}">Próximo: ${p.t}</a>` : ''}${fim ? '' : '<a class="bt" href="#capitulos">Parar por hoje</a>'}<a class="bt" href="#compartilhar-${U.id}">Compartilhar o que aprendi</a></div>`;
   scrollTo(0, 0);
 }
 
@@ -350,7 +350,7 @@ function fimSit(x, k) {
     (k === 'p' ? `<p class="dica" style="margin-top:0">Ainda na ligação, responda em voz alta. Comece pelo que foi bom.</p><ol class="ps">${DEVO.map((d, i) => `<li><i>${i + 1}</i><div><b>${d}</b></div></li>`).join('')}</ol>`
       : `<p class="dica" style="margin-top:0">${k === 'm' ? 'Ouça primeiro o que a outra pessoa sentiu. Depois marque' : 'Marque'} o que você fez.</p><div class="ck">${CHECA.map(c => `<button type="button" data-ck aria-pressed="false"><i aria-hidden="true"></i>${c}</button>`).join('')}</div>`) +
     `<h2 class="sep">Um bom caminho</h2><p class="cam">${x.w}</p><p class="dica">Não existe resposta única. O Espírito guia cada conversa.</p>
-    <div class="fimb">${k === 'so' ? `<a class="bt y" href="#sit-${x.id}">Agora com outra pessoa</a>` : `<a class="bt y" href="#sit-${x.id}-${ot}">Trocar os papéis</a>`}<a class="bt" href="#sit-${px.id}">Próxima situação: ${px.n}</a></div></div>`; scrollTo(0, 0);
+    <div class="fimb">${k === 'so' ? `<a class="bt y" href="#sit-${x.id}">Agora com outra pessoa</a>` : `<a class="bt y" href="#sit-${x.id}-${ot}">Trocar os papéis</a>`}<a class="bt" href="#sit-${px.id}">Próxima situação: ${px.n}</a><a class="bt" href="#compartilhar-experiencia">Compartilhar a minha experiência</a></div></div>`; scrollTo(0, 0);
 }
 function toqueSit(b, d) {
   const x = SITS.find(s => s.id === $('#v').dataset.s); if (!x) return false;
@@ -362,9 +362,99 @@ function toqueSit(b, d) {
   return true;
 }
 
+// ---------- compartilhar: vira um cartão para o status e o Instagram ----------
+const CPT = { ap: 'O que eu aprendi', pr: 'Meu progresso', ex: 'Minha experiência' };
+const CPI = { ap: ['Eu não sabia que ', 'Agora consigo explicar ', 'Este versículo me ensinou que '], pr: ['Estou me preparando porque ', 'O que mais mudou em mim foi '], ex: ['Senti o Espírito quando ', 'Pratiquei com um amigo e ', 'Tive coragem de '] };
+let C = null, cpb = null, cpt = 0;
+const nums = () => [[TUDO.filter(u => !hab(u) && S.ok[u.id]).length, 'capítulo ou lição estudada', 'capítulos e lições estudados'], [Object.keys(S.en).length, 'tópico que já ensinei', 'tópicos que já ensinei'], [Object.keys(S.si).length, 'conversa praticada', 'conversas praticadas']].filter(x => x[0]);
+const quem = () => { const n = C.n.trim(); return C.q === 'm' ? (n ? n + ', membro' : 'Membro da Igreja') : (C.q === 'e' ? 'Élder' : 'Síster') + (n ? ' ' + n : ' em preparação'); };
+const aqui = () => location.href.split('#')[0].split('?')[0];
+function compartilhar(x) {
+  para(); U = null; $('#barra').hidden = true; $('#v').dataset.s = '';
+  C = Object.assign({ q: 'e', n: '', t: 'ap', k: '', f: 's', tx: {} }, S.cp || {}); C.tx = { ap: '', pr: '', ex: '', ...C.tx };
+  if (x === 'experiencia') C.t = 'ex';
+  else if (x) { const { u, t } = le(x); if (u && !hab(u)) { C.t = 'ap'; C.k = `${u.id}-t${(t || 0) + 1}`; } else if (u) C.t = 'ex'; }
+  $('#v').innerHTML = topo('capitulos', 'Capítulos', 'Compartilhe a sua experiência', 'O que você viveu pode ser o motivo de outra pessoa começar.') + `<div class="w cx form">
+    <p class="rot" id="c1" style="margin-top:0">Quem é você?</p><div class="op q3" role="group" aria-labelledby="c1"><button type="button" data-cq="e">Élder</button><button type="button" data-cq="s">Síster</button><button type="button" data-cq="m">Membro</button></div>
+    <label for="cn">Seu primeiro nome, se quiser</label><input id="cn" maxlength="24" autocomplete="given-name">
+    <p class="rot" id="c2">O que você quer mostrar?</p><div class="cpo" role="group" aria-labelledby="c2">${[['ap', 'O que eu aprendi', 'Uma verdade que marcou você'], ['pr', 'Meu progresso', 'O quanto você já caminhou'], ['ex', 'Minha experiência', 'Algo que aconteceu enquanto estudava ou praticava']].map(o => `<button type="button" class="o" data-ct="${o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>
+    <div id="cpc"></div>
+    <h2 class="sep">Seu cartão</h2><div class="op q2" role="group" aria-label="Formato"><button type="button" data-cf="s">Status e Stories</button><button type="button" data-cf="f">Feed</button></div>
+    <canvas id="cv" role="img"></canvas>
+    <div class="fimb"><button class="bt y" type="button" data-cs2>Compartilhar</button><button class="bt" type="button" data-cb>Salvar a imagem</button><a class="bt" id="cw" target="_blank" rel="noopener">Mandar só o texto no WhatsApp</a></div>
+    <p class="dica" id="cmsg" aria-live="polite">Nada é publicado sozinho. Você escolhe para quem mandar. Não coloque o nome nem a história de outra pessoa sem pedir a ela.</p></div>`;
+  $('#cn').value = C.n; $('#cn').oninput = e => { C.n = e.target.value; pinta(); };
+  campos(); scrollTo(0, 0);
+}
+function campos() {
+  document.querySelectorAll('[data-cq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cq === C.q));
+  document.querySelectorAll('[data-ct]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ct === C.t));
+  document.querySelectorAll('[data-cf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cf === C.f));
+  const N = nums(), T = TUDO.filter(u => !hab(u));
+  $('#cpc').innerHTML = (C.t === 'ap' ? `<label for="ck">Sobre qual tópico?</label><select id="ck"><option value="">Escolher um tópico</option>${T.map(u => `<optgroup label="${rot(u)}: ${u.t}">${u.p.map((t, k) => `<option value="${u.id}-t${k + 1}">${t[0]}</option>`).join('')}</optgroup>`).join('')}</select>` : '') +
+    (C.t === 'pr' ? `<p class="previa">${N.length ? 'O cartão já leva: ' + N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : 'Você ainda não concluiu nenhum capítulo. O cartão vai dizer que você começou agora.'}</p>` : '') +
+    `<label for="cx2">${{ ap: 'O que você aprendeu?', pr: 'Quer dizer algo mais?', ex: 'O que aconteceu?' }[C.t]}</label><textarea id="cx2" maxlength="260" rows="4"></textarea><p class="dica" id="cnt"></p>
+    <p class="dica">Não sabe como começar? Toque em uma frase:</p><div class="ini">${CPI[C.t].map(i => `<button type="button" data-ci="${i}">${i.trim()}…</button>`).join('')}</div>`;
+  if ($('#ck')) { $('#ck').value = C.k; $('#ck').onchange = e => { C.k = e.target.value; pinta(); }; }
+  const x = $('#cx2'); x.value = C.tx[C.t]; x.oninput = () => { C.tx[C.t] = x.value; pinta(); }; pinta();
+}
+const cptop = () => { const { u, t } = le(C.k || ''); return C.t === 'ap' && u && t !== null && u.p[t] ? u.p[t] : null; };
+function cpTexto() {
+  const t = cptop(), N = nums(), tx = C.tx[C.t].trim();
+  return [`${CPT[C.t]}${t ? ': ' + t[0] : ''}`, C.t === 'pr' && N.length ? N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : '', tx, t ? t[2] : '', `${quem()}\nEstou estudando o Pregar Meu Evangelho aqui, com vídeos e prática. Comece também:\n${aqui()}`].filter(Boolean).join('\n\n');
+}
+function pinta() {
+  $('#cnt').textContent = `${C.tx[C.t].length} de 260`; $('#cw').href = 'https://wa.me/?text=' + encodeURIComponent(cpTexto()); S.cp = C; salva();
+  clearTimeout(cpt); cpb = null; cpt = setTimeout(desenha, 120);
+}
+const logo = new Image(); logo.src = '/missao/logo.webp';
+async function desenha() {
+  const cv = $('#cv'); if (!cv) return;
+  try { await Promise.all([document.fonts.load('600 60px Spectral'), document.fonts.load('700 30px Inter'), document.fonts.load('400 30px Inter'), logo.decode()]); } catch (e) {}
+  if (!cv.isConnected) return;
+  const W = 1080, H = C.f === 's' ? 1920 : 1350, M = 96, g = cv.getContext('2d'), st = C.f === 's', t = cptop(), N = C.t === 'pr' ? nums() : [], tx = C.tx[C.t].trim();
+  cv.width = W; cv.height = H; cv.setAttribute('aria-label', 'Cartão: ' + cpTexto());
+  const se = (p, z) => g.font = `${p} ${z}px Spectral, Georgia, serif`, sa = (p, z) => g.font = `${p} ${z}px Inter, Arial, sans-serif`;
+  const quebra = (s, w) => { const L = []; for (const par of s.split('\n')) { let l = ''; for (let p of par.split(/\s+/)) { while (g.measureText(p).width > w) { let c = p.length - 1; while (g.measureText(p.slice(0, c)).width > w) c--; if (l) L.push(l); l = ''; L.push(p.slice(0, c)); p = p.slice(c); } const n = l ? l + ' ' + p : p; if (g.measureText(n).width > w) { L.push(l); l = p; } else l = n; } L.push(l); } return L; };
+  const bloco = (L, y, a) => { for (const l of L) { g.fillText(l, M, y); y += a; } return y; };
+  g.textBaseline = 'top'; g.fillStyle = '#972549'; g.fillRect(0, 0, W, H);
+  // rodapé creme com a marca e o endereço
+  const rb = st ? 330 : 236, ry = H - rb; g.fillStyle = '#FCF6EA'; g.fillRect(0, ry, W, rb);
+  const lg = st ? 132 : 116, ly = ry + 52; if (logo.complete && logo.naturalWidth) g.drawImage(logo, M, ly, lg, lg);
+  g.fillStyle = '#2E2328'; se(600, 46); g.fillText('Estude você também', M + lg + 32, ly + 8); g.fillStyle = '#972549'; let e = aqui().replace(/^https?:\/\/(www\.)?/, '').replace(/\/(index\.html)?$/, ''), z = 32; do sa(700, z--); while (g.measureText(e).width > W - M * 2 - lg - 32); g.fillText(e, M + lg + 32, ly + 72);
+  // conteúdo
+  let y = st ? 250 : 92; g.fillStyle = '#F2C14E'; sa(700, 38); g.fillText(CPT[C.t], M, y); y += 74;
+  const fim = ry - 170;
+  if (t) { g.fillStyle = '#fff'; se(600, st ? 60 : 52); y = bloco(quebra(t[0], W - M * 2), y, st ? 70 : 62) + 34; }
+  if (C.t === 'pr') {
+    const a = st ? 172 : 128; if (N.length) for (const n of N) { g.fillStyle = '#fff'; se(600, st ? 150 : 112); g.fillText(n[0], M, y); const w = g.measureText(n[0]).width; sa(400, 38); const L = quebra(n[0] === 1 ? n[1] : n[2], W - M * 2 - w - 34); L.forEach((l, i) => g.fillText(l, M + w + 34, y + (st ? 88 : 66) - L.length * 23 + i * 46)); y += a; }
+    else { g.fillStyle = '#fff'; se(600, 92); y = bloco(quebra('Comecei a estudar o Pregar Meu Evangelho', W - M * 2), y, 104); } y += 36;
+  }
+  const corpo = tx || (C.t === 'pr' ? '' : C.t === 'ap' ? 'Escreva o que você aprendeu, e o texto aparece aqui.' : 'Conte o que aconteceu, e o texto aparece aqui.');
+  if (corpo) { const h = fim - y - (t ? 70 : 0); let q = t || C.t === 'pr' ? 64 : 80, L; do { se(400, q); L = quebra(tx ? `“${corpo}”` : corpo, W - M * 2); } while (L.length * q * 1.3 > h && (q -= 2) > 28); g.fillStyle = tx ? '#fff' : '#E9C9D3'; y = bloco(L, y, q * 1.3) + 26; if (t) { g.fillStyle = '#F2C14E'; sa(700, 36); g.fillText(t[2], M, y); } }
+  g.fillStyle = '#fff'; sa(700, 40); g.fillText(quem(), M, ry - 104);
+  const m = C.f; cv.toBlob(b => { if (b && m === C.f) cpb = new File([b], 'minha-experiencia.png', { type: 'image/png' }); }, 'image/png');
+}
+function toqueCp(b, d) {
+  if ('cq' in d) { C.q = d.cq; campos(); }
+  else if ('ct' in d) { C.t = d.ct; campos(); }
+  else if ('cf' in d) { C.f = d.cf; campos(); }
+  else if ('ci' in d) { const x = $('#cx2'); x.value = C.tx[C.t] = d.ci; pinta(); x.focus(); x.setSelectionRange(x.value.length, x.value.length); }
+  else if ('cs2' in d || 'cb' in d) {
+    const m = x => $('#cmsg').textContent = x;
+    if (C.t !== 'pr' && !C.tx[C.t].trim()) { m('Escreva algumas palavras antes de compartilhar.'); $('#cx2').focus(); return true; }
+    if (!cpb) { m('Preparando a imagem. Toque outra vez.'); return true; }
+    const baixa = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(cpb); a.download = cpb.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); m('Imagem salva. Agora é só postar no status ou no Instagram.'); };
+    if ('cs2' in d && navigator.canShare && navigator.canShare({ files: [cpb] })) navigator.share({ files: [cpb], text: cpTexto() }).then(() => m('Compartilhado. Obrigado por ajudar outra pessoa a começar.'), e => { if (e.name !== 'AbortError') baixa(); });
+    else baixa();
+  } else return false;
+  return true;
+}
+
 // ---------- toques ----------
 $('#v').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (toqueCp(b, d)) return;
   if ('en' in d) { en = d.en === '' ? null : +d.en; ensina(); const c = $('.cab'), y = c.offsetTop + c.offsetHeight - $('.top').offsetHeight + 1; if (scrollY > y) scrollTo(0, y); return; }
   if ('enc' in d) return confere(b);
   if ('ck' in d) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
@@ -372,7 +462,7 @@ $('#v').addEventListener('click', e => {
   if ('vai' in d) { vai = d.vai === '1'; previa(); }
   else if (toqueSit(b, d)) return;
   else if ('min' in d) { mins = +d.min; previa(); }
-  else if ('apaga' in d) { if (b.textContent !== 'Toque outra vez para apagar') b.textContent = 'Toque outra vez para apagar'; else { S.eu = S.hj = null; salva(); location.hash = 'capitulos'; } }
+  else if ('apaga' in d) { if (b.textContent !== 'Toque outra vez para apagar') b.textContent = 'Toque outra vez para apagar'; else { S.eu = S.hj = S.cp = null; salva(); location.hash = 'capitulos'; } }
   else if ('seguir' in d) { $('.pas').hidden = false; mostra(1); }
   else if ('passo' in d) { passo = +d.passo; T = 0; mostra(1); }
   else if ('volta' in d) { T--; mostra(1); }
@@ -401,8 +491,9 @@ $('#prox').addEventListener('click', () => {
 $('#busca').addEventListener('input', lista);
 
 function rota() {
-  const h = decodeURIComponent(location.hash.slice(1)), { u, t, p, g } = le(h), sm = h.match(/^(?:situacoes|sit-([a-z]+)(?:-(m|p|so))?)$/), rv = h === 'revisar' || h === 'plano' || !!sm, fora = $('#ini').hidden;
+  const h = decodeURIComponent(location.hash.slice(1)), { u, t, p, g } = le(h), sm = h.match(/^(?:situacoes|sit-([a-z]+)(?:-(m|p|so))?)$/), cm = h.match(/^compartilhar(?:-(.+))?$/), rv = h === 'revisar' || h === 'plano' || !!sm || !!cm, fora = $('#ini').hidden;
   $('#ini').hidden = !!u || rv; $('#v').hidden = !u && !rv; $('#barra').hidden = !u; $('#man').hidden = !!u || rv;
+  if (cm) return compartilhar(cm[1]);
   if (sm) return situacao(sm[1], sm[2]);
   if (rv) return h === 'plano' ? plano() : revisar();
   if (!u) { para(); U = null; $('#v').innerHTML = ''; if (PARTES.some(p => p.id === h)) { if (parte !== h) $('#busca').value = ''; parte = h; } inicio(); if (fora) scrollTo(0, 0); return; }
