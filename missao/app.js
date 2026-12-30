@@ -36,7 +36,7 @@ const dataN = s => { const [a, m, d] = s.split('-').map(Number); return Math.flo
 const falta = () => S.eu && S.eu.dia ? dataN(S.eu.dia) - hoje() : null;
 const porExt = n => new Date(n * 864e5).toLocaleDateString('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: new Date(n * 864e5).getUTCFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 // parte do tempo do dia fica para as revisões
-const dias = m => Math.ceil(total() / (m * .75));
+const dias = m => Math.ceil(total() / (m * .63));
 function dia(novo) {
   if (!S.eu) return null;
   if (S.hj && S.hj.d === hoje() && !novo) return S.hj;
@@ -89,7 +89,7 @@ function inicio() {
     meu.insertAdjacentHTML('beforeend', '<a href="#plano">Editar meu plano</a>');
   }
   hj.hidden = !e || !L.length;
-  if (!hj.hidden) hj.innerHTML = `<h2>${ab.length ? `Hoje, cerca de ${ab.reduce((n, i) => n + i.m, 0)} min` : 'Tarefa de hoje feita'}</h2><ul>${L.map(i => `<li><a href="#${i.h}" class="${i.f ? 'f' : ''}"><i aria-hidden="true">${i.f ? '✓' : ''}</i><span><small>${i.s}</small><b>${i.n}</b></span><em>${i.f ? 'Feito' : i.m + ' min'}</em></a></li>`).join('')}</ul>${ab.length ? '' : '<p>Amanhã tem mais. Se quiser, adiante o próximo passo.</p>'}`;
+  if (!hj.hidden) hj.innerHTML = `<h2>${ab.length ? `Hoje, cerca de ${ab.reduce((n, i) => n + i.m, 0)} min` : 'Tarefa de hoje feita'}</h2><ul>${L.map(i => `<li><a href="#${i.h}" class="${i.f ? 'f' : ''}"><i aria-hidden="true">${i.f ? '✓' : ''}</i><span><small>${i.s}</small><b>${i.n}</b></span><em>${i.f ? 'Feito' : i.m + ' min'}</em></a></li>`).join('')}</ul>${ab.length ? '' : `<p>${faltam().length ? 'Amanhã tem mais. Se quiser, adiante o próximo passo.' : 'Você estudou tudo. Agora é só revisar quando os tópicos voltarem.'}</p>`}`;
   c.href = '#' + px.id; c.className = 'bt ' + (e ? 'y' : 'cl'); c.textContent = f.length ? 'Continuar: ' + (hab(px) ? px.t : rot(px).toLowerCase()) : 'Começar pelo capítulo 1';
   if (e) { const pp = ab[0] ? ab[0].h : faltam()[0]; c.hidden = !pp; if (pp) { c.href = '#' + pp; c.textContent = ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'; c.className = 'bt ' + (ab.length ? 'y' : 'cl'); } } else c.hidden = false;
   lista();
