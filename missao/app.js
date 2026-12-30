@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), K = 'missao-v1', IG = 'https://www.chu
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 
 // ---------- o que a pessoa já fez (só neste aparelho) ----------
-let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null };
+let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null, se: {} };
 try { const g = JSON.parse(localStorage.getItem(K) || '{}'); for (const k in S) if (g[k]) S[k] = g[k]; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 
@@ -11,10 +11,21 @@ const TODOS = PARTES.flatMap(p => p.u.map(u => ({ ...u, parte: p })));
 // ordem do manual: as lições ficam no capítulo 3, e cada treino vem logo depois do capítulo dele
 const TUDO = 'cap-1 cap-2 cap-3 licao-1 licao-2 licao-3 licao-4 convite cap-4 orar cap-5 livro cap-6 cap-7 cap-8 cap-9 conversar cap-10 escritura perguntar ouvir testemunho duvidas cap-11 convidar cap-12 cap-13'.split(' ').map(i => TODOS.find(u => u.id === i));
 const hab = u => u.parte.id === 'habilidades';
-const rot = u => hab(u) ? 'Habilidade' : u.parte.id === 'capitulos' ? 'Capítulo ' + u.n : u.n === '+' ? 'Convite' : 'Lição ' + u.n;
+// os livros da estante: cada um tem as suas partes
+const MAN = IG + '/study/manual/', AJ = MAN + 'resource-booklet-adjusting-to-missionary-life/adjusting-to-missionary-life?lang=por';
+const LIVROS = [
+  { t: 'Pregar Meu Evangelho', s: 'O manual principal, com vídeos', c: CAPA, a: 'aulas', p: [['capitulos', 'Capítulos'], ['licoes', 'Lições'], ['habilidades', 'Habilidades']], m: MAN + 'preach-my-gospel-2023?lang=por' },
+  { t: 'Folhetos de ensino', s: 'O que você entrega a quem está ensinando', c: '27b478b1ac28562be191132122967a6117ce0010', p: [['folhetos', '']] },
+  { t: 'Padrões Missionários', s: 'Para Discípulos de Jesus Cristo, edição de 2026', c: '013f81265aaf993def49d0a2f1209b84d15c74f5', p: [['padroes', '']], m: MAN + 'missionary-standards-for-disciples-of-jesus-christ-2026?lang=por' },
+  { t: 'Ajustar-se à Vida Missionária', s: 'O livreto e as 12 primeiras semanas', c: '519ca35859c391c297e4cf6d72c418cdb7c03262', p: [['ajustar', 'O livreto'], ['semanas', 'As 12 semanas']], m: AJ }];
+const livro = p => LIVROS.find(l => l.p.some(x => x[0] === p)), nova = u => livro(u.parte.id) !== LIVROS[0];
+const GERAL = [...TUDO, ...TODOS.filter(nova)], doLivro = u => nova(u) ? u.parte.u : TUDO;
+const ensino = u => ['licoes', 'folhetos'].includes(u.parte.id);
+const FOL = { 'licao-1': ['folheto-1'], 'licao-2': ['folheto-2'], 'licao-3': ['folheto-3'], 'licao-4': ['folheto-4', 'folheto-5', 'folheto-6'] };
+const rot = u => nova(u) ? (u.parte.id === 'folhetos' ? 'Folheto ' : 'Parte ') + u.n : hab(u) ? 'Habilidade' : u.parte.id === 'capitulos' ? 'Capítulo ' + u.n : u.n === '+' ? 'Convite' : 'Lição ' + u.n;
 const min = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const le = h => { const m = h.match(/^(.+?)(?:-(t|p|g)(\d+))?$/) || ['', '']; return { u: TUDO.find(x => x.id === m[1]), t: m[2] === 't' ? m[3] - 1 : null, p: m[2] === 'p' ? m[3] - 1 : m[2] === 'g' ? 1 : null, g: m[2] === 'g' ? m[3] - 1 : null }; };
+const le = h => { const m = h.match(/^(.+?)(?:-(t|p|g)(\d+))?$/) || ['', '']; return { u: GERAL.find(x => x.id === m[1]), t: m[2] === 't' ? m[3] - 1 : null, p: m[2] === 'p' ? m[3] - 1 : m[2] === 'g' ? 1 : null, g: m[2] === 'g' ? m[3] - 1 : null }; };
 
 // ---------- revisão espaçada ----------
 const hoje = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
@@ -22,10 +33,10 @@ const INT = [1, 3, 7, 15, 30], quando = n => n === 1 ? 'amanhã' : `em ${n} dias
 const agenda = (u, d) => { if (!hab(u)) u.p.forEach((_, k) => { const id = `${u.id}-t${k + 1}`; if (!S.rv[id]) S.rv[id] = { n: 0, d }; }); };
 const venc = () => Object.keys(S.rv).filter(k => S.rv[k].d <= hoje() && le(k).u);
 const proxima = () => { const l = Object.values(S.rv).map(x => x.d - hoje()).filter(x => x > 0); return l.length ? Math.min(...l) : 0; };
-TUDO.filter(u => S.ok[u.id]).forEach(u => agenda(u, hoje())); // quem já tinha estudado entra na revisão
+GERAL.filter(u => S.ok[u.id]).forEach(u => agenda(u, hoje())); // quem já tinha estudado entra na revisão
 
 // ---------- plano: cada passo de cada página é uma tarefa ----------
-TUDO.filter(u => S.ok[u.id]).forEach(u => { S.fe[u.id] = [1, 1, 1]; });
+GERAL.filter(u => S.ok[u.id]).forEach(u => { S.fe[u.id] = [1, 1, 1]; });
 const PASSOS = ['Assista', 'Estude', 'Pratique'];
 const grupos = u => hab(u) ? [] : telas(u).filter(a => a.r).map(a => a.r);
 const custo = (u, k, g) => Math.max(1, Math.round(g != null ? (grupos(u)[g] || []).length * 2.4 + 1 : k === 0 ? u.v.reduce((n, v) => n + v.s, 0) / 60 : k === 1 ? (hab(u) ? 2 : u.p.length * 2.6) : hab(u) ? (u.x.tempo || 2) : u.x.attr ? 11 : 9));
@@ -56,33 +67,42 @@ function marca(k, g) {
 // ---------- busca ----------
 const lim = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/doutrina e convenios/g, 'd&c').replace(/[–—]/g, '-');
 const tem = (t, p) => new RegExp('(^|[^a-z0-9])' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (p.length < 4 ? '(?![a-z0-9])' : '')).test(t);
-const IDX = TUDO.flatMap(u => (u.p.length ? u.p : [['', '', '']]).map((t, k) => ({ u, t, k, a: lim(u.t + ' ' + t[0]), b: lim([u.t, rot(u), u.i, t[0], t[1], t[2], t[2] ? V[t[2]][0] : ''].join(' ')) })));
+const IDX = GERAL.flatMap(u => (u.p.length ? u.p : [['', '', '']]).map((t, k) => ({ u, t, k, a: lim(u.t + ' ' + t[0]), b: lim([u.t, rot(u), u.i, t[0], t[1], t[2], t[2] ? V[t[2]][0] : ''].join(' ')) })));
 
 let parte = 'capitulos', U = null, passo = 0, T = 0, rel = null, qz = null, cs = null, R = null;
 const para = () => { clearInterval(rel); rel = null; solta(); };
-$('#capa').src = img(CAPA, 320);
 
 // ---------- início ----------
 function lista() {
   const q = lim($('#busca').value.trim()), L = $('#lista');
-  document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + parte ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (q) {
     const w = q.split(/\s+/).filter(x => x.length > 1 || /\d/.test(x)), n = (x, c) => w.every(y => tem(x[c], y));
     const st = SITS.filter(x => w.every(y => tem(lim([x.n, x.a, x.r].join(' ')), y)));
     const r = IDX.filter(x => n(x, 'b')).sort((a, b) => n(b, 'a') - n(a, 'a')).slice(0, 40);
     const nr = r.length + st.length; $('#it').textContent = nr ? nr + (nr === 1 ? ' resultado' : ' resultados') : 'Nada encontrado. Tente uma palavra só, como “fé” ou “Alma”.';
     L.className = 'lst sf';
-    L.innerHTML = st.map(x => `<li><a href="#sit-${x.id}"><span><b>${x.a}</b><small>Situação para praticar: ${x.n}</small></span><i aria-hidden="true">›</i></a></li>`).join('') + r.map(x => `<li><a href="#${x.u.id}-t${x.k + 1}"><span><b>${x.t[0] || x.u.t}</b><small>${[hab(x.u) ? x.u.t : rot(x.u), x.t[2]].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></a></li>`).join('');
+    L.innerHTML = st.map(x => `<li><a href="#sit-${x.id}"><span><b>${x.a}</b><small>Situação para praticar: ${x.n}</small></span><i aria-hidden="true">›</i></a></li>`).join('') + r.map(x => `<li><a href="#${x.u.id}-t${x.k + 1}"><span><b>${x.t[0] || x.u.t}</b><small>${[hab(x.u) ? x.u.t : rot(x.u), nova(x.u) ? livro(x.u.parte.id).t : '', x.t[2]].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></a></li>`).join('');
     return;
   }
-  $('#it').textContent = ''; L.className = 'lst';
-  L.innerHTML = TODOS.filter(u => u.parte.id === parte).map((u, k) => `<li><a href="#${u.id}"><img src="${img(u.img, 320)}" alt="" width="112" height="72" ${k > 4 ? 'loading="lazy"' : ''}><span>${hab(u) ? '' : `<small>${rot(u)}</small>`}<b>${u.t}</b></span>${S.ok[u.id] ? '<i class="f" aria-label="estudado">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`).join('');
+  $('#it').textContent = ''; L.innerHTML = '';
 }
+const aulas = p => TODOS.filter(u => u.parte.id === p);
+const linha = (u, k) => `<li><a href="#${u.id}"><img src="${img(u.img, 320)}" alt="" width="112" height="72" ${k > 4 ? 'loading="lazy"' : ''}><span>${hab(u) ? '' : `<small>${rot(u)}</small>`}<b>${u.t}</b></span>${S.ok[u.id] ? '<i class="f" aria-label="estudado">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`;
+const estante = () => $('#est').innerHTML = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 320)}" alt="" width="84" height="108"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join('');
+
+// ---------- a página de um livro ----------
+function abreLivro(p) {
+  para(); U = null; parte = p; $('#barra').hidden = true; const l = livro(p), v = $('#v'), m = $('#man'); v.dataset.s = ''; m.hidden = !l.m; if (l.m) m.href = l.m;
+  v.innerHTML = `<div class="cab"><div class="w lv"><div><a href="#inicio">‹ Início</a><h1>${l.t}</h1><p>${l.s}</p></div><img src="${img(l.c, 320)}" alt="" width="84" height="108"></div></div><div class="w">` +
+    (l.p.length > 1 ? `<nav class="tabs" style="--n:${l.p.length}" aria-label="Partes do livro">${l.p.map(x => `<a href="#${x[0]}" ${x[0] === p ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav>` : '') +
+    (p === 'semanas' ? semanas() : `<ul class="lst">${aulas(p).map(linha).join('')}</ul>`) + '</div>';
+}
+const semanas = () => { const px = SEMANAS.find(w => !S.se[w.n]); return `<p class="sint">Nas 12 primeiras semanas de campo, o missionário novo estuda de 30 a 60 minutos a mais por dia com o treinador. Aqui você já pratica cada tema antes de ir.</p>` + SEMANAS.map(w => `<details class="ap se" ${w === px ? 'open' : ''}><summary><span><small>Semana ${w.n}${S.se[w.n] ? ' · feita' : ''}</small><b>${w.t}</b></span></summary><h3>No campo</h3><p>${w.c}</p><h3>Faça agora, antes da missão</h3><p>${w.a}</p><h3>Estude</h3>${w.l.map(i => { const u = le(i).u; return `<a class="lig" href="#${i}">${hab(u) ? 'Treino' : rot(u)}: ${u.t} ›</a>`; }).join('')}<button class="bt ${S.se[w.n] ? 'ok' : 'b'} cheio" type="button" data-se="${w.n}" aria-pressed="${!!S.se[w.n]}">${S.se[w.n] ? 'Semana feita' : 'Marcar como feita'}</button></details>`).join('') + '<p class="pe">A Igreja pede esse estudo extra, mas não fixa um tema para cada semana. A divisão acima é uma sugestão do Guia do Membro.</p>'; };
 function inicio() {
   const n = TUDO.filter(u => !hab(u)), f = n.filter(u => S.ok[u.id]), px = TUDO.find(u => !S.ok[u.id]) || TUDO[0], c = $('#cont'), dv = venc().length, pr = proxima();
   const e = S.eu, L = itens(), ab = L.filter(i => !i.f), fd = falta(), hj = $('#hoje');
   $('#andam').hidden = !f.length; $('#barrinha').style.width = f.length / n.length * 100 + '%';
-  $('#quanto').textContent = `${f.length} de ${n.length} estudados` + (!dv && pr ? `. Próxima revisão: ${quando(pr)}.` : '');
+  $('#quanto').textContent = `Pregar Meu Evangelho: ${f.length} de ${n.length} estudados` + (!dv && pr ? `. Próxima revisão: ${quando(pr)}.` : '');
   $('#rev').hidden = !dv || !!e; $('#rev').textContent = `Revisar ${Math.min(dv, 10)} ${dv === 1 ? 'tópico' : 'tópicos'} de hoje`;
   const meu = $('#meu'); meu.hidden = !e; $('#frase').hidden = !!e; const ns = SITS.filter(x => S.si[x.id]).length; $('#nsit').textContent = ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações, com alguém ou sozinho`; $('#montar').hidden = !!e;
   if (e) {
@@ -95,7 +115,7 @@ function inicio() {
   if (!hj.hidden) hj.innerHTML = `<h2>${ab.length ? `Hoje, cerca de ${ab.reduce((n, i) => n + i.m, 0)} min` : 'Tarefa de hoje feita'}</h2><ul>${L.map(i => `<li><a href="#${i.h}" class="${i.f ? 'f' : ''}"><i aria-hidden="true">${i.f ? '✓' : ''}</i><span><small>${i.s}</small><b>${i.n}</b></span><em>${i.f ? 'Feito' : i.m + ' min'}</em></a></li>`).join('')}</ul>${ab.length ? '' : `<p>${faltam().length ? 'Amanhã tem mais. Se quiser, adiante o próximo passo.' : 'Você estudou tudo. Agora é só revisar quando os tópicos voltarem.'}</p>`}`;
   c.href = '#' + px.id; c.className = 'bt ' + (e ? 'y' : 'cl'); c.textContent = f.length ? 'Continuar: ' + (hab(px) ? px.t : rot(px).toLowerCase()) : 'Começar pelo capítulo 1';
   if (e) { const pp = ab[0] ? ab[0].h : faltam()[0]; c.hidden = !pp; if (pp) { c.href = '#' + pp; c.textContent = ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'; c.className = 'bt ' + (ab.length ? 'y' : 'cl'); } } else c.hidden = false;
-  lista();
+  estante(); lista();
 }
 
 // ---------- meu plano ----------
@@ -104,7 +124,7 @@ const iso = n => new Date(n * 864e5).toISOString().slice(0, 10);
 let mins = 15, vai = true;
 function plano() {
   para(); U = null; $('#barra').hidden = true; const e = S.eu || {}; mins = e.min || 15; vai = !e.est;
-  $('#v').innerHTML = `<div class="cab"><div class="w"><a href="#capitulos">‹ Capítulos</a><h1>Meu plano de estudo</h1></div></div><form class="w cx form" id="fp">
+  $('#v').innerHTML = `<div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Meu plano de estudo</h1></div></div><form class="w cx form" id="fp">
   <div class="op q2" role="group" aria-label="Para que é o plano"><button type="button" data-vai="1">Vou para a missão</button><button type="button" data-vai="0">Quero estudar mais</button></div>
   <div id="sovai"><p class="dica">Ainda não recebeu o chamado? Deixe em branco o que não souber e complete depois.</p>
   <label for="f-dia">Quando começa o CTM?</label><input type="date" id="f-dia" min="${iso(hoje())}">
@@ -130,11 +150,11 @@ function previa() {
 }
 function salvaPlano(ev) {
   ev.preventDefault(); const v = k => $('#f-' + k).value.trim(), d = vai ? v('dia') : ''; if (d && dataN(d) < hoje()) { previa(); $('#f-dia').focus(); return; }
-  const muda = !S.eu || S.eu.min !== mins; S.eu = { dia: d, ctm: vai ? v('ctm') : '', missao: vai ? v('missao') : '', est: !vai, estaca: v('estaca'), ala: v('ala'), min: mins }; dia(muda); salva(); location.hash = 'capitulos';
+  const muda = !S.eu || S.eu.min !== mins; S.eu = { dia: d, ctm: vai ? v('ctm') : '', missao: vai ? v('missao') : '', est: !vai, estaca: v('estaca'), ala: v('ala'), min: mins }; dia(muda); salva(); location.hash = 'inicio';
 }
 function fimDoDia(seg) {
   para(); $('#barra').hidden = $('.pas').hidden = true; const fd = falta();
-  $('#cx').innerHTML = `<div class="fimc"><h2>Tarefa de hoje feita</h2><p>${fd > 1 ? `Faltam ${fd} dias para o CTM. ` : ''}Volte amanhã. Um pouco por dia fixa mais do que tudo de uma vez.</p></div><div class="fimb"><a class="bt y" href="#capitulos">Parar por hoje</a>${seg ? '<button class="bt" type="button" data-seguir>Continuar estudando</button>' : ''}</div>`; scrollTo(0, 0);
+  $('#cx').innerHTML = `<div class="fimc"><h2>Tarefa de hoje feita</h2><p>${fd > 1 ? `Faltam ${fd} dias para o CTM. ` : ''}Volte amanhã. Um pouco por dia fixa mais do que tudo de uma vez.</p></div><div class="fimb"><a class="bt y" href="#inicio">Parar por hoje</a>${seg ? '<button class="bt" type="button" data-seguir>Continuar estudando</button>' : ''}</div>`; scrollTo(0, 0);
 }
 
 // ---------- telas de estudo ----------
@@ -153,11 +173,11 @@ const nome = h => { const { u, t } = le(h); return t === null ? (hab(u) ? 'trein
 const F = k => FUNDO[`${U.id}-t${k + 1}`];
 const pontos = k => `<ul class="objs">${F(k).K.map(x => `<li>${x}</li>`).join('')}</ul>`;
 function estudo(k) {
-  const t = U.p[k], f = F(k), lic = U.parte.id === 'licoes';
+  const t = U.p[k], f = F(k), lic = ensino(U);
   return `<section class="tp"><h2>${t[0]}</h2>${f.E.map(p => `<p class="e">${p}</p>`).join('')}
     <div class="chave"><strong>Para guardar</strong>${pontos(k)}</div>
     <h3>A escritura principal</h3>${verso(t[2])}
-    <h3>Mais evidências</h3>${f.S.map(([r, q]) => `<details class="ap"><summary><span><b>${q}</b><small>${r}</small></span></summary><p class="vs">${V[r][0]}</p><a class="lig" href="${V[r][1]}">Ler no site da Igreja</a></details>`).join('')}
+    <h3>${f.S.length > 1 ? 'Mais evidências' : 'Outra evidência'}</h3>${f.S.map(([r, q]) => `<details class="ap"><summary><span><b>${q}</b><small>${r}</small></span></summary><p class="vs">${V[r][0]}</p><a class="lig" href="${V[r][1]}">Ler no site da Igreja</a></details>`).join('')}
     <h3>${lic ? 'Como dizer a alguém' : 'Na prática'}</h3><p class="${lic ? 'diz' : 'e'}">${lic ? `“${f.D}”` : f.D}</p>
     <h3>${lic ? 'Pergunte à pessoa' : 'Para você pensar'}</h3><p class="e">${f.P}</p></section>`;
 }
@@ -183,20 +203,23 @@ function confere(b) {
   b.nextElementSibling.remove(); b.replaceWith(d); d.scrollIntoView({ block: 'start' }); scrollBy(0, -130);
 }
 
+// a lição e o folheto dela, um leva ao outro
+const par = () => { const f = FOL[U.id], l = Object.keys(FOL).find(k => FOL[k].includes(U.id)); return f ? `<h2 class="sep">${f.length > 1 ? 'Folhetos desta lição' : 'Folheto desta lição'}</h2>${f.map(i => `<a class="lig" href="#${i}">${le(i).u.t} ›</a>`).join('')}` : l ? `<h2 class="sep">Lição deste folheto</h2><a class="lig" href="#${l}">${rot(le(l).u)}: ${le(l).u.t} ›</a>` : ''; };
 function monta() {
   $('#v').innerHTML = `<div class="cab"><div class="foto"><img src="${img(U.img, 800)}" alt=""></div><div class="w"><a href="#${U.parte.id}">‹ ${U.parte.t}</a>${hab(U) ? '' : `<p class="rt">${rot(U)}</p>`}<h1>${U.t}</h1></div></div>
-  <div class="pas"><div class="w">${['Assista', 'Estude', 'Pratique'].map((t, k) => `<button type="button" data-passo="${k}">${t}</button>`).join('')}</div></div><div class="w cx" id="cx"></div>`;
+  <div class="pas"><div class="w">${[U.v.length ? 'Assista' : 'Comece', 'Estude', 'Pratique'].map((t, k) => `<button type="button" data-passo="${k}">${t}</button>`).join('')}</div></div><div class="w cx" id="cx"></div>`;
 }
 function mostra(sobe) {
   para();
-  const x = U.x, cx = $('#cx'), pb = $('#prox'), ler = $('#ler'), man = U.l + '?lang=por';
+  const x = U.x, cx = $('#cx'), pb = $('#prox'), ler = $('#ler'), man = U.l + (U.l.includes('?') ? '' : '?lang=por');
   pb.className = 'bt y'; $('.foto').hidden = passo > 0; $('#barra').hidden = ler.hidden = false;
   document.querySelectorAll('.pas button').forEach((b, k) => k === passo ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
-  ler.href = man; ler.textContent = hab(U) ? 'Ler no site' : 'Ler no manual';
+  ler.href = man; ler.textContent = hab(U) ? 'Ler no site' : nova(U) ? 'Ler o original' : 'Ler no manual';
   if (passo === 0) {
     cx.innerHTML = `<div class="obj"><strong>${U.parte.id === 'capitulos' ? 'Seu objetivo' : 'Ideia central'}</strong><p>${U.i}</p></div>` +
-      (U.q ? `<div class="pense antes"><strong>Assista pensando nisto</strong><p>${U.q}</p></div>` : '') +
-      U.v.map(v => `<div class="vd"><video controls playsinline preload="none" poster="${img(v.p, 640)}" src="${mp4(v.h)}"></video><b>${v.t}</b><span>${min(v.s)}</span></div>`).join('');
+      (U.q ? `<div class="pense antes"><strong>${U.v.length ? 'Assista' : 'Estude'} pensando nisto</strong><p>${U.q}</p></div>` : '') +
+      U.v.map(v => `<div class="vd"><video controls playsinline preload="none" poster="${img(v.p, 640)}" src="${mp4(v.h)}"></video><b>${v.t}</b><span>${min(v.s)}</span></div>`).join('') +
+      (U.v.length ? '' : `<h2>Nesta aula</h2><ul class="lst sf">${U.p.map((t, k) => `<li><a href="#${U.id}-t${k + 1}"><span><b>${t[0]}</b></span><i aria-hidden="true">›</i></a></li>`).join('')}</ul>`) + par();
     pb.textContent = 'Estudar';
   } else if (passo === 1 && hab(U)) {
     cx.innerHTML = '<h2>Como fazer</h2>' + (U.p.length
@@ -211,7 +234,7 @@ function mostra(sobe) {
     } else {
       const t = U.p[a.t], lg = LIGA[`${U.id}-t${a.t + 1}`];
       cx.innerHTML = ondas(T, L.length) + estudo(a.t) + `${lg ? `<a class="lig" href="#${lg}">Este tema continua em: ${nome(lg)} ›</a>` : ''}`;
-      ler.href = `${man}#${t[3]}`; ler.textContent = 'Ler este tópico';
+      ler.href = /^http/.test(t[3]) ? t[3] : `${man}#${t[3]}`; ler.textContent = 'Ler este tópico';
     }
     if (T) cx.insertAdjacentHTML('beforeend', '<button class="volt" type="button" data-volta>Voltar uma tela</button>');
     pb.textContent = T < L.length - 1 ? 'Próximo' : 'Praticar';
@@ -261,23 +284,23 @@ function attr() {
 function concluido() {
   para(); $('#barra').hidden = $('.pas').hidden = true;
   const fim = S.eu && itens().length && itens().every(i => i.f);
-  const p = TUDO[TUDO.findIndex(x => x.id === U.id) + 1];
-  $('#cx').innerHTML = `<div class="fimc"><h2>${hab(U) ? 'Treino feito' : rot(U) + (U.parte.id === 'licoes' && U.n !== '+' ? ' concluída' : ' concluído')}</h2>` + (hab(U) ? '<p>Repita este treino com outra pessoa. Cada repetição fica mais natural.</p>'
+  const dl = doLivro(U), p = dl[dl.findIndex(x => x.id === U.id) + 1], lv = livro(U.parte.id);
+  $('#cx').innerHTML = `<div class="fimc"><h2>${hab(U) ? 'Treino feito' : rot(U) + ((U.parte.id === 'licoes' && U.n !== '+') || (nova(U) && U.parte.id !== 'folhetos') ? ' concluída' : ' concluído')}</h2>` + (hab(U) ? '<p>Repita este treino com outra pessoa. Cada repetição fica mais natural.</p>'
     : `<p>Para você não esquecer, estes ${U.p.length} tópicos voltam aos poucos. Quando você lembra, o intervalo aumenta.</p><ul class="agenda">${INT.map((d, k) => `<li><span>${k + 1}ª revisão</span><b>${k ? `${d} dias depois` : 'amanhã'}</b></li>`).join('')}</ul>`) +
-    `</div><div class="fimb">${fim ? '<a class="bt y" href="#capitulos">Tarefa de hoje feita. Voltar</a>' : ''}${p ? `<a class="bt ${fim ? '' : 'y'}" href="#${p.id}">Próximo: ${p.t}</a>` : ''}${fim ? '' : '<a class="bt" href="#capitulos">Parar por hoje</a>'}<a class="bt" href="#compartilhar-${U.id}">Compartilhar o que aprendi</a></div>`;
+    `</div><div class="fimb">${fim ? '<a class="bt y" href="#inicio">Tarefa de hoje feita. Voltar</a>' : ''}${p ? `<a class="bt ${fim ? '' : 'y'}" href="#${p.id}">Próximo: ${p.t}</a>` : `<a class="bt" href="#${lv.p[0][0]}">Ver todas as aulas</a>`}${fim ? '' : '<a class="bt" href="#inicio">Parar por hoje</a>'}<a class="bt" href="#compartilhar-${U.id}">Compartilhar o que aprendi</a></div>`;
   scrollTo(0, 0);
 }
 
 // ---------- revisão do dia, com capítulos misturados ----------
 function revisar() {
   para(); U = null; R = { l: mistura(venc()).slice(0, 10), k: 0, ab: false, ok: 0 }; $('#barra').hidden = true;
-  $('#v').innerHTML = '<div class="cab"><div class="w"><a href="#capitulos">‹ Capítulos</a><h1>Revisão de hoje</h1></div></div><div class="w cx" id="cx"></div>'; carta(); scrollTo(0, 0);
+  $('#v').innerHTML = '<div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Revisão de hoje</h1></div></div><div class="w cx" id="cx"></div>'; carta(); scrollTo(0, 0);
 }
 function carta() {
   const c = $('#cx');
   if (R.k >= R.l.length) {
     const rest = venc().length, m = proxima(); if (R.l.length && S.hj && S.hj.d === hoje()) { S.hj.rf = true; salva(); }
-    c.innerHTML = `<div class="fimc"><h2>${R.l.length ? `Você lembrou de ${R.ok} de ${R.l.length}` : 'Nada para revisar hoje'}</h2><p>${rest ? `Ainda ${rest === 1 ? 'há 1 tópico' : `há ${rest} tópicos`} para hoje. Continue agora ou volte mais tarde.` : m ? `A próxima revisão é ${quando(m)}.` : 'Conclua um capítulo, e os tópicos dele aparecem aqui no dia seguinte.'}</p></div><div class="fimb">${rest ? '<button class="bt y" type="button" data-mais>Continuar revisando</button>' : ''}<a class="bt" href="#capitulos">Voltar aos capítulos</a></div>`;
+    c.innerHTML = `<div class="fimc"><h2>${R.l.length ? `Você lembrou de ${R.ok} de ${R.l.length}` : 'Nada para revisar hoje'}</h2><p>${rest ? `Ainda ${rest === 1 ? 'há 1 tópico' : `há ${rest} tópicos`} para hoje. Continue agora ou volte mais tarde.` : m ? `A próxima revisão é ${quando(m)}.` : 'Conclua um capítulo, e os tópicos dele aparecem aqui no dia seguinte.'}</p></div><div class="fimb">${rest ? '<button class="bt y" type="button" data-mais>Continuar revisando</button>' : ''}<a class="bt" href="#inicio">Voltar ao início</a></div>`;
     return;
   }
   const id = R.l[R.k], { u, t: k } = le(id), t = u.p[k], inv = S.rv[id].n % 2; // alterna: título na frente ou versículo na frente
@@ -300,7 +323,7 @@ const apoio = x => `<h2 class="sep">Para usar na conversa</h2>${x.t.map(i => { c
 function situacao(id, papel) {
   para(); U = null; $('#barra').hidden = true; const v = $('#v'), x = SITS.find(s => s.id === id);
   if (!x) {
-    v.innerHTML = topo('capitulos', 'Capítulos', 'Aplique o que você aprendeu', 'Escolha uma pessoa e pratique a conversa. Serve para élderes, sísteres e todos os membros.') +
+    v.innerHTML = topo('inicio', 'Início', 'Aplique o que você aprendeu', 'Escolha uma pessoa e pratique a conversa. Serve para élderes, sísteres e todos os membros.') +
       `<div class="w cx"><ul class="lst sf st">${SITS.map(s => `<li><a href="#sit-${s.id}"><span><small>${s.n}, ${s.i} anos</small><b>${s.a}</b><em>${s.r}</em></span>${S.si[s.id] ? '<i class="f" aria-label="praticada">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`).join('')}</ul><p class="pe">As pessoas e as histórias são inventadas para o treino.</p></div>`;
   } else if (!papel) {
     sq = 'm';
@@ -366,7 +389,7 @@ function toqueSit(b, d) {
 const CPT = { ap: 'O que eu aprendi', pr: 'Meu progresso', ex: 'Minha experiência' };
 const CPI = { ap: ['Eu não sabia que ', 'Agora consigo explicar ', 'Este versículo me ensinou que '], pr: ['Estou me preparando porque ', 'O que mais mudou em mim foi '], ex: ['Senti o Espírito quando ', 'Pratiquei com um amigo e ', 'Tive coragem de '] };
 let C = null, cpb = null, cpt = 0;
-const nums = () => [[TUDO.filter(u => !hab(u) && S.ok[u.id]).length, 'capítulo ou lição estudada', 'capítulos e lições estudados'], [Object.keys(S.en).length, 'tópico que já ensinei', 'tópicos que já ensinei'], [Object.keys(S.si).length, 'conversa praticada', 'conversas praticadas']].filter(x => x[0]);
+const nums = () => [[GERAL.filter(u => !hab(u) && S.ok[u.id]).length, 'aula estudada', 'aulas estudadas'], [Object.keys(S.en).length, 'tópico que já ensinei', 'tópicos que já ensinei'], [Object.keys(S.si).length, 'conversa praticada', 'conversas praticadas']].filter(x => x[0]);
 const quem = () => { const n = C.n.trim(); return C.q === 'm' ? (n ? n + ', membro' : 'Membro da Igreja') : (C.q === 'e' ? 'Élder' : 'Síster') + (n ? ' ' + n : ' em preparação'); };
 const aqui = () => location.href.split('#')[0].split('?')[0];
 function compartilhar(x) {
@@ -374,7 +397,7 @@ function compartilhar(x) {
   C = Object.assign({ q: 'e', n: '', t: 'ap', k: '', f: 's', tx: {} }, S.cp || {}); C.tx = { ap: '', pr: '', ex: '', ...C.tx };
   if (x === 'experiencia') C.t = 'ex';
   else if (x) { const { u, t } = le(x); if (u && !hab(u)) { C.t = 'ap'; C.k = `${u.id}-t${(t || 0) + 1}`; } else if (u) C.t = 'ex'; }
-  $('#v').innerHTML = topo('capitulos', 'Capítulos', 'Compartilhe a sua experiência', 'O que você viveu pode ser o motivo de outra pessoa começar.') + `<div class="w cx form">
+  $('#v').innerHTML = topo('inicio', 'Início', 'Compartilhe a sua experiência', 'O que você viveu pode ser o motivo de outra pessoa começar.') + `<div class="w cx form">
     <p class="rot" id="c1" style="margin-top:0">Quem é você?</p><div class="op q3" role="group" aria-labelledby="c1"><button type="button" data-cq="e">Élder</button><button type="button" data-cq="s">Síster</button><button type="button" data-cq="m">Membro</button></div>
     <label for="cn">Seu primeiro nome, se quiser</label><input id="cn" maxlength="24" autocomplete="given-name">
     <p class="rot" id="c2">O que você quer mostrar?</p><div class="cpo" role="group" aria-labelledby="c2">${[['ap', 'O que eu aprendi', 'Uma verdade que marcou você'], ['pr', 'Meu progresso', 'O quanto você já caminhou'], ['ex', 'Minha experiência', 'Algo que aconteceu enquanto estudava ou praticava']].map(o => `<button type="button" class="o" data-ct="${o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>
@@ -390,9 +413,9 @@ function campos() {
   document.querySelectorAll('[data-cq]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cq === C.q));
   document.querySelectorAll('[data-ct]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ct === C.t));
   document.querySelectorAll('[data-cf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cf === C.f));
-  const N = nums(), T = TUDO.filter(u => !hab(u));
-  $('#cpc').innerHTML = (C.t === 'ap' ? `<label for="ck">Sobre qual tópico?</label><select id="ck"><option value="">Escolher um tópico</option>${T.map(u => `<optgroup label="${rot(u)}: ${u.t}">${u.p.map((t, k) => `<option value="${u.id}-t${k + 1}">${t[0]}</option>`).join('')}</optgroup>`).join('')}</select>` : '') +
-    (C.t === 'pr' ? `<p class="previa">${N.length ? 'O cartão já leva: ' + N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : 'Você ainda não concluiu nenhum capítulo. O cartão vai dizer que você começou agora.'}</p>` : '') +
+  const N = nums(), T = GERAL.filter(u => !hab(u));
+  $('#cpc').innerHTML = (C.t === 'ap' ? `<label for="ck">Sobre qual tópico?</label><select id="ck"><option value="">Escolher um tópico</option>${T.map(u => `<optgroup label="${nova(u) ? livro(u.parte.id).t + ', ' + rot(u).toLowerCase() : rot(u)}: ${u.t}">${u.p.map((t, k) => `<option value="${u.id}-t${k + 1}">${t[0]}</option>`).join('')}</optgroup>`).join('')}</select>` : '') +
+    (C.t === 'pr' ? `<p class="previa">${N.length ? 'O cartão já leva: ' + N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : 'Você ainda não concluiu nenhuma aula. O cartão vai dizer que você começou agora.'}</p>` : '') +
     `<label for="cx2">${{ ap: 'O que você aprendeu?', pr: 'Quer dizer algo mais?', ex: 'O que aconteceu?' }[C.t]}</label><textarea id="cx2" maxlength="260" rows="4"></textarea><p class="dica" id="cnt"></p>
     <p class="dica">Não sabe como começar? Toque em uma frase:</p><div class="ini">${CPI[C.t].map(i => `<button type="button" data-ci="${i}">${i.trim()}…</button>`).join('')}</div>`;
   if ($('#ck')) { $('#ck').value = C.k; $('#ck').onchange = e => { C.k = e.target.value; pinta(); }; }
@@ -401,7 +424,7 @@ function campos() {
 const cptop = () => { const { u, t } = le(C.k || ''); return C.t === 'ap' && u && t !== null && u.p[t] ? u.p[t] : null; };
 function cpTexto() {
   const t = cptop(), N = nums(), tx = C.tx[C.t].trim();
-  return [`${CPT[C.t]}${t ? ': ' + t[0] : ''}`, C.t === 'pr' && N.length ? N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : '', tx, t ? t[2] : '', `${quem()}\nEstou estudando o Pregar Meu Evangelho aqui, com vídeos e prática. Comece também:\n${aqui()}`].filter(Boolean).join('\n\n');
+  return [`${CPT[C.t]}${t ? ': ' + t[0] : ''}`, C.t === 'pr' && N.length ? N.map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`).join(', ') + '.' : '', tx, t ? t[2] : '', `${quem()}\nEstou estudando aqui o Pregar Meu Evangelho e outros materiais da missão, com vídeos e prática. Comece também:\n${aqui()}`].filter(Boolean).join('\n\n');
 }
 function pinta() {
   $('#cnt').textContent = `${C.tx[C.t].length} de 260`; $('#cw').href = 'https://wa.me/?text=' + encodeURIComponent(cpTexto()); S.cp = C; salva();
@@ -456,13 +479,14 @@ $('#v').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (toqueCp(b, d)) return;
   if ('en' in d) { en = d.en === '' ? null : +d.en; ensina(); const c = $('.cab'), y = c.offsetTop + c.offsetHeight - $('.top').offsetHeight + 1; if (scrollY > y) scrollTo(0, y); return; }
+  if ('se' in d) { const n = d.se; if (S.se[n]) delete S.se[n]; else S.se[n] = 1; salva(); const y = scrollY; abreLivro('semanas'); document.querySelectorAll('.se').forEach((x, k) => x.open = SEMANAS[k].n === n); scrollTo(0, y); $(`[data-se="${n}"]`).focus({ preventScroll: true }); return; }
   if ('enc' in d) return confere(b);
   if ('ck' in d) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
   if ('grava' in d) return void grava(b);
   if ('vai' in d) { vai = d.vai === '1'; previa(); }
   else if (toqueSit(b, d)) return;
   else if ('min' in d) { mins = +d.min; previa(); }
-  else if ('apaga' in d) { if (b.textContent !== 'Toque outra vez para apagar') b.textContent = 'Toque outra vez para apagar'; else { S.eu = S.hj = S.cp = null; salva(); location.hash = 'capitulos'; } }
+  else if ('apaga' in d) { if (b.textContent !== 'Toque outra vez para apagar') b.textContent = 'Toque outra vez para apagar'; else { S.eu = S.hj = S.cp = null; salva(); location.hash = 'inicio'; } }
   else if ('seguir' in d) { $('.pas').hidden = false; mostra(1); }
   else if ('passo' in d) { passo = +d.passo; T = 0; mostra(1); }
   else if ('volta' in d) { T--; mostra(1); }
@@ -491,12 +515,13 @@ $('#prox').addEventListener('click', () => {
 $('#busca').addEventListener('input', lista);
 
 function rota() {
-  const h = decodeURIComponent(location.hash.slice(1)), { u, t, p, g } = le(h), sm = h.match(/^(?:situacoes|sit-([a-z]+)(?:-(m|p|so))?)$/), cm = h.match(/^compartilhar(?:-(.+))?$/), rv = h === 'revisar' || h === 'plano' || !!sm || !!cm, fora = $('#ini').hidden;
-  $('#ini').hidden = !!u || rv; $('#v').hidden = !u && !rv; $('#barra').hidden = !u; $('#man').hidden = !!u || rv;
+  const h = decodeURIComponent(location.hash.slice(1)), { u, t, p, g } = le(h), sm = h.match(/^(?:situacoes|sit-([a-z]+)(?:-(m|p|so))?)$/), cm = h.match(/^compartilhar(?:-(.+))?$/), lv = livro(h), rv = h === 'revisar' || h === 'plano' || !!sm || !!cm || !!lv, fora = $('#ini').hidden;
+  $('#ini').hidden = !!u || rv; $('#v').hidden = !u && !rv; $('#barra').hidden = !u; $('#man').hidden = true;
+  if (lv) { const troca = parte !== h && livro(parte) === lv && $('.lv') && !$('#v').hidden, y = scrollY; abreLivro(h); return scrollTo(0, troca ? y : 0); }
   if (cm) return compartilhar(cm[1]);
   if (sm) return situacao(sm[1], sm[2]);
   if (rv) return h === 'plano' ? plano() : revisar();
-  if (!u) { para(); U = null; $('#v').innerHTML = ''; if (PARTES.some(p => p.id === h)) { if (parte !== h) $('#busca').value = ''; parte = h; } inicio(); if (fora) scrollTo(0, 0); return; }
+  if (!u) { para(); U = null; $('#v').innerHTML = ''; inicio(); if (fora) scrollTo(0, 0); return; }
   parte = u.parte.id; U = u; passo = p !== null ? Math.min(2, Math.max(0, p)) : t === null ? 0 : 1; T = hab(u) || (t === null && g === null) ? 0 : Math.max(0, telas(u).findIndex(a => t !== null ? a.t === t : a.g === g));
   monta(); mostra(); scrollTo(0, 0);
 }
