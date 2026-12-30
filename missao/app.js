@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), K = 'missao-v1', IG = 'https://www.chu
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 
 // ---------- o que a pessoa já fez (só neste aparelho) ----------
-let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null };
+let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null, pq: null };
 try { const g = JSON.parse(localStorage.getItem(K) || '{}'); for (const k in S) if (g[k]) S[k] = g[k]; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 
@@ -104,22 +104,51 @@ function abreLivro(p) {
 function inicio() {
   const n = TUDO.filter(u => !hab(u)), f = n.filter(u => S.ok[u.id]), px = TUDO.find(u => !S.ok[u.id]) || TUDO[0], c = $('#cont'), dv = venc().length, pr = proxima();
   const e = S.eu, L = itens(), ab = L.filter(i => !i.f), fd = falta(), hj = $('#hoje');
-  $('#andam').hidden = !f.length; $('#barrinha').style.width = f.length / n.length * 100 + '%';
-  $('#quanto').textContent = `Pregar Meu Evangelho: ${f.length} de ${n.length} estudados` + (!dv && pr ? `. Próxima revisão: ${quando(pr)}.` : '');
+  $('#andam').hidden = !f.length || !S.eu; $('#barrinha').style.width = f.length / n.length * 100 + '%';
+  $('#quanto').textContent = `${f.length} de ${n.length} capítulos e lições` + (!dv && pr ? `. Próxima revisão: ${quando(pr)}.` : '');
   $('#rev').hidden = !dv || !!e; $('#rev').textContent = `Revisar ${Math.min(dv, 10)} ${dv === 1 ? 'tópico' : 'tópicos'} de hoje`;
-  const meu = $('#meu'); meu.hidden = !e; $('#frase').hidden = !!e; const ns = SITS.filter(x => S.si[x.id]).length; $('#nsit').textContent = ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações, com alguém ou sozinho`; $('#montar').hidden = !!e;
+  const meu = $('#meu'); meu.hidden = !e; $('.lema').hidden = $('#pg').hidden = !!e; const ns = SITS.filter(x => S.si[x.id]).length; $('#nsit').textContent = ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações, com alguém ou sozinho`; $('#montar').hidden = !!e;
   if (e) {
     meu.textContent = ''; const li = (c, x) => { if (x) { const p = document.createElement('p'); p.className = c; p.textContent = x; meu.append(p); } };
-    li('conta', fd === null ? '' : fd > 1 ? `Faltam ${fd} dias para o CTM` : fd === 1 ? 'O CTM começa amanhã' : fd === 0 ? 'O CTM começa hoje. Boa missão!' : 'Boa missão!');
-    li('', e.missao && (/^miss/i.test(e.missao) ? e.missao : 'Missão ' + e.missao)); li('', e.ctm && 'CTM ' + e.ctm); li('', [e.ala && (/^(ala|ramo)\b/i.test(e.ala) ? e.ala : 'Ala ' + e.ala), e.estaca && (/^(estaca|distrito)\b/i.test(e.estaca) ? e.estaca : 'Estaca ' + e.estaca)].filter(Boolean).join(', '));
+    if (fd > 1) { li('num', String(fd)); li('conta', 'dias para o CTM'); } else li('conta so', fd === null ? 'Seu plano de estudo' : fd === 1 ? 'O CTM começa amanhã' : fd === 0 ? 'O CTM começa hoje. Boa missão!' : 'Boa missão!');
+    li('onde', [e.missao && (/^miss/i.test(e.missao) ? e.missao : 'Missão ' + e.missao), e.ctm && 'CTM ' + e.ctm].filter(Boolean).join(' · '));
     meu.insertAdjacentHTML('beforeend', '<a href="#plano">Editar meu plano</a>');
   }
   hj.hidden = !e || !L.length;
   if (!hj.hidden) hj.innerHTML = `<h2>${ab.length ? `Hoje, cerca de ${ab.reduce((n, i) => n + i.m, 0)} min` : 'Tarefa de hoje feita'}</h2><ul>${L.map(i => `<li><a href="#${i.h}" class="${i.f ? 'f' : ''}"><i aria-hidden="true">${i.f ? '✓' : ''}</i><span><small>${i.s}</small><b>${i.n}</b></span><em>${i.f ? 'Feito' : i.m + ' min'}</em></a></li>`).join('')}</ul>${ab.length ? '' : `<p>${faltam().length ? 'Amanhã tem mais. Se quiser, adiante o próximo passo.' : 'Você estudou tudo. Agora é só revisar quando os tópicos voltarem.'}</p>`}`;
-  c.href = '#' + px.id; c.className = 'bt ' + (e ? 'y' : 'cl'); c.textContent = f.length ? 'Continuar: ' + (hab(px) ? px.t : rot(px).toLowerCase()) : 'Começar pelo capítulo 1';
-  if (e) { const pp = ab[0] ? ab[0].h : faltam()[0]; c.hidden = !pp; if (pp) { c.href = '#' + pp; c.textContent = ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'; c.className = 'bt ' + (ab.length ? 'y' : 'cl'); } } else c.hidden = false;
+  c.href = '#' + px.id; c.className = 'ir'; c.textContent = 'Continuar: ' + (hab(px) ? px.t : rot(px).toLowerCase());
+  if (e) { const pp = ab[0] ? ab[0].h : faltam()[0]; c.hidden = !pp; if (pp) { c.href = '#' + pp; c.textContent = ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'; c.className = 'bt ' + (ab.length ? 'y' : 'cl'); } } else c.hidden = !f.length;
   estante(); lista();
 }
+
+// ---------- a pergunta da tela inicial ----------
+const PQ = [
+  ['licao-1-t1', 'Será que Deus sabe quem eu sou?', 'Você é filho de um Pai que conhece o seu nome e se importa com o seu dia de hoje.'],
+  ['licao-1-t5', 'São tantas igrejas. Como saber qual é a certa?', 'Joseph Smith tinha a mesma dúvida. Em vez de adivinhar, ele perguntou a Deus. E Deus respondeu.'],
+  ['licao-2-t4', 'Por que a vida é tão difícil?', 'A vida é como uma escola longe de casa. O Pai não faz a prova por nós, mas nos ajuda todos os dias.'],
+  ['licao-4-t1', 'Eu não sei orar. Como começo?', 'Fale com Deus como você falaria com um pai que ama você. Ele não corrige o seu português.'],
+  ['licao-1-t6', 'O Livro de Mórmon é outra Bíblia?', 'Não. É outro testemunho de Jesus Cristo. Leia, veja o que ele diz Dele e pergunte a Deus.'],
+  ['licao-3-t3', 'Depois de tudo o que eu fiz, Deus me perdoa?', 'Perdoa. Arrepender-se é como lavar uma ferida: arde no começo, mas é o que permite sarar.'],
+  ['licao-4-t7', 'Qual é o problema de tomar café?', 'O Senhor não quer tirar um prazer de você. Quer deixar a sua mente livre para ouvi-Lo.'],
+  ['licao-2-t6', 'Quem eu perdi ainda existe?', 'Existe. Continua sendo a mesma pessoa, continua amando você e continua aprendendo.'],
+  ['licao-4-t6', 'Por que dar dez por cento do que eu ganho?', 'Não é uma mensalidade. É dizer ao Senhor: eu confio em Ti também com o meu dinheiro.'],
+  ['licao-3-t2', 'E se eu não tiver certeza de nada?', 'Você não precisa ter certeza de tudo hoje. Se tiver vontade de acreditar, já dá para começar.']];
+let pq = S.pq === null ? 0 : S.pq % PQ.length, tpq = 0;
+function pergunta(ver, anima) {
+  const [id, q, a] = PQ[pq], e = $('#pgq'), por = () => {
+    $('#pgl').textContent = ver ? 'Você pode dizer' : 'Alguém pergunta a você'; e.textContent = `“${ver ? a : q}”`; e.className = ver ? 'r' : '';
+    $('#pgv').hidden = ver; $('#pge').hidden = !ver; $('#pge').href = '#' + id;
+  };
+  clearTimeout(tpq); if (!anima) return por();
+  e.classList.add('sai'); tpq = setTimeout(() => { por(); e.classList.add('sai'); void e.offsetWidth; e.classList.remove('sai'); if (ver) $('#pge').focus({ preventScroll: true }); }, 160);
+}
+const outra = n => { pq = (pq + n + PQ.length) % PQ.length; S.pq = pq; salva(); pergunta(false, true); };
+$('#pgv').onclick = () => { S.pq = (pq + 1) % PQ.length; salva(); pergunta(true, true); };
+$('#pgo').onclick = () => outra(1);
+{ let x0 = null, y0 = 0; const p = $('.pgt');
+  p.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  p.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0, v = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(d) > 45 && Math.abs(d) > Math.abs(v) * 1.5) outra(d < 0 ? 1 : -1); }); }
+if (pq) pergunta(false);
 
 // ---------- meu plano ----------
 const CTMS = ['Brasil (São Paulo)', 'África do Sul', 'Estados Unidos (Provo)', 'Filipinas', 'Gana', 'Inglaterra', 'México', 'Nova Zelândia', 'Peru', 'República Democrática do Congo', 'Tailândia'];

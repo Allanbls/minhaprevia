@@ -19,25 +19,27 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/missao/logo-120.webp">
 <link rel="preconnect" href="https://www.churchofjesuschrist.org">
-<link rel="stylesheet" href="/missao/estilo.css?v=c9ccb2e0">
+<link rel="stylesheet" href="/missao/estilo.css?v=5f78b36f">
 <script>/* quem abre uma aula por link, ou já tem progresso, não vê a tela inicial piscar */
 try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) document.documentElement.classList.add('esp'); } catch (e) {}
 if (/-(t|p|g)\d+$/.test(location.hash)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = document.documentElement.dataset.fundo; document.head.append(l); }</script>
 <script defer src="/missao/dados.js?v=af9166e9"></script>
 <script defer src="/missao/livros.js?v=b917d7b4"></script>
 <script defer src="/missao/situacoes.js?v=5daba896"></script>
-<script defer src="/missao/app.js?v=ab33e120"></script>
+<script defer src="/missao/app.js?v=793c4aac"></script>
 </head>
 <body>
 <header class="top"><div class="w"><a href="#inicio" class="marca serif"><img src="/missao/logo-120.webp" alt="" width="40" height="40"><span>Guia do Membro</span></a><a class="man" id="man" href="#" hidden>Abrir o original</a></div></header>
 <main id="ini">
   <div class="abre"><div class="w ab">
-    <div><h1>Prepare-se para a missão</h1><blockquote><p>“Todo membro é um missionário.”</p><cite>Presidente David O. McKay</cite></blockquote><div id="meu" hidden></div></div>
+    <h1>Prepare-se para a missão</h1>
+    <p class="lema">“Todo membro é um missionário.” <span>David O. McKay</span></p>
+    <div id="meu" hidden></div>
+    <section class="pg" id="pg" aria-label="Pergunta para praticar"><p class="pgl" id="pgl">Alguém pergunta a você</p><div class="pgt" aria-live="polite"><p id="pgq">“Será que Deus sabe quem eu sou?”</p></div><div class="pgb"><button class="bt y" type="button" id="pgv">Ver como responder</button><a class="bt y" id="pge" href="#licao-1-t1" hidden>Estudar mais</a><button class="bt cl" type="button" id="pgo">Outra</button></div></section>
+    <a class="bt y" id="cont" href="#cap-1" hidden></a>
     <div class="andam" id="andam" hidden><div><span id="barrinha"></span></div><p id="quanto"></p></div>
-    <p class="quem" id="frase">Para quem se prepara para a missão e para todo membro que quer estudar mais. <b>Todos são convidados.</b></p>
-    <a class="bt y" id="rev" href="#revisar" hidden></a>
-    <a class="bt y" id="montar" href="#plano">Montar meu plano</a>
-    <a class="bt y" id="cont" href="#cap-1">Começar pelo capítulo 1</a>
+    <a class="ir" id="rev" href="#revisar" hidden></a>
+    <a class="ir" id="montar" href="#plano">Montar meu plano de estudo</a>
   </div></div>
   <div class="w">
     <section class="hoje" id="hoje" hidden></section>
