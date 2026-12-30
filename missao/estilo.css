@@ -136,3 +136,22 @@ a{color:var(--v)}
 .crono{margin-top:16px}
 .lst.sf b{font-weight:600}
 #ler[hidden]+#prox{grid-column:1/-1}
+
+#meu p{margin-top:3px;line-height:1.35}
+#meu .conta{color:var(--ou);font-weight:700;margin-top:8px;font-size:1.08rem}
+#meu a{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.hoje{padding-top:20px}
+.hoje h2{font-size:1.5rem}
+.hoje ul{list-style:none;margin:8px 0 0;padding:0}
+.hoje a{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;min-height:62px;padding:10px 0;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none}
+.hoje i{width:28px;height:28px;border-radius:50%;border:2px solid var(--v);display:grid;place-items:center;font-style:normal}
+.hoje a.f i{background:var(--ok);border-color:var(--ok);color:#fff}
+.hoje small{display:block;color:var(--v);font-weight:700;font-size:.92rem}
+.hoje b{display:block;font-weight:600;line-height:1.28}
+.hoje em{font-style:normal;color:var(--tx2);white-space:nowrap}
+.hoje p{color:var(--tx2);margin-top:10px}
+.hoje+.tabs{margin-top:12px}
+.form label,.form .rot{display:block;font-weight:700;margin:18px 0 6px}
+.form input,.form select{display:block;width:100%;min-height:52px;border:2px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);padding:0 14px;font-size:16px}
+.op.q4{grid-template-columns:repeat(4,1fr);margin-top:0}
+.previa{background:var(--cr2);margin:20px -16px 0;padding:14px 16px;font-weight:600}
