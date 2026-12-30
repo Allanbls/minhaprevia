@@ -1,6 +1,6 @@
 (() => {
 const $ = s => document.querySelector(s), K = 'missao-v1', IG = 'https://www.churchofjesuschrist.org';
-const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
+const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 
 // ---------- o que a pessoa já fez (só neste aparelho) ----------
 let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null };
@@ -91,12 +91,12 @@ function lista() {
 }
 const aulas = p => TODOS.filter(u => u.parte.id === p);
 const linha = (u, k) => `<li><a href="#${u.id}"><img src="${img(u.img, 320)}" alt="" width="112" height="72" ${k > 4 ? 'loading="lazy"' : ''}><span>${hab(u) ? '' : `<small>${rot(u)}</small>`}<b>${u.t}</b></span>${S.ok[u.id] ? '<i class="f" aria-label="estudado">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`;
-const estante = () => $('#est').innerHTML = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 320)}" alt="" width="84" height="108"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join('');
+const estante = () => { const h = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 256)}" alt="" width="84" height="108"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
 
 // ---------- a página de um livro ----------
 function abreLivro(p) {
   para(); U = null; parte = p; $('#barra').hidden = true; const l = livro(p), v = $('#v'), m = $('#man'); v.dataset.s = ''; m.hidden = !l.m; if (l.m) m.href = l.m;
-  v.innerHTML = `<div class="cab"><div class="w lv"><div><a href="#inicio">‹ Início</a><h1>${l.t}</h1><p>${l.s}</p></div><img src="${img(l.c, 320)}" alt="" width="84" height="108"></div></div><div class="w">` +
+  v.innerHTML = `<div class="cab"><div class="w lv"><div><a href="#inicio">‹ Início</a><h1>${l.t}</h1><p>${l.s}</p></div><img src="${img(l.c, 256)}" alt="" width="84" height="108"></div></div><div class="w">` +
     (l.p.length > 1 ? `<nav class="tabs" style="--n:${l.p.length}" aria-label="Partes do livro">${l.p.map(x => `<a href="#${x[0]}" ${x[0] === p ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav>` : '') +
     `<ul class="lst">${aulas(p).map(linha).join('')}</ul>` +
     (p === 'folhetos' ? `<h2 class="gu">Guarde no celular</h2>${aulas(p).map(u => baixar(u.id, u.t)).join('')}${onde}` : l.d && p !== 'habilidades' ? `<h2 class="gu">Guarde no celular</h2><a class="bx" href="https://binary-lookup.churchofjesuschrist.org/v1/assets/${l.d[0]}/default/default" target="_blank" rel="noopener"><span><b>${l.t}</b><small>PDF, ${l.d[1]}</small></span><em>Abrir PDF</em></a>` : '') + '</div>';
@@ -173,6 +173,15 @@ const prat = u => hab(u) ? ['fim'] : ['caso', 'quiz', ...(u.x.attr ? ['attr'] : 
 const nome = h => { const { u, t } = le(h); return t === null ? (hab(u) ? 'treino “' + u.t + '”' : rot(u).toLowerCase()) : `${u.p[t][0]}, ${rot(u).toLowerCase()}`; };
 
 // ---------- estudo de um tópico: entender, provar, transmitir ----------
+// os textos longos chegam depois da tela, ou na hora em que a pessoa entra no estudo
+let pedido = null;
+const temFundo = () => typeof FUNDO !== 'undefined';
+const fundo = () => pedido ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = document.documentElement.dataset.fundo; s.onload = ok; s.onerror = () => { s.remove(); pedido = null; no(); }; document.head.append(s); });
+function espera() {
+  const u = U, p = passo; $('#cx').innerHTML = '<p class="dica" role="status">Abrindo o estudo…</p>'; $('#barra').hidden = true;
+  const vale = () => U === u && passo === p && $('#cx');
+  fundo().then(() => { if (vale()) mostra(); }, () => { if (vale()) $('#cx').innerHTML = '<h2>Sem conexão agora</h2><p class="dica">O texto desta aula não chegou. Confira a internet e tente de novo.</p><button class="bt y cheio" type="button" data-tenta>Tentar de novo</button>'; });
+}
 const F = k => FUNDO[`${U.id}-t${k + 1}`];
 const pontos = k => `<ul class="objs">${F(k).K.map(x => `<li>${x}</li>`).join('')}</ul>`;
 function estudo(k) {
@@ -209,7 +218,7 @@ function confere(b) {
 // a lição e o folheto dela, um leva ao outro
 const par = () => { const f = FOL[U.id], l = Object.keys(FOL).find(k => FOL[k].includes(U.id)); return f ? `<h2 class="sep">${f.length > 1 ? 'Folhetos desta lição' : 'Folheto desta lição'}</h2>${f.map(i => `<a class="lig" href="#${i}">Estudar: ${le(i).u.t} ›</a>${baixar(i, le(i).u.t)}`).join('')}` : l ? `<h2 class="sep">Guarde no celular</h2>${baixar(U.id, 'Folheto ' + U.t)}${onde}` + `<h2 class="sep">Lição deste folheto</h2><a class="lig" href="#${l}">${rot(le(l).u)}: ${le(l).u.t} ›</a>` : ''; };
 function monta() {
-  $('#v').innerHTML = `<div class="cab"><div class="foto"><img src="${img(U.img, 800)}" alt=""></div><div class="w"><a href="#${U.parte.id}">‹ ${U.parte.t}</a>${hab(U) ? '' : `<p class="rt">${rot(U)}</p>`}<h1>${U.t}</h1></div></div>
+  $('#v').innerHTML = `<div class="cab"><div class="foto"><img src="${img(U.img, 800)}" alt="" fetchpriority="high"></div><div class="w"><a href="#${U.parte.id}">‹ ${U.parte.t}</a>${hab(U) ? '' : `<p class="rt">${rot(U)}</p>`}<h1>${U.t}</h1></div></div>
   <div class="pas"><div class="w">${[U.v.length ? 'Assista' : 'Comece', 'Estude', 'Pratique'].map((t, k) => `<button type="button" data-passo="${k}">${t}</button>`).join('')}</div></div><div class="w cx" id="cx"></div>`;
 }
 function mostra(sobe) {
@@ -218,10 +227,11 @@ function mostra(sobe) {
   pb.className = 'bt y'; $('.foto').hidden = passo > 0; $('#barra').hidden = ler.hidden = false;
   document.querySelectorAll('.pas button').forEach((b, k) => k === passo ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
   ler.href = man; ler.textContent = hab(U) ? 'Ler no site' : nova(U) ? 'Ler o original' : 'Ler no manual';
+  if (passo && !hab(U) && !temFundo()) { espera(); if (sobe) alinha(); return; }
   if (passo === 0) {
     cx.innerHTML = `<div class="obj"><strong>${U.parte.id === 'capitulos' ? 'Seu objetivo' : 'Ideia central'}</strong><p>${U.i}</p></div>` +
       (U.q ? `<div class="pense antes"><strong>${U.v.length ? 'Assista' : 'Estude'} pensando nisto</strong><p>${U.q}</p></div>` : '') +
-      U.v.map(v => `<div class="vd"><video controls playsinline preload="none" poster="${img(v.p, 640)}" src="${mp4(v.h)}"></video><b>${v.t}</b><span>${min(v.s)}</span></div>`).join('') +
+      U.v.map(v => `<div class="vd"><video controls playsinline preload="none" data-p="${img(v.p, 640)}" src="${mp4(v.h)}"></video><b>${v.t}</b><span>${min(v.s)}</span></div>`).join('') +
       (U.v.length ? '' : `<h2>Nesta aula</h2><ul class="lst sf">${U.p.map((t, k) => `<li><a href="#${U.id}-t${k + 1}"><span><b>${t[0]}</b></span><i aria-hidden="true">›</i></a></li>`).join('')}</ul>`) + par();
     pb.textContent = 'Estudar';
   } else if (passo === 1 && hab(U)) {
@@ -257,8 +267,13 @@ function mostra(sobe) {
     if (a === 'fim') { const n = $('#nota'); n.value = S.nt[U.id] || ''; n.oninput = () => { S.nt[U.id] = n.value; salva(); }; if (seg) crono(seg * 60); }
     pb.textContent = T < L.length - 1 ? 'Próximo' : 'Concluir';
   }
-  if (sobe) { const c = $('.cab'), y = c.offsetTop + c.offsetHeight - $('.top').offsetHeight + 1; scrollTo(0, y); }
+  if (passo === 0) capas();
+  if (sobe) alinha();
 }
+const alinha = () => { const c = $('.cab'), y = c.offsetTop + c.offsetHeight - $('.top').offsetHeight + 1; scrollTo(0, y); };
+// a capa do vídeo só é baixada quando ele está perto de aparecer
+const olho = 'IntersectionObserver' in window ? new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.poster = e.target.dataset.p; olho.unobserve(e.target); } }), { rootMargin: '300px' }) : null;
+const capas = () => document.querySelectorAll('video[data-p]').forEach(v => olho ? olho.observe(v) : v.poster = v.dataset.p);
 function caso() {
   const [s, o] = U.c, v = cs.v;
   $('#cs').innerHTML = `<h2>O que você faria?</h2><p class="caso">${s}</p>${cs.o.map(i => `<button type="button" class="o ${v === null ? '' : o[i][2] ? 'c' : i === v ? 'n' : ''}" data-cs="${i}" ${v === null ? '' : 'disabled'}>${o[i][0]}</button>`).join('')}` +
@@ -433,9 +448,10 @@ function pinta() {
   $('#cnt').textContent = `${C.tx[C.t].length} de 260`; $('#cw').href = 'https://wa.me/?text=' + encodeURIComponent(cpTexto()); S.cp = C; salva();
   clearTimeout(cpt); cpb = null; cpt = setTimeout(desenha, 120);
 }
-const logo = new Image(); logo.src = '/missao/logo.webp';
+const logo = new Image();
 async function desenha() {
   const cv = $('#cv'); if (!cv) return;
+  if (!logo.src) logo.src = '/missao/logo.webp';
   try { await Promise.all([document.fonts.load('600 60px Spectral'), document.fonts.load('700 30px Inter'), document.fonts.load('400 30px Inter'), logo.decode()]); } catch (e) {}
   if (!cv.isConnected) return;
   const W = 1080, H = C.f === 's' ? 1920 : 1350, M = 96, g = cv.getContext('2d'), st = C.f === 's', t = cptop(), N = C.t === 'pr' ? nums() : [], tx = C.tx[C.t].trim();
@@ -482,6 +498,7 @@ $('#v').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (toqueCp(b, d)) return;
   if ('en' in d) { en = d.en === '' ? null : +d.en; ensina(); const c = $('.cab'), y = c.offsetTop + c.offsetHeight - $('.top').offsetHeight + 1; if (scrollY > y) scrollTo(0, y); return; }
+  if ('tenta' in d) return mostra();
   if ('enc' in d) return confere(b);
   if ('ck' in d) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
   if ('grava' in d) return void grava(b);
@@ -527,5 +544,7 @@ function rota() {
   parte = u.parte.id; U = u; passo = p !== null ? Math.min(2, Math.max(0, p)) : t === null ? 0 : 1; T = hab(u) || (t === null && g === null) ? 0 : Math.max(0, telas(u).findIndex(a => t !== null ? a.t === t : a.g === g));
   monta(); mostra(); scrollTo(0, 0);
 }
-addEventListener('hashchange', rota); rota();
+addEventListener('hashchange', rota); rota(); document.documentElement.classList.remove('esp');
+const depois = () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => fundo().catch(() => {}));
+if (document.readyState === 'complete') depois(); else addEventListener('load', depois);
 })();

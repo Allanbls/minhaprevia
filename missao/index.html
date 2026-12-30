@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-fundo="/missao/fundo.js?v=53ce77cf">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,12 +17,18 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/missao/logo.webp">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Spectral:wght@400;600&display=swap">
-<link rel="stylesheet" href="/missao/estilo.css">
+<link rel="icon" href="/missao/logo-120.webp">
+<link rel="preconnect" href="https://www.churchofjesuschrist.org">
+<link rel="stylesheet" href="/missao/estilo.css?v=2326e0a6">
+<script>/* quem abre uma aula por link, ou já tem progresso, não vê a tela inicial piscar */
+try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) document.documentElement.classList.add('esp'); } catch (e) {}</script>
+<script defer src="/missao/dados.js?v=af9166e9"></script>
+<script defer src="/missao/livros.js?v=b917d7b4"></script>
+<script defer src="/missao/situacoes.js?v=5daba896"></script>
+<script defer src="/missao/app.js?v=832e3fb1"></script>
 </head>
 <body>
-<header class="top"><div class="w"><a href="#inicio" class="marca serif"><img src="/missao/logo.webp" alt="" width="40" height="40"><span>Guia do Membro</span></a><a class="man" id="man" href="#" hidden>Abrir o original</a></div></header>
+<header class="top"><div class="w"><a href="#inicio" class="marca serif"><img src="/missao/logo-120.webp" alt="" width="40" height="40"><span>Guia do Membro</span></a><a class="man" id="man" href="#" hidden>Abrir o original</a></div></header>
 <main id="ini">
   <div class="abre"><div class="w ab">
     <div><h1>Prepare-se para a missão</h1><blockquote><p>“Todo membro é um missionário.”</p><cite>Presidente David O. McKay</cite></blockquote><div id="meu" hidden></div></div>
@@ -34,12 +40,12 @@
   </div></div>
   <div class="w">
     <section class="hoje" id="hoje" hidden></section>
-    <section class="est"><h2>O que você quer estudar?</h2><ul id="est"></ul></section>
+    <section class="est"><h2>O que você quer estudar?</h2><ul id="est"><li><a href="#capitulos"><img src="https://www.churchofjesuschrist.org/imgs/7fda2801f049476388796baf254f461a/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Pregar Meu Evangelho</b><small>O manual principal, com vídeos</small><em>27 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#folhetos"><img src="https://www.churchofjesuschrist.org/imgs/27b478b1ac28562be191132122967a6117ce0010/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Folhetos de ensino</b><small>O que você entrega a quem está ensinando</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#padroes"><img src="https://www.churchofjesuschrist.org/imgs/013f81265aaf993def49d0a2f1209b84d15c74f5/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Padrões Missionários</b><small>Para Discípulos de Jesus Cristo, edição de 2026</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li></ul></section>
     <input type="search" id="busca" placeholder="Busque um assunto ou versículo" aria-label="Buscar um assunto ou versículo" autocomplete="off">
     <p class="info" id="it" aria-live="polite"></p>
     <ul class="lst" id="lista"></ul>
     <div class="fx">
-    <a class="sitl" href="#situacoes"><span><b>Aplique o que você aprendeu</b><small id="nsit"></small></span><i aria-hidden="true">›</i></a>
+    <a class="sitl" href="#situacoes"><span><b>Aplique o que você aprendeu</b><small id="nsit">12 situações, com alguém ou sozinho</small></span><i aria-hidden="true">›</i></a>
     <a class="sitl cpl" href="#compartilhar"><span><b>Compartilhe a sua experiência</b><small>Mostre o que você aprendeu e convide alguém</small></span><i aria-hidden="true">›</i></a>
     </div>
     <p class="pe">Títulos, fotos, vídeos e versículos são do site da Igreja. As explicações são resumos do Guia do Membro. O que você marca e anota fica só neste aparelho.</p>
@@ -47,10 +53,5 @@
 </main>
 <main id="v" tabindex="-1" hidden></main>
 <nav class="pebar" id="barra" hidden aria-label="Continuar o estudo"><div class="w"><a class="bt" id="ler" href="#">Ler no manual</a><button class="bt y" id="prox" type="button">Próximo</button></div></nav>
-<script src="/missao/dados.js"></script>
-<script src="/missao/fundo.js"></script>
-<script src="/missao/livros.js"></script>
-<script src="/missao/situacoes.js"></script>
-<script src="/missao/app.js"></script>
 </body>
 </html>

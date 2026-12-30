@@ -1,7 +1,11 @@
+@font-face{font-family:Spectral;font-weight:400;font-display:swap;src:url(/missao/spectral-400.woff2) format("woff2")}
+@font-face{font-family:Spectral;font-weight:600;font-display:swap;src:url(/missao/spectral-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(/missao/inter.woff2) format("woff2")}
+.esp #ini{visibility:hidden}
 :root{--v:#972549;--v2:#6C1733;--cr:#FCF6EA;--cr2:#F4E6CC;--tx:#2E2328;--tx2:#665057;--ln:#E6D6BC;--ou:#F2C14E;--ok:#2F7A3E}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;color-scheme:light}
-body{margin:0;background:var(--cr);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--cr);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,.serif{font-family:"Iowan Old Style",Spectral,Palatino,Georgia,serif;font-weight:600;line-height:1.16;text-wrap:balance;margin:0}
 p{margin:0;text-wrap:pretty}
 button,input,textarea{font:inherit;color:inherit}
