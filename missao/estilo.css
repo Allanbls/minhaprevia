@@ -155,3 +155,38 @@ a{color:var(--v)}
 .form input,.form select{display:block;width:100%;min-height:52px;border:2px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);padding:0 14px;font-size:16px}
 .op.q4{grid-template-columns:repeat(4,1fr);margin-top:0}
 .previa{background:var(--cr2);margin:20px -16px 0;padding:14px 16px;font-weight:600}
+
+.ab blockquote{margin:10px 0 0}
+.ab blockquote p{font:600 1.2rem/1.3 "Iowan Old Style",Spectral,Georgia,serif;color:var(--ou);margin:0}
+.ab cite{font-style:normal;font-size:.95rem}
+.ab .quem{grid-column:1/-1;margin:0}
+.sitl{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;background:var(--cr2);margin:0 -16px;padding:16px;color:inherit;text-decoration:none}
+.sitl b{display:block;font:600 1.28rem/1.2 "Iowan Old Style",Spectral,Georgia,serif;color:var(--v)}
+.sitl small{display:block;font-size:.98rem;color:var(--tx2);margin-top:3px}
+.sitl i{font-style:normal;color:var(--v);justify-self:end}
+.hoje+.sitl{margin-top:18px}.hoje[hidden]+.sitl{margin-top:0}
+.cx .sitl{margin-top:22px}.cx .sitl+.faz{margin-top:0}
+.cab h1+p{margin-top:6px}
+.lst.st{margin-top:-10px}
+.lst.st small{color:var(--v);font-weight:700}
+.lst.st b{font:600 1.24rem/1.22 "Iowan Old Style",Spectral,Georgia,serif}
+.lst.st em{display:block;font-style:normal;color:var(--tx2);margin-top:3px;line-height:1.4}
+.sep{margin-top:28px!important}
+.op.q2{grid-template-columns:1fr 1fr}
+.op.q2 button{min-height:52px}
+.cx .fimb .bt+.bt{margin:0}
+.objs{margin:8px 0 0;padding:0 0 0 20px}.objs li{padding:4px 0}.objs li::marker{color:var(--v)}
+.ap{border-bottom:1px solid var(--ln)}
+.ap summary{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;min-height:60px;padding:10px 0;cursor:pointer;list-style:none}
+.ap summary::-webkit-details-marker{display:none}
+.ap summary::after{content:"+";font-size:1.5rem;color:var(--v);justify-self:end;line-height:1}
+.ap[open] summary::after{content:"–"}
+.ap b{display:block;line-height:1.28}.ap small{color:var(--v);font-weight:700;font-size:.92rem}
+.ap .vs{margin:10px 0 16px;font-size:1.18rem}
+.ck button{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;width:100%;min-height:56px;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:8px 0;font-weight:600;cursor:pointer}
+.ck i{width:28px;height:28px;border-radius:50%;border:2px solid var(--v);display:grid;place-items:center;font-style:normal;color:#fff}
+.ck [aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}
+.ck [aria-pressed=true] i::before{content:"✓"}
+.cam{margin-top:8px;font-size:1.08rem}
+.bt.gr1{background:#B3402E;border-color:#B3402E}
+audio{display:block;width:100%;margin-top:14px}
