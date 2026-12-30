@@ -14,14 +14,18 @@ const hab = u => u.parte.id === 'habilidades';
 // os livros da estante: cada um tem as suas partes
 const MAN = IG + '/study/manual/', AJ = MAN + 'resource-booklet-adjusting-to-missionary-life/adjusting-to-missionary-life?lang=por';
 const LIVROS = [
-  { t: 'Pregar Meu Evangelho', s: 'O manual principal, com vídeos', c: CAPA, a: 'aulas', p: [['capitulos', 'Capítulos'], ['licoes', 'Lições'], ['habilidades', 'Habilidades']], m: MAN + 'preach-my-gospel-2023?lang=por' },
+  { t: 'Pregar Meu Evangelho', s: 'O manual principal, com vídeos', c: CAPA, a: 'aulas', p: [['capitulos', 'Capítulos'], ['licoes', 'Lições'], ['habilidades', 'Habilidades']], m: MAN + 'preach-my-gospel-2023?lang=por', d: ['ad242e8196e911eebcd2eeeeac1eaee8a8e560df', '247 páginas, 12,8 MB'] },
   { t: 'Folhetos de ensino', s: 'O que você entrega a quem está ensinando', c: '27b478b1ac28562be191132122967a6117ce0010', p: [['folhetos', '']] },
-  { t: 'Padrões Missionários', s: 'Para Discípulos de Jesus Cristo, edição de 2026', c: '013f81265aaf993def49d0a2f1209b84d15c74f5', p: [['padroes', '']], m: MAN + 'missionary-standards-for-disciples-of-jesus-christ-2026?lang=por' },
+  { t: 'Padrões Missionários', s: 'Para Discípulos de Jesus Cristo, edição de 2026', c: '013f81265aaf993def49d0a2f1209b84d15c74f5', p: [['padroes', '']], m: MAN + 'missionary-standards-for-disciples-of-jesus-christ-2026?lang=por', d: ['b2fggmq99lr5zy2szvrtihzbepphjoxq1zs7fvn2', '101 páginas, 1,6 MB'] },
   { t: 'Ajustar-se à Vida Missionária', s: 'O livreto e as 12 primeiras semanas', c: '519ca35859c391c297e4cf6d72c418cdb7c03262', p: [['ajustar', 'O livreto'], ['semanas', 'As 12 semanas']], m: AJ }];
 const livro = p => LIVROS.find(l => l.p.some(x => x[0] === p)), nova = u => livro(u.parte.id) !== LIVROS[0];
 const GERAL = [...TUDO, ...TODOS.filter(nova)], doLivro = u => nova(u) ? u.parte.u : TUDO;
 const ensino = u => ['licoes', 'folhetos'].includes(u.parte.id);
 const FOL = { 'licao-1': ['folheto-1'], 'licao-2': ['folheto-2'], 'licao-3': ['folheto-3'], 'licao-4': ['folheto-4', 'folheto-5', 'folheto-6'] };
+// folhetos oficiais em PDF: o arquivo vem do site da Igreja, por um endereço nosso, para o celular conseguir baixar
+const PDFS = { 'folheto-1': ['a-restauracao', '1,9 MB', 24], 'folheto-2': ['o-plano-de-salvacao', '1,2 MB', 24], 'folheto-3': ['o-evangelho-de-jesus-cristo', '1,4 MB', 24], 'folheto-4': ['a-palavra-de-sabedoria', '2,9 MB', 16], 'folheto-5': ['dizimo-e-ofertas-de-jejum', '2,8 MB', 16], 'folheto-6': ['castidade', '2,9 MB', 16] };
+const baixar = (id, t) => { const p = PDFS[id]; return `<a class="bx" href="/missao/pdf/${p[0]}.pdf" download="${p[0]}.pdf"><span><b>${t}</b><small>PDF, ${p[2]} páginas, ${p[1]}</small></span><em>Baixar</em></a>`; };
+const onde = '<p class="dica">No iPhone, o PDF fica no app Arquivos. No Android, na pasta Downloads. Depois ele abre sem internet.</p>';
 const rot = u => nova(u) ? (u.parte.id === 'folhetos' ? 'Folheto ' : 'Parte ') + u.n : hab(u) ? 'Habilidade' : u.parte.id === 'capitulos' ? 'Capítulo ' + u.n : u.n === '+' ? 'Convite' : 'Lição ' + u.n;
 const min = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const mistura = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -95,7 +99,8 @@ function abreLivro(p) {
   para(); U = null; parte = p; $('#barra').hidden = true; const l = livro(p), v = $('#v'), m = $('#man'); v.dataset.s = ''; m.hidden = !l.m; if (l.m) m.href = l.m;
   v.innerHTML = `<div class="cab"><div class="w lv"><div><a href="#inicio">‹ Início</a><h1>${l.t}</h1><p>${l.s}</p></div><img src="${img(l.c, 320)}" alt="" width="84" height="108"></div></div><div class="w">` +
     (l.p.length > 1 ? `<nav class="tabs" style="--n:${l.p.length}" aria-label="Partes do livro">${l.p.map(x => `<a href="#${x[0]}" ${x[0] === p ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav>` : '') +
-    (p === 'semanas' ? semanas() : `<ul class="lst">${aulas(p).map(linha).join('')}</ul>`) + '</div>';
+    (p === 'semanas' ? semanas() : `<ul class="lst">${aulas(p).map(linha).join('')}</ul>`) +
+    (p === 'folhetos' ? `<h2 class="gu">Guarde no celular</h2>${aulas(p).map(u => baixar(u.id, u.t)).join('')}${onde}` : l.d && p !== 'habilidades' ? `<h2 class="gu">Guarde no celular</h2><a class="bx" href="https://binary-lookup.churchofjesuschrist.org/v1/assets/${l.d[0]}/default/default" target="_blank" rel="noopener"><span><b>${l.t}</b><small>PDF, ${l.d[1]}</small></span><em>Abrir PDF</em></a>` : '') + '</div>';
 }
 const semanas = () => { const px = SEMANAS.find(w => !S.se[w.n]); return `<p class="sint">Nas 12 primeiras semanas de campo, o missionário novo estuda de 30 a 60 minutos a mais por dia com o treinador. Aqui você já pratica cada tema antes de ir.</p>` + SEMANAS.map(w => `<details class="ap se" ${w === px ? 'open' : ''}><summary><span><small>Semana ${w.n}${S.se[w.n] ? ' · feita' : ''}</small><b>${w.t}</b></span></summary><h3>No campo</h3><p>${w.c}</p><h3>Faça agora, antes da missão</h3><p>${w.a}</p><h3>Estude</h3>${w.l.map(i => { const u = le(i).u; return `<a class="lig" href="#${i}">${hab(u) ? 'Treino' : rot(u)}: ${u.t} ›</a>`; }).join('')}<button class="bt ${S.se[w.n] ? 'ok' : 'b'} cheio" type="button" data-se="${w.n}" aria-pressed="${!!S.se[w.n]}">${S.se[w.n] ? 'Semana feita' : 'Marcar como feita'}</button></details>`).join('') + '<p class="pe">A Igreja pede esse estudo extra, mas não fixa um tema para cada semana. A divisão acima é uma sugestão do Guia do Membro.</p>'; };
 function inicio() {
@@ -204,7 +209,7 @@ function confere(b) {
 }
 
 // a lição e o folheto dela, um leva ao outro
-const par = () => { const f = FOL[U.id], l = Object.keys(FOL).find(k => FOL[k].includes(U.id)); return f ? `<h2 class="sep">${f.length > 1 ? 'Folhetos desta lição' : 'Folheto desta lição'}</h2>${f.map(i => `<a class="lig" href="#${i}">${le(i).u.t} ›</a>`).join('')}` : l ? `<h2 class="sep">Lição deste folheto</h2><a class="lig" href="#${l}">${rot(le(l).u)}: ${le(l).u.t} ›</a>` : ''; };
+const par = () => { const f = FOL[U.id], l = Object.keys(FOL).find(k => FOL[k].includes(U.id)); return f ? `<h2 class="sep">${f.length > 1 ? 'Folhetos desta lição' : 'Folheto desta lição'}</h2>${f.map(i => `<a class="lig" href="#${i}">Estudar: ${le(i).u.t} ›</a>${baixar(i, le(i).u.t)}`).join('')}` : l ? `<h2 class="sep">Guarde no celular</h2>${baixar(U.id, 'Folheto ' + U.t)}${onde}` + `<h2 class="sep">Lição deste folheto</h2><a class="lig" href="#${l}">${rot(le(l).u)}: ${le(l).u.t} ›</a>` : ''; };
 function monta() {
   $('#v').innerHTML = `<div class="cab"><div class="foto"><img src="${img(U.img, 800)}" alt=""></div><div class="w"><a href="#${U.parte.id}">‹ ${U.parte.t}</a>${hab(U) ? '' : `<p class="rt">${rot(U)}</p>`}<h1>${U.t}</h1></div></div>
   <div class="pas"><div class="w">${[U.v.length ? 'Assista' : 'Comece', 'Estude', 'Pratique'].map((t, k) => `<button type="button" data-passo="${k}">${t}</button>`).join('')}</div></div><div class="w cx" id="cx"></div>`;

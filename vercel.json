@@ -8,12 +8,45 @@
           "value": "attachment"
         }
       ]
+    },
+    {
+      "source": "/missao/pdf/(.*)",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/n/:codigo",
       "destination": "/noite-familiar/index.html"
+    },
+    {
+      "source": "/missao/pdf/a-restauracao.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36920_por.pdf?lang=por"
+    },
+    {
+      "source": "/missao/pdf/o-plano-de-salvacao.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36950_por.pdf?lang=por"
+    },
+    {
+      "source": "/missao/pdf/o-evangelho-de-jesus-cristo.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36951_por.pdf?lang=por"
+    },
+    {
+      "source": "/missao/pdf/a-palavra-de-sabedoria.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36953_por.pdf?lang=por"
+    },
+    {
+      "source": "/missao/pdf/dizimo-e-ofertas-de-jejum.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36954_por.pdf?lang=por"
+    },
+    {
+      "source": "/missao/pdf/castidade.pdf",
+      "destination": "https://www.churchofjesuschrist.org/bc/content/shared/content/portuguese/pdf/language-materials/36952_por.pdf?lang=por"
     }
   ],
   "redirects": [
