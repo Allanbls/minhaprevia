@@ -84,7 +84,7 @@ function lista() {
     const r = IDX.filter(x => n(x, 'b')).sort((a, b) => n(b, 'a') - n(a, 'a')).slice(0, 40);
     const nr = r.length + st.length; $('#it').textContent = nr ? nr + (nr === 1 ? ' resultado' : ' resultados') : 'Nada encontrado. Tente uma palavra só, como “fé” ou “Alma”.';
     L.className = 'lst sf';
-    L.innerHTML = st.map(x => `<li><a href="#sit-${x.id}"><span><b>${x.a}</b><small>Situação para praticar: ${x.n}</small></span><i aria-hidden="true">›</i></a></li>`).join('') + r.map(x => `<li><a href="#${x.u.id}-t${x.k + 1}"><span><b>${x.t[0] || x.u.t}</b><small>${[hab(x.u) ? x.u.t : rot(x.u), nova(x.u) ? livro(x.u.parte.id).t : '', x.t[2]].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></a></li>`).join('');
+    L.innerHTML = st.map(x => `<li><a href="#sit-${x.id}-so"><span><b>${x.a}</b><small>Conversar com ${x.n}</small></span><i aria-hidden="true">›</i></a></li>`).join('') + r.map(x => `<li><a href="#${x.u.id}-t${x.k + 1}"><span><b>${x.t[0] || x.u.t}</b><small>${[hab(x.u) ? x.u.t : rot(x.u), nova(x.u) ? livro(x.u.parte.id).t : '', x.t[2]].filter(Boolean).join(' · ')}</small></span><i aria-hidden="true">›</i></a></li>`).join('');
     return;
   }
   $('#it').textContent = ''; L.innerHTML = '';
@@ -96,7 +96,7 @@ const BLO = [
   ['capitulos', 'pmg', 'Pregar Meu Evangelho', 'O manual, com vídeos', '8cf2143e5eda11edada4eeeeac1e40b49e807b68', 0], ['folhetos', 'fol', 'Folhetos de ensino', 'Com PDF para baixar', '97bde2e7612d11edb9f1eeeeac1e6a22edd8f2cf', 1],
   ['padroes', 'pad', 'Padrões Missionários', 'A vida na missão', 'ad6b5361610b11edb32ceeeeac1ec9296cc88640', 2], ['situacoes', 'pra', 'Praticar uma conversa', '', '11c51808612f11ed8234eeeeac1eb2db566fa240'], ['compartilhar', 'com', 'Minha experiência', 'Conte e convide alguém', '265d44fe612e11ed8812eeeeac1e27abe21e602a']];
 const estante = () => { const h = BLO.map(b => { const l = LIVROS[b[5]], a = l ? l.p.flatMap(x => aulas(x[0])) : [], f = a.filter(u => S.ok[u.id]).length, ns = SITS.filter(x => S.si[x.id]).length;
-  const s = f ? `${f} de ${a.length} aulas feitas` : b[0] === 'situacoes' ? (ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações reais`) : b[3];
+  const s = f ? `${f} de ${a.length} aulas feitas` : b[0] === 'situacoes' ? (ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} pessoas para conversar`) : b[3];
   return `<li><a class="${b[1]}" href="#${b[0]}"><span><b>${b[2]}</b><small>${s}</small></span><img src="${img(b[4], 500)}" alt="" width="168" height="124" loading="lazy"></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
 
 // ---------- a página de um livro ----------
@@ -267,7 +267,7 @@ function mostra(sobe) {
       : a === 'ensina' ? '<div id="ens"></div>'
       : (hab(U) ? '<h2>Agora é a sua vez</h2>' : '') +
         (seg ? `<div class="crono"><output id="tm">${seg}:00</output><button class="bt b" id="tb" type="button">${seg === 1 ? 'Treinar 1 minuto' : 'Treinar ' + seg + ' minutos'}</button></div>` : '') +
-        `${(x => x ? `<a class="sitl" href="#sit-${x.id}"><span><b>Use isto com ${x.n}</b><small>${x.r}</small></span><i aria-hidden="true">›</i></a>` : '')(SITS.find(x => x.t[0].startsWith(U.id + '-t')) || SITS.find(x => x.t.some(t => t.startsWith(U.id + '-t'))))}<div class="faz"><strong>Leve para a vida</strong><p>${U.f}</p></div><label class="nota"><b>Minhas anotações</b><textarea id="nota" placeholder="O que você aprendeu e o que vai fazer?"></textarea></label>`);
+        `${(x => x ? `<a class="sitl" href="#sit-${x.id}-so"><span><b>Use isto com ${x.n}</b><small>${x.r}</small></span><i aria-hidden="true">›</i></a>` : '')(SITS.find(x => x.t[0].startsWith(U.id + '-t')) || SITS.find(x => x.t.some(t => t.startsWith(U.id + '-t'))))}<div class="faz"><strong>Leve para a vida</strong><p>${U.f}</p></div><label class="nota"><b>Minhas anotações</b><textarea id="nota" placeholder="O que você aprendeu e o que vai fazer?"></textarea></label>`);
     if (a === 'caso') { cs = { o: mistura([0, 1, 2]), v: null }; caso(); }
     if (a === 'quiz') { qz = novoQuiz(); quiz(); }
     if (a === 'attr') attr();
@@ -342,15 +342,16 @@ function nota(n) {
 
 // ---------- situações: a dupla pratica por ligação, cada um com o seu papel ----------
 const mi = x => x.p || 'missionário';
-let G = null, sf = 0, sq = 'm';
-function solta() { if (!G) return; const g = G; G = null; g.fim = null; try { if (g.r && g.r.state !== 'inactive') g.r.stop(); } catch (e) {} if (g.s) g.s.getTracks().forEach(t => t.stop()); if (g.u) URL.revokeObjectURL(g.u); }
+let G = null, sq = 'm';
+function solta() { if (typeof CV !== 'undefined') { calaCV(); fimCV(); } $('#v').classList.remove('emcv'); if (!G) return; const g = G; G = null; g.fim = null; try { if (g.r && g.r.state !== 'inactive') g.r.stop(); } catch (e) {} if (g.s) g.s.getTracks().forEach(t => t.stop()); if (g.u) URL.revokeObjectURL(g.u); }
 const topo = (v, h, t, s) => `<div class="cab"><div class="w"><a href="#${v}">‹ ${h}</a><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div></div>`;
 const apoio = x => `<h2 class="sep">Para usar na conversa</h2>${x.t.map(i => { const { u, t: k } = le(i), t = u.p[k]; return `<details class="ap"><summary><span><b>${t[0]}</b><small>${t[2] || (hab(u) ? 'Treino: ' + u.t : rot(u))}</small></span></summary><p>${t[1]}</p>${t[2] ? `<p class="vs">${V[t[2]][0]}</p>` : ''}</details>`; }).join('')}`;
 function situacao(id, papel) {
   para(); U = null; $('#barra').hidden = true; const v = $('#v'), x = SITS.find(s => s.id === id);
   if (!x) {
-    v.innerHTML = topo('inicio', 'Início', 'Praticar uma conversa', 'Escolha uma pessoa e pratique com alguém ou sozinho.') +
-      `<div class="w cx"><ul class="lst sf st">${SITS.map(s => `<li><a href="#sit-${s.id}"><span><small>${s.n}, ${s.i} anos</small><b>${s.a}</b><em>${s.r}</em></span>${S.si[s.id] ? '<i class="f" aria-label="praticada">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`).join('')}</ul><p class="pe">As pessoas e as histórias são inventadas para o treino.</p></div>`;
+    const px = SITS.find(s => !S.si[s.id]) || SITS[0];
+    v.innerHTML = topo('inicio', 'Início', 'Praticar uma conversa', 'A pessoa fala, e você responde em voz alta.') +
+      `<div class="w cx"><a class="bt y" href="#sit-${px.id}-so">Conversar com ${px.n}</a><h2 class="sep">Ou escolha outra pessoa</h2><ul class="lst sf pess">${SITS.map(s => `<li><a href="#sit-${s.id}-so"><span><b>${s.n}</b><small>${s.a}</small></span>${S.si[s.id] ? '<i class="f" aria-label="já praticada">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`).join('')}</ul><p class="pe">As pessoas são inventadas para o treino.</p></div>`;
   } else if (!papel) {
     sq = 'm';
     v.innerHTML = topo('situacoes', 'Situações', x.a, `${x.n}, ${x.i} anos`) + `<div class="w cx"><p class="caso">${x.r}</p>
@@ -365,7 +366,7 @@ function situacao(id, papel) {
     v.innerHTML = topo('sit-' + x.id, x.a, `Você é ${x.n}`, `Não conte para o ${mi(x)} o que está escrito aqui.`) + `<div class="w cx"><p class="caso">${x.s}</p>
       <h2 class="sep">Diga, uma de cada vez</h2><ol class="ps">${x.f.map((f, k) => `<li><i>${k + 1}</i><div><b>“${f}”</b></div></li>`).join('')}</ol><p class="dica">Pode mudar as palavras e a ordem. Deixe o ${mi(x)} responder antes de seguir.</p>
       <div class="pense antes" style="margin-top:20px"><strong>Só conte se ele perguntar</strong><p>${x.q}</p></div><h2 class="sep">Como reagir</h2><p>${x.z}</p><button class="bt y cheio" type="button" data-fims="p">Terminamos a conversa</button></div>`;
-  } else { sf = 0; v.innerHTML = topo('sit-' + x.id, x.a, `Converse com ${x.n}`) + '<div class="w cx" id="cx"></div>'; fala(x); }
+  } else conversa(x);
   v.dataset.s = id || ''; scrollTo(0, 0);
 }
 function convite(x) {
@@ -375,11 +376,55 @@ function convite(x) {
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Oi! Vamos praticar uma conversa missionária? Eu vou ser ${eu}, e você vai ser ${tu}. Leia o seu papel neste link e me ligue por aqui quando estiver pronto:\n${ln}`);
   $('#meup').href = `#sit-${x.id}-${sq}`; $('#meup').textContent = sq === 'm' ? 'Abrir o meu papel: ' + mi(x) : `Abrir o meu papel: ${x.n}`; $('[data-copia]').dataset.copia = ln;
 }
-function fala(x) {
-  solta(); const c = $('#cx'), pode = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-  c.innerHTML = ondas(sf, x.f.length) + (sf ? '' : `<p class="dica" style="margin:0 0 14px">${x.c}</p>`) + `<p class="dica">${x.n} diz:</p><h2 class="gr">“${x.f[sf]}”</h2><p class="dica">Responda em voz alta, como se ${/a$/.test(x.n) ? 'ela' : 'ele'} estivesse na sua frente.</p>` +
-    (pode ? '<button class="bt b cheio" type="button" data-grava>Gravar a minha resposta</button><div id="ouvir" aria-live="polite"></div>' : '') +
-    `<button class="bt y cheio" style="margin-top:12px" type="button" data-pf>${sf < x.f.length - 1 ? 'Próxima fala' : 'Terminar'}</button>${sf ? '' : apoio(x)}`;
+// ---------- conversar sozinho: a pessoa fala, você responde, e ela continua ----------
+let CV = null;
+const ela = x => /a$/.test(x.n);
+function fimCV() { if (!CV) return; const c = CV; CV = null; clearTimeout(c.tm); clearInterval(c.rg); c.v.forEach(u => u && URL.revokeObjectURL(u)); try { if (c.r && c.r.state !== 'inactive') { c.r.onstop = null; c.r.stop(); } } catch (e) {} if (c.s) c.s.getTracks().forEach(t => t.stop()); }
+function conversa(x) {
+  fimCV(); CV = { x, k: 0, v: [], d: [], s: null, r: null, mic: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) };
+  $('#v').innerHTML = `<div class="cab"><div class="w"><a href="#situacoes">‹ Pessoas</a><h1>${x.n}</h1><p>${x.r}</p></div></div><div class="w cv" id="fio" aria-live="polite"></div><div class="pebar" id="cvb"><div class="w"></div></div>`; $('#v').classList.add('emcv'); diz();
+}
+const desce = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+const barraCV = h => { $('#cvb .w').innerHTML = h; };
+function diz() {
+  const c = CV, f = $('#fio'); barraCV(`<p class="esp2">${c.x.n} está falando…</p>`);
+  f.insertAdjacentHTML('beforeend', '<div class="fl dig" aria-hidden="true"><i></i><i></i><i></i></div>'); if (c.k) desce();
+  c.tm = setTimeout(() => { if (CV !== c) return; f.lastElementChild.remove(); f.insertAdjacentHTML('beforeend', `<p class="fl"><span class="so">${c.x.n} diz: </span>${c.x.f[c.k]}</p>`); vez(); if (c.k) desce(); }, c.k ? 1300 : 700);
+}
+function vez() {
+  const c = CV; barraCV(`<button class="bt" type="button" data-cv="ideia">Me ajude</button><button class="bt y" type="button" data-cv="${c.mic ? 'fala' : 'pronto'}">${c.mic ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Responder' : 'Já respondi'}</button>`);
+}
+function respondeu(u, s) {
+  const c = CV; c.v[c.k] = u; c.d[c.k] = s; const id = $('#fio .ideia'); if (id) id.remove();
+  $('#fio').insertAdjacentHTML('beforeend', u ? `<button class="fl eu" type="button" data-ouve="${c.k}"><i aria-hidden="true">▶</i>Você respondeu <span>${min(s)}</span></button>` : '<p class="fl eu">Você respondeu</p>');
+  if (++c.k < c.x.f.length) diz(); else { barraCV('<p class="esp2">Fim da conversa</p>'); desce(); c.tm = setTimeout(() => CV === c && fimCo(), 900); }
+}
+async function falaCV() {
+  const c = CV; let m = '';
+  if (!c.s) { barraCV('<p class="esp2">Libere o microfone para falar</p>'); try { c.s = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { c.mic = false; m = 'Sem microfone, tudo bem: responda em voz alta e toque em “Já respondi”.'; } }
+  if (CV !== c) { if (c.s) c.s.getTracks().forEach(t => t.stop()); return; }
+  if (!c.mic) { vez(); $('#fio').insertAdjacentHTML('beforeend', `<p class="dica avm">${m}</p>`); desce(); return; }
+  calaCV(); const p = [], t0 = Date.now(), r = c.r = new MediaRecorder(c.s);
+  r.ondataavailable = e => p.push(e.data);
+  r.onstop = () => { clearInterval(c.rg); if (CV !== c) return; c.r = null; respondeu(URL.createObjectURL(new Blob(p, { type: r.mimeType })), Math.max(1, Math.round((Date.now() - t0) / 1000))); };
+  r.start(); barraCV('<button class="bt gr1 cv1" type="button" data-cv="para"><i aria-hidden="true"></i>Terminei de falar <output>0:00</output></button>');
+  c.rg = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000), o = $('#cvb output'); if (o) o.textContent = min(s); if (s >= 180 && c.r) c.r.stop(); }, 500);
+}
+let som = null;
+const calaCV = () => { if (som) { som.pause(); som = null; } document.querySelectorAll('[data-ouve] i').forEach(i => i.textContent = '▶'); };
+function ouveCV(b) { const i = b.querySelector('i'), toca = i.textContent === '▶'; calaCV(); if (!toca) return; som = new Audio(CV.v[b.dataset.ouve]); i.textContent = '❚❚'; som.onended = calaCV; som.play().catch(calaCV); }
+function toqueCV(a) {
+  const c = CV;
+  if (a === 'fala') falaCV(); else if (a === 'para') { if (c.r) c.r.stop(); } else if (a === 'pronto') { document.querySelectorAll('.avm').forEach(e => e.remove()); respondeu('', 0); }
+  else if (a === 'ideia' && !$('#fio .ideia')) { $('#fio').insertAdjacentHTML('beforeend', `<div class="ideia"><strong>Você pode dizer</strong><p>${IDEIAS[c.x.id][c.k]}</p></div>`); desce(); }
+}
+function fimCo() {
+  const c = CV, x = c.x; calaCV(); if (c.s) { c.s.getTracks().forEach(t => t.stop()); c.s = null; } S.si[x.id] = 1; salva();
+  const px = SITS.find(s => !S.si[s.id]) || SITS[(SITS.indexOf(x) + 1) % SITS.length];
+  $('#v').classList.remove('emcv');
+  $('#v').innerHTML = topo('situacoes', 'Pessoas', `Você conversou com ${x.n}`) + `<div class="w cx"><div class="chave" style="margin-top:0"><strong>O que ${ela(x) ? 'ela' : 'ele'} tinha no coração</strong><p>${SEGREDO[x.id]}</p></div>
+    <h2 class="sep">Compare as respostas</h2>${x.f.map((f, k) => `<div class="cmp"><b>“${f}”</b>${c.v[k] ? `<button class="fl eu" type="button" data-ouve="${k}"><i aria-hidden="true">▶</i>Ouvir a sua resposta <span>${min(c.d[k])}</span></button>` : ''}<small>Um jeito de responder</small><p>${IDEIAS[x.id][k]}</p></div>`).join('')}
+    <div class="fimb"><a class="bt y" href="#sit-${px.id}-so">Conversar com ${px.n}</a><button class="bt" type="button" data-cv2>Repetir com ${x.n}</button><a class="bt" href="#sit-${x.id}">Praticar com um amigo</a></div><p class="dica">As gravações somem quando você sai desta tela.</p></div>`; scrollTo(0, 0);
 }
 async function grava(b) {
   if (G && G.r) { G.r.stop(); return; }
@@ -405,7 +450,9 @@ function toqueSit(b, d) {
   const x = SITS.find(s => s.id === $('#v').dataset.s); if (!x) return false;
   if ('sq' in d) { sq = d.sq; convite(x); }
   else if ('copia' in d) { const ok = () => b.textContent = 'Link copiado', nao = () => prompt('Copie o link:', d.copia); navigator.clipboard ? navigator.clipboard.writeText(d.copia).then(ok, nao) : nao(); }
-  else if ('pf' in d) { if (sf < x.f.length - 1) { sf++; fala(x); scrollTo(0, 0); } else fimSit(x, 'so'); }
+  else if ('cv' in d) toqueCV(d.cv);
+  else if ('ouve' in d) ouveCV(b);
+  else if ('cv2' in d) { conversa(x); scrollTo(0, 0); }
   else if ('fims' in d) fimSit(x, d.fims);
   else return false;
   return true;
