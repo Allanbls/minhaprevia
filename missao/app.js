@@ -97,7 +97,7 @@ const BLO = [
   ['padroes', 'pad', 'Padrões Missionários', 'A vida na missão', 'ad6b5361610b11edb32ceeeeac1ec9296cc88640', 2], ['situacoes', 'pra', 'Praticar uma conversa', '', '11c51808612f11ed8234eeeeac1eb2db566fa240'], ['compartilhar', 'com', 'Minha experiência', 'Conte e convide alguém', '265d44fe612e11ed8812eeeeac1e27abe21e602a']];
 const estante = () => { const h = BLO.map(b => { const l = LIVROS[b[5]], a = l ? l.p.flatMap(x => aulas(x[0])) : [], f = a.filter(u => S.ok[u.id]).length, ns = SITS.filter(x => S.si[x.id]).length;
   const s = f ? `${f} de ${a.length} aulas feitas` : b[0] === 'situacoes' ? (ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações reais`) : b[3];
-  return `<li><a class="${b[1]}" href="#${b[0]}"><span><b>${b[2]}</b><small>${s}</small></span><img src="${img(b[4], 500)}" alt="" width="168" height="124"></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
+  return `<li><a class="${b[1]}" href="#${b[0]}"><span><b>${b[2]}</b><small>${s}</small></span><img src="${img(b[4], 500)}" alt="" width="168" height="124" loading="lazy"></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
 
 // ---------- a página de um livro ----------
 function abreLivro(p) {
