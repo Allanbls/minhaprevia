@@ -102,3 +102,37 @@ a{color:var(--v)}
 .pebar .w{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
 @media(min-width:700px){.foto img{height:280px}.cab h1{font-size:2rem}.ab{grid-template-columns:1fr 150px}.ab h1{font-size:2.6rem}.capa img{width:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bt.cl{border-color:#fff;color:#fff}
+.andam{grid-column:1/-1}
+.andam div{height:8px;border-radius:4px;background:var(--v2)}
+.andam div span{display:block;height:8px;border-radius:4px;background:var(--ou)}
+.andam p{margin-top:6px}
+.obj{margin-bottom:18px}
+.obj strong{color:var(--v)}
+.obj p{font-size:1.08rem}
+.antes{margin-bottom:18px}
+.caso{font:600 1.28rem/1.36 "Iowan Old Style",Spectral,Georgia,serif;margin:8px 0 14px}
+.lem{border-bottom:1px solid var(--ln);padding:14px 0}
+.lem b{display:block;font:600 1.2rem/1.25 "Iowan Old Style",Spectral,Georgia,serif}
+.lem p{margin-top:6px}
+.lem button{border:0;background:none;color:var(--v);font-weight:700;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lig{display:flex;align-items:center;min-height:46px;margin-top:10px;font-weight:600}
+.notas3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.notas3 .bt{padding:8px 4px;font-size:.98rem}
+.o,.qz button.o{display:block;width:100%;text-align:left;min-height:52px;margin-top:8px;padding:10px 14px;border:2px solid var(--ln);border-radius:12px;background:#fff;font-weight:600;line-height:1.35;cursor:pointer}
+.o.c,.qz button.c{border-color:var(--ok);background:#E4F2E3}
+.o.n,.qz button.n{border-color:#B3402E;background:#FBE7E1}
+.o:disabled{color:inherit;opacity:1}
+.ret{margin-top:14px;font-size:1.05rem}
+.fimc h2{font-size:1.7rem}
+.fimc p{margin-top:10px;font-size:1.08rem}
+.agenda{list-style:none;margin:14px 0 0;padding:0}
+.agenda li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ln)}
+.fimb{display:grid;gap:10px;margin-top:22px}
+.gr{margin-top:12px;font-size:1.75rem!important}
+.resp{border-top:1px solid var(--ln);margin-top:18px;padding-top:16px;font-size:1.06rem}
+.resp h2{margin-bottom:6px}
+.cheio{width:100%;margin-top:24px}
+.crono{margin-top:16px}
+.lst.sf b{font-weight:600}
+#ler[hidden]+#prox{grid-column:1/-1}
