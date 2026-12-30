@@ -190,3 +190,22 @@ a{color:var(--v)}
 .cam{margin-top:8px;font-size:1.08rem}
 .bt.gr1{background:#B3402E;border-color:#B3402E}
 audio{display:block;width:100%;margin-top:14px}
+
+#cx{min-height:calc(100vh - 232px)}
+.tp h2{font-size:1.75rem}
+.tp h3{font:700 1rem/1.3 inherit;font-family:inherit;color:var(--v);margin:26px 0 0}
+.tp h3+.vs{margin-top:8px}.tp h3+.e,.tp h3+.diz{margin-top:6px}
+.tp p.e{font-size:1.1rem;line-height:1.6}
+.chave{background:var(--cr2);margin:22px -16px 0;padding:16px}
+.chave strong{color:var(--v)}
+.chave .objs{margin-top:4px;font-weight:600}
+.diz{font:1.25rem/1.5 "Iowan Old Style",Spectral,Georgia,serif;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:14px 0}
+.tp h3+.diz{margin-top:10px}
+.ap .lig{margin:-8px 0 8px}
+.lem div .objs{margin-top:6px}
+.lem div p{margin-top:4px}
+.esc{margin-top:14px}
+.esc .o{display:grid;grid-template-columns:1fr 24px;gap:12px;align-items:center;min-height:58px}
+.esc i{font-style:normal;color:var(--v);justify-self:end}
+.esc i.f{width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.conf .vs{font-size:1.18rem}
