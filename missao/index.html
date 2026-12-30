@@ -1,60 +1,50 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-fundo="/missao/fundo.js?v=53ce77cf">
+<html class="em-casa menu-on" lang="pt-BR" data-fundo="/missao/fundo.js?v=53ce77cf">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#972549">
+<meta name="theme-color" content="#0C557B">
 <title>Prepare-se para a missão: Guia do Membro</title>
 <meta name="description" content="Todo membro é um missionário. Assista, estude e pratique o Pregar Meu Evangelho, os folhetos de ensino e os Padrões Missionários.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="Todo membro é um missionário">
+<meta property="og:title" content="Prepare-se para a missão">
 <meta property="og:description" content="Assista, estude e pratique o Pregar Meu Evangelho. Para quem vai para a missão e para todos os membros.">
 <meta property="og:url" content="https://minhaprevia-five.vercel.app/missao">
-<meta property="og:image" content="https://minhaprevia-five.vercel.app/missao/previa.jpg">
+<meta property="og:image" content="https://minhaprevia-five.vercel.app/missao/previa.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/missao/logo-120.webp">
 <link rel="preconnect" href="https://www.churchofjesuschrist.org">
-<link rel="stylesheet" href="/missao/estilo.css?v=5f78b36f">
+<link rel="stylesheet" href="/missao/estilo.css?v=56182b50">
 <script>/* quem abre uma aula por link, ou já tem progresso, não vê a tela inicial piscar */
-try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) document.documentElement.classList.add('esp'); } catch (e) {}
+try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) { document.documentElement.classList.add('esp'); if (location.hash.length > 1 && location.hash !== '#inicio') document.documentElement.classList.remove('em-casa'); } } catch (e) {}
 if (/-(t|p|g)\d+$/.test(location.hash)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = document.documentElement.dataset.fundo; document.head.append(l); }</script>
 <script defer src="/missao/dados.js?v=af9166e9"></script>
 <script defer src="/missao/livros.js?v=b917d7b4"></script>
 <script defer src="/missao/situacoes.js?v=5daba896"></script>
-<script defer src="/missao/app.js?v=793c4aac"></script>
+<script defer src="/missao/app.js?v=611ad29f"></script>
 </head>
 <body>
 <header class="top"><div class="w"><a href="#inicio" class="marca serif"><img src="/missao/logo-120.webp" alt="" width="40" height="40"><span>Guia do Membro</span></a><a class="man" id="man" href="#" hidden>Abrir o original</a></div></header>
 <main id="ini">
-  <div class="abre"><div class="w ab">
-    <h1>Prepare-se para a missão</h1>
-    <p class="lema">“Todo membro é um missionário.” <span>David O. McKay</span></p>
-    <div id="meu" hidden></div>
-    <section class="pg" id="pg" aria-label="Pergunta para praticar"><p class="pgl" id="pgl">Alguém pergunta a você</p><div class="pgt" aria-live="polite"><p id="pgq">“Será que Deus sabe quem eu sou?”</p></div><div class="pgb"><button class="bt y" type="button" id="pgv">Ver como responder</button><a class="bt y" id="pge" href="#licao-1-t1" hidden>Estudar mais</a><button class="bt cl" type="button" id="pgo">Outra</button></div></section>
-    <a class="bt y" id="cont" href="#cap-1" hidden></a>
-    <div class="andam" id="andam" hidden><div><span id="barrinha"></span></div><p id="quanto"></p></div>
-    <a class="ir" id="rev" href="#revisar" hidden></a>
-    <a class="ir" id="montar" href="#plano">Montar meu plano de estudo</a>
-  </div></div>
-  <div class="w">
-    <section class="hoje" id="hoje" hidden></section>
-    <section class="est"><h2>O que você quer estudar?</h2><ul id="est"><li><a href="#capitulos"><img src="https://www.churchofjesuschrist.org/imgs/7fda2801f049476388796baf254f461a/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Pregar Meu Evangelho</b><small>O manual principal, com vídeos</small><em>27 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#folhetos"><img src="https://www.churchofjesuschrist.org/imgs/27b478b1ac28562be191132122967a6117ce0010/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Folhetos de ensino</b><small>O que você entrega a quem está ensinando</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#padroes"><img src="https://www.churchofjesuschrist.org/imgs/013f81265aaf993def49d0a2f1209b84d15c74f5/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Padrões Missionários</b><small>Para Discípulos de Jesus Cristo, edição de 2026</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li></ul></section>
+  <div class="gm"><div class="w"><a class="gv" href="https://guiadomembro.com.br/">‹ Guia do Membro</a><div class="gt"><img src="/missao/logo-120.webp" width="60" height="60" alt=""><h1>Prepare-se para a missão</h1></div><p class="lema">“Todo membro é um missionário.” <span>David O. McKay</span></p></div></div>
+  <div class="w casa">
+    <div id="dela"><section class="pl" id="meu" hidden></section><section class="hoje" id="hoje" hidden></section></div>
+    <ul class="blo" id="est"><li><a class="pmg" href="#capitulos"><span><b>Pregar Meu Evangelho</b><small>O manual, com vídeos</small></span><img src="https://www.churchofjesuschrist.org/imgs/8cf2143e5eda11edada4eeeeac1e40b49e807b68/full/!500%2C/0/default.webp" alt="" width="168" height="124"></a></li><li><a class="fol" href="#folhetos"><span><b>Folhetos de ensino</b><small>Com PDF para baixar</small></span><img src="https://www.churchofjesuschrist.org/imgs/97bde2e7612d11edb9f1eeeeac1e6a22edd8f2cf/full/!500%2C/0/default.webp" alt="" width="168" height="124"></a></li><li><a class="pad" href="#padroes"><span><b>Padrões Missionários</b><small>A vida na missão</small></span><img src="https://www.churchofjesuschrist.org/imgs/ad6b5361610b11edb32ceeeeac1ec9296cc88640/full/!500%2C/0/default.webp" alt="" width="168" height="124"></a></li><li><a class="pra" href="#situacoes"><span><b>Praticar uma conversa</b><small>12 situações reais</small></span><img src="https://www.churchofjesuschrist.org/imgs/11c51808612f11ed8234eeeeac1eb2db566fa240/full/!500%2C/0/default.webp" alt="" width="168" height="124"></a></li><li><a class="com" href="#compartilhar"><span><b>Minha experiência</b><small>Conte e convide alguém</small></span><img src="https://www.churchofjesuschrist.org/imgs/265d44fe612e11ed8812eeeeac1e27abe21e602a/full/!500%2C/0/default.webp" alt="" width="168" height="124"></a></li></ul>
+    <div id="cartoes"><a class="ct" id="rev" href="#revisar" hidden></a><a class="ct" id="cont" href="#cap-1" hidden></a></div>
+    <a class="ct" id="montar" href="#plano"><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M10 13H38V21H10Z" fill="#FFD747"/><path d="M10 13H38V39H10ZM10 21H38M17 8V16M31 8V16M18 30L22.500 34L31 26" fill="none" stroke="#FFFBF3" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Montar meu plano</b><small>Um pouco por dia, até o CTM</small></span><i aria-hidden="true">›</i></a>
     <input type="search" id="busca" placeholder="Busque um assunto ou versículo" aria-label="Buscar um assunto ou versículo" autocomplete="off">
     <p class="info" id="it" aria-live="polite"></p>
     <ul class="lst" id="lista"></ul>
-    <div class="fx">
-    <a class="sitl" href="#situacoes"><span><b>Aplique o que você aprendeu</b><small id="nsit">12 situações, com alguém ou sozinho</small></span><i aria-hidden="true">›</i></a>
-    <a class="sitl cpl" href="#compartilhar"><span><b>Compartilhe a sua experiência</b><small>Mostre o que você aprendeu e convide alguém</small></span><i aria-hidden="true">›</i></a>
-    </div>
     <p class="pe">Títulos, fotos, vídeos e versículos são do site da Igreja. As explicações são resumos do Guia do Membro. O que você marca e anota fica só neste aparelho.</p>
   </div>
 </main>
 <main id="v" tabindex="-1" hidden></main>
+<nav class="menu" id="menu" aria-label="Menu principal"><a href="https://guiadomembro.com.br/#hoje" class="on"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path transform="translate(2.2 2.2)" d="M20 40V29H28V40Z" fill="#FFD747"/><path d="M24 7L43 23H39V40H9V23H5ZM20 40V29H28V40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Início</span></a><a href="https://guiadomembro.com.br/#inicio"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path transform="translate(2.2 2.2)" d="M24 14C29 11 36 11 42 12V36C36 35 29 35 24 38Z" fill="#FFD747"/><path d="M24 14C19 11 12 11 6 12V36C12 35 19 35 24 38C29 35 36 35 42 36V12C36 11 29 11 24 14ZM24 14V38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ordenanças</span></a><a href="https://guiadomembro.com.br/#quem"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path transform="translate(2.2 2.2)" d="M8 42C9 32 15 28 24 28S39 32 40 42Z" fill="#FFD747"/><path d="M24 8a7 7 0 1 1 0 14a7 7 0 0 1 0-14ZM8 42C9 32 15 28 24 28S39 32 40 42Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Quem pode?</span></a><a href="https://guiadomembro.com.br/#chamados"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path transform="translate(2.2 2.2)" d="M6 26H42V40H6Z" fill="#FFD747"/><path d="M6 16H42V40H6ZM18 16V11H30V16M6 26H42" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Chamados</span></a><a href="https://guiadomembro.com.br/#videos"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path transform="translate(2.2 2.2)" d="M20 18L33 25L20 32Z" fill="#FFD747"/><path d="M6 12H42V38H6ZM20 18L33 25L20 32Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vídeos</span></a></nav>
 <nav class="pebar" id="barra" hidden aria-label="Continuar o estudo"><div class="w"><a class="bt" id="ler" href="#">Ler no manual</a><button class="bt y" id="prox" type="button">Próximo</button></div></nav>
 </body>
 </html>

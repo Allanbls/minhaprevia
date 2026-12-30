@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), K = 'missao-v1', IG = 'https://www.chu
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 
 // ---------- o que a pessoa já fez (só neste aparelho) ----------
-let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null, pq: null };
+let S = { ok: {}, at: {}, nt: {}, rv: {}, fe: {}, eu: null, hj: null, si: {}, gr: {}, en: {}, cp: null };
 try { const g = JSON.parse(localStorage.getItem(K) || '{}'); for (const k in S) if (g[k]) S[k] = g[k]; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 
@@ -91,7 +91,13 @@ function lista() {
 }
 const aulas = p => TODOS.filter(u => u.parte.id === p);
 const linha = (u, k) => `<li><a href="#${u.id}"><img src="${img(u.img, 320)}" alt="" width="112" height="72" ${k > 4 ? 'loading="lazy"' : ''}><span>${hab(u) ? '' : `<small>${rot(u)}</small>`}<b>${u.t}</b></span>${S.ok[u.id] ? '<i class="f" aria-label="estudado">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`;
-const estante = () => { const h = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 256)}" alt="" width="84" height="108" loading="lazy"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
+// as entradas da seção, no mesmo formato das entradas de Vídeos
+const BLO = [
+  ['capitulos', 'pmg', 'Pregar Meu Evangelho', 'O manual, com vídeos', '8cf2143e5eda11edada4eeeeac1e40b49e807b68', 0], ['folhetos', 'fol', 'Folhetos de ensino', 'Com PDF para baixar', '97bde2e7612d11edb9f1eeeeac1e6a22edd8f2cf', 1],
+  ['padroes', 'pad', 'Padrões Missionários', 'A vida na missão', 'ad6b5361610b11edb32ceeeeac1ec9296cc88640', 2], ['situacoes', 'pra', 'Praticar uma conversa', '', '11c51808612f11ed8234eeeeac1eb2db566fa240'], ['compartilhar', 'com', 'Minha experiência', 'Conte e convide alguém', '265d44fe612e11ed8812eeeeac1e27abe21e602a']];
+const estante = () => { const h = BLO.map(b => { const l = LIVROS[b[5]], a = l ? l.p.flatMap(x => aulas(x[0])) : [], f = a.filter(u => S.ok[u.id]).length, ns = SITS.filter(x => S.si[x.id]).length;
+  const s = f ? `${f} de ${a.length} aulas feitas` : b[0] === 'situacoes' ? (ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações reais`) : b[3];
+  return `<li><a class="${b[1]}" href="#${b[0]}"><span><b>${b[2]}</b><small>${s}</small></span><img src="${img(b[4], 500)}" alt="" width="168" height="124"></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
 
 // ---------- a página de um livro ----------
 function abreLivro(p) {
@@ -101,54 +107,27 @@ function abreLivro(p) {
     `<ul class="lst">${aulas(p).map(linha).join('')}</ul>` +
     (p === 'folhetos' ? `<h2 class="gu">Guarde no celular</h2>${aulas(p).map(u => baixar(u.id, u.t)).join('')}${onde}` : l.d && p !== 'habilidades' ? `<h2 class="gu">Guarde no celular</h2><a class="bx" href="https://binary-lookup.churchofjesuschrist.org/v1/assets/${l.d[0]}/default/default" target="_blank" rel="noopener"><span><b>${l.t}</b><small>PDF, ${l.d[1]}</small></span><em>Abrir PDF</em></a>` : '') + '</div>';
 }
+const cartao = (ic, t, d) => `${ic}<span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i>`;
+const IC = d => `<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">${d.replace(/<path /, '<path fill="#FFD747" ').replace(/<path d/, '<path fill="none" stroke="#FFFBF3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d')}</svg>`;
+const ICR = IC('<path  d="M24 14A10 10 0 1 1 14 24H24Z"/><path d="M12 24A12 12 0 1 0 16 15M12 11V18H19M24 17V24L29 27"/>'), ICC = IC('<path  d="M19 15L34 24L19 33Z"/><path d="M19 15L34 24L19 33Z"/>');
 function inicio() {
-  const n = TUDO.filter(u => !hab(u)), f = n.filter(u => S.ok[u.id]), px = TUDO.find(u => !S.ok[u.id]) || TUDO[0], c = $('#cont'), dv = venc().length, pr = proxima();
-  const e = S.eu, L = itens(), ab = L.filter(i => !i.f), fd = falta(), hj = $('#hoje');
-  $('#andam').hidden = !f.length || !S.eu; $('#barrinha').style.width = f.length / n.length * 100 + '%';
-  $('#quanto').textContent = `${f.length} de ${n.length} capítulos e lições` + (!dv && pr ? `. Próxima revisão: ${quando(pr)}.` : '');
-  $('#rev').hidden = !dv || !!e; $('#rev').textContent = `Revisar ${Math.min(dv, 10)} ${dv === 1 ? 'tópico' : 'tópicos'} de hoje`;
-  const meu = $('#meu'); meu.hidden = !e; $('.lema').hidden = $('#pg').hidden = !!e; const ns = SITS.filter(x => S.si[x.id]).length; $('#nsit').textContent = ns ? `${ns} de ${SITS.length} praticadas` : `${SITS.length} situações, com alguém ou sozinho`; $('#montar').hidden = !!e;
+  const n = TUDO.filter(u => !hab(u)), f = n.filter(u => S.ok[u.id]), px = GERAL.find(u => !S.ok[u.id] && S.fe[u.id]) || TUDO.find(u => !S.ok[u.id]), dv = venc().length;
+  const e = S.eu, L = itens(), ab = L.filter(i => !i.f), fd = falta(), hj = $('#hoje'), meu = $('#meu'), c = $('#cont'), rv = $('#rev'), algo = Object.keys(S.fe).length > 0;
+  meu.hidden = !e; $('#montar').hidden = !!e;
+  // quem já começou vê primeiro o que é dele
+  const cs = $('#cartoes'), est = $('#est'); est.before(cs); cs.hidden = !!e || !algo;
   if (e) {
-    meu.textContent = ''; const li = (c, x) => { if (x) { const p = document.createElement('p'); p.className = c; p.textContent = x; meu.append(p); } };
-    if (fd > 1) { li('num', String(fd)); li('conta', 'dias para o CTM'); } else li('conta so', fd === null ? 'Seu plano de estudo' : fd === 1 ? 'O CTM começa amanhã' : fd === 0 ? 'O CTM começa hoje. Boa missão!' : 'Boa missão!');
-    li('onde', [e.missao && (/^miss/i.test(e.missao) ? e.missao : 'Missão ' + e.missao), e.ctm && 'CTM ' + e.ctm].filter(Boolean).join(' · '));
-    meu.insertAdjacentHTML('beforeend', '<a href="#plano">Editar meu plano</a>');
+    const pp = ab[0] ? ab[0].h : faltam()[0], onde = [e.missao && (/^miss/i.test(e.missao) ? e.missao : 'Missão ' + e.missao), e.ctm && 'CTM ' + e.ctm].filter(Boolean).join(' · ');
+    const t = fd === null ? 'Meu plano de estudo' : fd > 1 ? `Faltam ${fd} dias para o CTM` : fd === 1 ? 'O CTM começa amanhã' : fd === 0 ? 'O CTM começa hoje. Boa missão!' : 'Boa missão!';
+    meu.innerHTML = `<h2>${t}</h2><p class="onde"></p><div class="andam"><div><span style="width:${f.length / n.length * 100}%"></span></div><p>${f.length} de ${n.length} capítulos e lições</p></div>${pp ? `<a class="bt y" id="cont2" href="#${pp}">${ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'}</a>` : ''}<a class="ed" href="#plano">Editar meu plano</a>`;
+    const o = meu.querySelector('.onde'); o.textContent = onde; o.hidden = !onde;
   }
   hj.hidden = !e || !L.length;
   if (!hj.hidden) hj.innerHTML = `<h2>${ab.length ? `Hoje, cerca de ${ab.reduce((n, i) => n + i.m, 0)} min` : 'Tarefa de hoje feita'}</h2><ul>${L.map(i => `<li><a href="#${i.h}" class="${i.f ? 'f' : ''}"><i aria-hidden="true">${i.f ? '✓' : ''}</i><span><small>${i.s}</small><b>${i.n}</b></span><em>${i.f ? 'Feito' : i.m + ' min'}</em></a></li>`).join('')}</ul>${ab.length ? '' : `<p>${faltam().length ? 'Amanhã tem mais. Se quiser, adiante o próximo passo.' : 'Você estudou tudo. Agora é só revisar quando os tópicos voltarem.'}</p>`}`;
-  c.href = '#' + px.id; c.className = 'ir'; c.textContent = 'Continuar: ' + (hab(px) ? px.t : rot(px).toLowerCase());
-  if (e) { const pp = ab[0] ? ab[0].h : faltam()[0]; c.hidden = !pp; if (pp) { c.href = '#' + pp; c.textContent = ab.length ? (ab.length === L.length ? 'Começar a tarefa de hoje' : 'Continuar a tarefa de hoje') : 'Adiantar o próximo passo'; c.className = 'bt ' + (ab.length ? 'y' : 'cl'); } } else c.hidden = !f.length;
+  rv.hidden = !dv || !!e; rv.innerHTML = cartao(ICR, `Revisar ${Math.min(dv, 10)} ${dv === 1 ? 'tópico' : 'tópicos'}`, 'Para não esquecer');
+  c.hidden = !!e || !algo || !px; if (px) { c.href = '#' + px.id; c.innerHTML = cartao(ICC, 'Continuar', (hab(px) ? '' : rot(px) + ': ') + px.t); }
   estante(); lista();
 }
-
-// ---------- a pergunta da tela inicial ----------
-const PQ = [
-  ['licao-1-t1', 'Será que Deus sabe quem eu sou?', 'Você é filho de um Pai que conhece o seu nome e se importa com o seu dia de hoje.'],
-  ['licao-1-t5', 'São tantas igrejas. Como saber qual é a certa?', 'Joseph Smith tinha a mesma dúvida. Em vez de adivinhar, ele perguntou a Deus. E Deus respondeu.'],
-  ['licao-2-t4', 'Por que a vida é tão difícil?', 'A vida é como uma escola longe de casa. O Pai não faz a prova por nós, mas nos ajuda todos os dias.'],
-  ['licao-4-t1', 'Eu não sei orar. Como começo?', 'Fale com Deus como você falaria com um pai que ama você. Ele não corrige o seu português.'],
-  ['licao-1-t6', 'O Livro de Mórmon é outra Bíblia?', 'Não. É outro testemunho de Jesus Cristo. Leia, veja o que ele diz Dele e pergunte a Deus.'],
-  ['licao-3-t3', 'Depois de tudo o que eu fiz, Deus me perdoa?', 'Perdoa. Arrepender-se é como lavar uma ferida: arde no começo, mas é o que permite sarar.'],
-  ['licao-4-t7', 'Qual é o problema de tomar café?', 'O Senhor não quer tirar um prazer de você. Quer deixar a sua mente livre para ouvi-Lo.'],
-  ['licao-2-t6', 'Quem eu perdi ainda existe?', 'Existe. Continua sendo a mesma pessoa, continua amando você e continua aprendendo.'],
-  ['licao-4-t6', 'Por que dar dez por cento do que eu ganho?', 'Não é uma mensalidade. É dizer ao Senhor: eu confio em Ti também com o meu dinheiro.'],
-  ['licao-3-t2', 'E se eu não tiver certeza de nada?', 'Você não precisa ter certeza de tudo hoje. Se tiver vontade de acreditar, já dá para começar.']];
-let pq = S.pq === null ? 0 : S.pq % PQ.length, tpq = 0;
-function pergunta(ver, anima) {
-  const [id, q, a] = PQ[pq], e = $('#pgq'), por = () => {
-    $('#pgl').textContent = ver ? 'Você pode dizer' : 'Alguém pergunta a você'; e.textContent = `“${ver ? a : q}”`; e.className = ver ? 'r' : '';
-    $('#pgv').hidden = ver; $('#pge').hidden = !ver; $('#pge').href = '#' + id;
-  };
-  clearTimeout(tpq); if (!anima) return por();
-  e.classList.add('sai'); tpq = setTimeout(() => { por(); e.classList.add('sai'); void e.offsetWidth; e.classList.remove('sai'); if (ver) $('#pge').focus({ preventScroll: true }); }, 160);
-}
-const outra = n => { pq = (pq + n + PQ.length) % PQ.length; S.pq = pq; salva(); pergunta(false, true); };
-$('#pgv').onclick = () => { S.pq = (pq + 1) % PQ.length; salva(); pergunta(true, true); };
-$('#pgo').onclick = () => outra(1);
-{ let x0 = null, y0 = 0; const p = $('.pgt');
-  p.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  p.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0, v = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(d) > 45 && Math.abs(d) > Math.abs(v) * 1.5) outra(d < 0 ? 1 : -1); }); }
-if (pq) pergunta(false);
 
 // ---------- meu plano ----------
 const CTMS = ['Brasil (São Paulo)', 'África do Sul', 'Estados Unidos (Provo)', 'Filipinas', 'Gana', 'Inglaterra', 'México', 'Nova Zelândia', 'Peru', 'República Democrática do Congo', 'Tailândia'];
@@ -370,7 +349,7 @@ const apoio = x => `<h2 class="sep">Para usar na conversa</h2>${x.t.map(i => { c
 function situacao(id, papel) {
   para(); U = null; $('#barra').hidden = true; const v = $('#v'), x = SITS.find(s => s.id === id);
   if (!x) {
-    v.innerHTML = topo('inicio', 'Início', 'Aplique o que você aprendeu', 'Escolha uma pessoa e pratique a conversa. Serve para élderes, sísteres e todos os membros.') +
+    v.innerHTML = topo('inicio', 'Início', 'Praticar uma conversa', 'Escolha uma pessoa e pratique com alguém ou sozinho.') +
       `<div class="w cx"><ul class="lst sf st">${SITS.map(s => `<li><a href="#sit-${s.id}"><span><small>${s.n}, ${s.i} anos</small><b>${s.a}</b><em>${s.r}</em></span>${S.si[s.id] ? '<i class="f" aria-label="praticada">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`).join('')}</ul><p class="pe">As pessoas e as histórias são inventadas para o treino.</p></div>`;
   } else if (!papel) {
     sq = 'm';
@@ -488,13 +467,13 @@ async function desenha() {
   const se = (p, z) => g.font = `${p} ${z}px Spectral, Georgia, serif`, sa = (p, z) => g.font = `${p} ${z}px Inter, Arial, sans-serif`;
   const quebra = (s, w) => { const L = []; for (const par of s.split('\n')) { let l = ''; for (let p of par.split(/\s+/)) { while (g.measureText(p).width > w) { let c = p.length - 1; while (g.measureText(p.slice(0, c)).width > w) c--; if (l) L.push(l); l = ''; L.push(p.slice(0, c)); p = p.slice(c); } const n = l ? l + ' ' + p : p; if (g.measureText(n).width > w) { L.push(l); l = p; } else l = n; } L.push(l); } return L; };
   const bloco = (L, y, a) => { for (const l of L) { g.fillText(l, M, y); y += a; } return y; };
-  g.textBaseline = 'top'; g.fillStyle = '#972549'; g.fillRect(0, 0, W, H);
+  g.textBaseline = 'top'; g.fillStyle = '#0C557B'; g.fillRect(0, 0, W, H);
   // rodapé creme com a marca e o endereço
-  const rb = st ? 330 : 236, ry = H - rb; g.fillStyle = '#FCF6EA'; g.fillRect(0, ry, W, rb);
+  const rb = st ? 330 : 236, ry = H - rb; g.fillStyle = '#FFFBF3'; g.fillRect(0, ry, W, rb);
   const lg = st ? 132 : 116, ly = ry + 52; if (logo.complete && logo.naturalWidth) g.drawImage(logo, M, ly, lg, lg);
-  g.fillStyle = '#2E2328'; se(600, 46); g.fillText('Estude você também', M + lg + 32, ly + 8); g.fillStyle = '#972549'; let e = aqui().replace(/^https?:\/\/(www\.)?/, '').replace(/\/(index\.html)?$/, ''), z = 32; do sa(700, z--); while (g.measureText(e).width > W - M * 2 - lg - 32); g.fillText(e, M + lg + 32, ly + 72);
+  g.fillStyle = '#2A3A41'; se(600, 46); g.fillText('Estude você também', M + lg + 32, ly + 8); g.fillStyle = '#0C557B'; let e = aqui().replace(/^https?:\/\/(www\.)?/, '').replace(/\/(index\.html)?$/, ''), z = 32; do sa(700, z--); while (g.measureText(e).width > W - M * 2 - lg - 32); g.fillText(e, M + lg + 32, ly + 72);
   // conteúdo
-  let y = st ? 250 : 92; g.fillStyle = '#F2C14E'; sa(700, 38); g.fillText(CPT[C.t], M, y); y += 74;
+  let y = st ? 250 : 92; g.fillStyle = '#FFD747'; sa(700, 38); g.fillText(CPT[C.t], M, y); y += 74;
   const fim = ry - 170;
   if (t) { g.fillStyle = '#fff'; se(600, st ? 60 : 52); y = bloco(quebra(t[0], W - M * 2), y, st ? 70 : 62) + 34; }
   if (C.t === 'pr') {
@@ -502,7 +481,7 @@ async function desenha() {
     else { g.fillStyle = '#fff'; se(600, 92); y = bloco(quebra('Comecei a estudar o Pregar Meu Evangelho', W - M * 2), y, 104); } y += 36;
   }
   const corpo = tx || (C.t === 'pr' ? '' : C.t === 'ap' ? 'Escreva o que você aprendeu, e o texto aparece aqui.' : 'Conte o que aconteceu, e o texto aparece aqui.');
-  if (corpo) { const h = fim - y - (t ? 70 : 0); let q = t || C.t === 'pr' ? 64 : 80, L; do { se(400, q); L = quebra(tx ? `“${corpo}”` : corpo, W - M * 2); } while (L.length * q * 1.3 > h && (q -= 2) > 28); g.fillStyle = tx ? '#fff' : '#E9C9D3'; y = bloco(L, y, q * 1.3) + 26; if (t) { g.fillStyle = '#F2C14E'; sa(700, 36); g.fillText(t[2], M, y); } }
+  if (corpo) { const h = fim - y - (t ? 70 : 0); let q = t || C.t === 'pr' ? 64 : 80, L; do { se(400, q); L = quebra(tx ? `“${corpo}”` : corpo, W - M * 2); } while (L.length * q * 1.3 > h && (q -= 2) > 28); g.fillStyle = tx ? '#fff' : '#C9DDE6'; y = bloco(L, y, q * 1.3) + 26; if (t) { g.fillStyle = '#FFD747'; sa(700, 36); g.fillText(t[2], M, y); } }
   g.fillStyle = '#fff'; sa(700, 40); g.fillText(quem(), M, ry - 104);
   const m = C.f; cv.toBlob(b => { if (b && m === C.f) cpb = new File([b], 'minha-experiencia.png', { type: 'image/png' }); }, 'image/png');
 }
@@ -565,6 +544,8 @@ $('#busca').addEventListener('input', lista);
 function rota() {
   const h = decodeURIComponent(location.hash.slice(1)), { u, t, p, g } = le(h), sm = h.match(/^(?:situacoes|sit-([a-z]+)(?:-(m|p|so))?)$/), cm = h.match(/^compartilhar(?:-(.+))?$/), lv = livro(h), rv = h === 'revisar' || h === 'plano' || !!sm || !!cm || !!lv, fora = $('#ini').hidden;
   $('#ini').hidden = !!u || rv; $('#v').hidden = !u && !rv; $('#barra').hidden = !u; $('#man').hidden = true;
+  const casa = !u && !rv, lx = u ? livro(u.parte.id) : lv, H = document.documentElement; H.classList.toggle('em-casa', casa); H.classList.toggle('menu-on', casa || !!lv);
+  H.dataset.c = lx ? ['pmg', 'fol', 'pad'][LIVROS.indexOf(lx)] : '';
   if (lv) { const troca = parte !== h && livro(parte) === lv && $('.lv') && !$('#v').hidden, y = scrollY; abreLivro(h); return scrollTo(0, troca ? y : 0); }
   if (cm) return compartilhar(cm[1]);
   if (sm) return situacao(sm[1], sm[2]);
