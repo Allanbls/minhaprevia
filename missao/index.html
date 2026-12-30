@@ -19,13 +19,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/missao/logo-120.webp">
 <link rel="preconnect" href="https://www.churchofjesuschrist.org">
-<link rel="stylesheet" href="/missao/estilo.css?v=2326e0a6">
+<link rel="stylesheet" href="/missao/estilo.css?v=c9ccb2e0">
 <script>/* quem abre uma aula por link, ou já tem progresso, não vê a tela inicial piscar */
-try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) document.documentElement.classList.add('esp'); } catch (e) {}</script>
+try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorage.getItem('missao-v1')) document.documentElement.classList.add('esp'); } catch (e) {}
+if (/-(t|p|g)\d+$/.test(location.hash)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = document.documentElement.dataset.fundo; document.head.append(l); }</script>
 <script defer src="/missao/dados.js?v=af9166e9"></script>
 <script defer src="/missao/livros.js?v=b917d7b4"></script>
 <script defer src="/missao/situacoes.js?v=5daba896"></script>
-<script defer src="/missao/app.js?v=832e3fb1"></script>
+<script defer src="/missao/app.js?v=ab33e120"></script>
 </head>
 <body>
 <header class="top"><div class="w"><a href="#inicio" class="marca serif"><img src="/missao/logo-120.webp" alt="" width="40" height="40"><span>Guia do Membro</span></a><a class="man" id="man" href="#" hidden>Abrir o original</a></div></header>
@@ -40,7 +41,7 @@ try { if (location.hash.length > 1 && location.hash !== '#inicio' || localStorag
   </div></div>
   <div class="w">
     <section class="hoje" id="hoje" hidden></section>
-    <section class="est"><h2>O que você quer estudar?</h2><ul id="est"><li><a href="#capitulos"><img src="https://www.churchofjesuschrist.org/imgs/7fda2801f049476388796baf254f461a/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Pregar Meu Evangelho</b><small>O manual principal, com vídeos</small><em>27 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#folhetos"><img src="https://www.churchofjesuschrist.org/imgs/27b478b1ac28562be191132122967a6117ce0010/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Folhetos de ensino</b><small>O que você entrega a quem está ensinando</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#padroes"><img src="https://www.churchofjesuschrist.org/imgs/013f81265aaf993def49d0a2f1209b84d15c74f5/full/!256%2C/0/default.webp" alt="" width="84" height="108"><span><b>Padrões Missionários</b><small>Para Discípulos de Jesus Cristo, edição de 2026</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li></ul></section>
+    <section class="est"><h2>O que você quer estudar?</h2><ul id="est"><li><a href="#capitulos"><img src="https://www.churchofjesuschrist.org/imgs/7fda2801f049476388796baf254f461a/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Pregar Meu Evangelho</b><small>O manual principal, com vídeos</small><em>27 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#folhetos"><img src="https://www.churchofjesuschrist.org/imgs/27b478b1ac28562be191132122967a6117ce0010/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Folhetos de ensino</b><small>O que você entrega a quem está ensinando</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li><li><a href="#padroes"><img src="https://www.churchofjesuschrist.org/imgs/013f81265aaf993def49d0a2f1209b84d15c74f5/full/!256%2C/0/default.webp" alt="" width="84" height="108" loading="lazy"><span><b>Padrões Missionários</b><small>Para Discípulos de Jesus Cristo, edição de 2026</small><em>6 aulas</em></span><i aria-hidden="true">›</i></a></li></ul></section>
     <input type="search" id="busca" placeholder="Busque um assunto ou versículo" aria-label="Buscar um assunto ou versículo" autocomplete="off">
     <p class="info" id="it" aria-live="polite"></p>
     <ul class="lst" id="lista"></ul>

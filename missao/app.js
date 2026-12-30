@@ -91,7 +91,7 @@ function lista() {
 }
 const aulas = p => TODOS.filter(u => u.parte.id === p);
 const linha = (u, k) => `<li><a href="#${u.id}"><img src="${img(u.img, 320)}" alt="" width="112" height="72" ${k > 4 ? 'loading="lazy"' : ''}><span>${hab(u) ? '' : `<small>${rot(u)}</small>`}<b>${u.t}</b></span>${S.ok[u.id] ? '<i class="f" aria-label="estudado">✓</i>' : '<i aria-hidden="true">›</i>'}</a></li>`;
-const estante = () => { const h = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 256)}" alt="" width="84" height="108"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
+const estante = () => { const h = LIVROS.map(l => { const a = l.p.flatMap(x => aulas(x[0])), f = a.filter(u => S.ok[u.id]).length; return `<li><a href="#${l.p[0][0]}"><img src="${img(l.c, 256)}" alt="" width="84" height="108" loading="lazy"><span><b>${l.t}</b><small>${l.s}</small><em>${f ? `${f} de ${a.length} aulas estudadas` : `${a.length} aulas`}</em></span><i aria-hidden="true">›</i></a></li>`; }).join(''); if ($('#est').innerHTML !== h) $('#est').innerHTML = h; };
 
 // ---------- a página de um livro ----------
 function abreLivro(p) {
@@ -544,7 +544,7 @@ function rota() {
   parte = u.parte.id; U = u; passo = p !== null ? Math.min(2, Math.max(0, p)) : t === null ? 0 : 1; T = hab(u) || (t === null && g === null) ? 0 : Math.max(0, telas(u).findIndex(a => t !== null ? a.t === t : a.g === g));
   monta(); mostra(); scrollTo(0, 0);
 }
-addEventListener('hashchange', rota); rota(); document.documentElement.classList.remove('esp');
+document.documentElement.classList.remove('esp'); addEventListener('hashchange', rota); rota();
 const depois = () => (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => fundo().catch(() => {}));
 if (document.readyState === 'complete') depois(); else addEventListener('load', depois);
 })();
