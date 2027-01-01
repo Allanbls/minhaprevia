@@ -164,3 +164,10 @@ textarea:focus{border-color:var(--azul);outline:2px solid var(--azul);outline-of
 .ov{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:6px 0 -4px;padding:0;border:0;background:none;color:var(--azul);font-weight:600}
 .ov .ic{width:1.35em;height:1.35em}
 .rsm{padding-left:20px;margin-top:var(--e-1);list-style:disc;font-size:var(--t-3);line-height:1.45}.rsm li{padding:9px 0 9px 4px}.rsm li::marker{color:var(--azul)}
+
+/* ---------- convite para falar com o líder ---------- */
+.ld{margin-top:var(--e-5);padding-top:var(--e-4);border-top:1px solid var(--neutro)}
+.cx .ld h2{font-size:var(--t-3);color:var(--azul)}
+.ld .bt{margin-top:var(--e-2);border:2px solid var(--azul)}
+.ld.casa{margin:0 0 var(--e-5)}
+.fz{margin-top:var(--e-2)}.fz li{font:400 1.28rem/1.4 var(--serifa);color:var(--azul-f);padding:7px 0}

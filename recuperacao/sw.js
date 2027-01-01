@@ -1,6 +1,6 @@
 /* Guarda os textos e as fotos para o estudo abrir sem internet. Os vídeos continuam vindo da rede.
    Ao publicar uma versão nova, troque o número aqui e no index.html. */
-const V = '14', CACHE = 'recuperacao-' + V;
+const V = '15', CACHE = 'recuperacao-' + V;
 const BASE = ['/recuperacao', ...['estilo.css', 'dados.js', 'passos.js', 'citas.js', 'resumos.js', 'app.js'].map(f => `/recuperacao/${f}?v=${V}`), '/missao/spectral-400.woff2', '/missao/spectral-600.woff2', '/missao/logo-120.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('recuperacao-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

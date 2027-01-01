@@ -14,3 +14,18 @@ const RES = {
 12: { a: 'O 12º passo é viver o que aprendeu e levar esperança a outras pessoas.', e: ['A caminhada continua depois do 12º passo.', 'A sua história pode dar esperança a alguém.', 'Ajude sem carregar e lembre-se também das famílias.'], g: 'Sirva em coisas simples, na recuperação, na família e no templo.' },
 f: ['Você não é responsável pelas escolhas de quem ama.', 'Cuide de você, apoie sem controlar e coloque limites com carinho.', 'Sua segurança vem primeiro, e você não precisa passar por isso sozinho.']
 };
+/* O que levar para a conversa com o líder em cada passo (textos do Guia do Membro) */
+const LID = {
+1: 'Conte que você quer começar. Uma frase simples já basta: “Preciso de ajuda e quero iniciar os 12 passos”.',
+2: 'Conte como está a sua esperança hoje. O seu líder pode orar com você e mostrar que você não está sozinho.',
+3: 'Conte que você decidiu confiar em Deus e pergunte como pode renovar seus convênios.',
+4: 'Antes de escrever o inventário, peça ajuda para encontrar um mentor que acompanhe você.',
+5: 'Com o mentor, você compartilha o inventário. Com o bispo ou o presidente de ramo, o que precisar ser confessado. Peça um horário em particular.',
+6: 'Conte o que você quer mudar e em que ainda sente dificuldade.',
+7: 'Converse sobre o que você está pedindo a Deus e sobre o que tem sentido ao orar.',
+8: 'Se perdoar alguém estiver pesado demais, não leve isso sozinho. Converse com o seu líder.',
+9: 'Antes de procurar alguém que você prejudicou, peça conselho ao seu mentor ou ao seu líder.',
+10: 'Combine conversas de tempos em tempos para contar como estão os seus dias.',
+11: 'Conte o que você tem sentido ao orar e estudar. Se quiser, peça uma bênção do sacerdócio.',
+12: 'Pergunte como você pode servir e ajudar quem está começando.'
+};
