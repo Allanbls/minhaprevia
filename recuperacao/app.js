@@ -103,8 +103,9 @@ function rota(ev) {
   else ({ familia, ajuda, lider })[r]();
   $('#sos').hidden = r === 'ajuda';
   if (r === 'passos') return $('#passos').scrollIntoView();
-  const ab = $('.abas'); // ao trocar de aba, não volta para a foto
-  window.scrollTo(0, m && m[2] && ab ? ab.offsetTop - $('.top').offsetHeight : 0);
+  // ao trocar de aba ou de pergunta, sobe para o início da parte
+  const topo = m && m[2] ? v.querySelector('.cab') : null;
+  window.scrollTo(0, topo ? topo.offsetTop + topo.offsetHeight - $('.top').offsetHeight : 0);
   if (ev && !casa) v.focus({ preventScroll: true });
 }
 addEventListener('hashchange', rota);
