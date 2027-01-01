@@ -15,7 +15,7 @@ const frase = f => `<blockquote class="fr"><p>“${/^[a-zà-ú]/.test(f[0]) ? "(
 const verso = x => `<blockquote class="fr"><p>“${x[0]}”</p><cite><a href="${ESC(x[2])}" ${fora}>${x[1]}</a></cite></blockquote>`;
 const cab = (p, volta = '#passos') => `<div class="foto"><img src="${img(p.f, 800)}" alt="${p.a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="${volta}">‹ Os 12 passos</a><p class="rt">${p.n}º passo</p><h1>${p.t}</h1><p>${p.s}</p></div></div>`;
 const MANUAL = MAN.slice(0, -1) + '?lang=por';
-const aviso = () => `<p class="ln">Caminhe com o <a href="#lider">seu líder</a> e com o <a href="${MANUAL}" ${fora}>manual</a>.</p>`;
+const resumo = x => `<section class="res"><h2>Em resumo</h2>${Array.isArray(x) ? `<ul>${x.map(y => `<li>${y}</li>`).join('')}</ul>` : `<p>${x}</p>`}</section>`;
 const barra = (a, b) => { const el = $('#barra'); el.hidden = !b; document.documentElement.classList.toggle('com-barra', !!b); if (b) el.firstElementChild.innerHTML = (a || '') + b; };
 
 // ---------- entrada ----------
@@ -30,18 +30,18 @@ function passo(num, aba) {
   aba = ABAS[i][0];
   if (aba === 'refletir') return refletir(num, i);
   let c = '';
-  if (aba === 'assistir') c = `<h2>${TURMA[num - 1][3]}</h2>${video(p)}${verso(TURMA[num - 1][1])}`;
-  if (aba === 'entender') c = `<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>` + c1.entender.map((x, k) => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][k])}</section>`).join('');
-  if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true"></i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>`;
+  if (aba === 'assistir') c = `<h2>${TURMA[num - 1][3]}</h2>${video(p)}${verso(TURMA[num - 1][1])}${resumo(RES[num].a)}`;
+  if (aba === 'entender') c = `<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>` + c1.entender.map((x, k) => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][k])}</section>`).join('') + resumo(RES[num].e);
+  if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true"></i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>${resumo(RES[num].g)}`;
   pinta(num, c, i);
   barra(i ? `<a class="bt" href="${prox}${ABAS[i - 1][0]}">Voltar</a>` : `<a class="bt" href="#passos">Os 12 passos</a>`, `<a class="bt y" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
 }
-function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}${aviso()}</div>`; }
+function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}</div>`; }
 function refletir(num, i) {
   const Q = perg(num), n = Math.min(S.pos[num] || 0, Q.length), q = Q[n], p = P[num - 1];
   if (!q) {
     const feitas = Q.filter(x => S.nt[x.k]);
-    pinta(num, `<h2>Você concluiu o estudo do ${num}º passo</h2><p class="e">Volte quantas vezes quiser. Cada pessoa tem o seu tempo.</p>${feitas.length ? `<h3 class="st">O que você escreveu</h3>${feitas.map(x => `<div class="rs"><b>${x.q}</b><p>${h(S.nt[x.k])}</p></div>`).join('')}` : ''}<button class="lk" data-volta="0">Ver as perguntas de novo</button>`, i);
+    pinta(num, `<h2>Você concluiu o estudo do ${num}º passo</h2><p class="e">Volte quantas vezes quiser. Cada pessoa tem o seu tempo.</p>${resumo(RES[num].e)}${feitas.length ? `<h3 class="st">O que você escreveu</h3>${feitas.map(x => `<div class="rs"><b>${x.q}</b><p>${h(S.nt[x.k])}</p></div>`).join('')}` : ''}<button class="lk" data-volta="0">Ver as perguntas de novo</button>`, i);
     return barra(`<button class="bt" data-volta="${Q.length - 1}">Voltar</button>`, num < 12 ? `<a class="bt y" href="#passo-${num + 1}">${num + 1}º passo</a>` : `<a class="bt y" href="#lider">Falar com meu líder</a>`);
   }
   pinta(num, `<p class="pg">Pergunta ${n + 1} de ${Q.length}</p><div class="tr" aria-hidden="true">${Q.map((_, x) => `<i${x <= n ? ' class="a"' : ''}></i>`).join('')}</div><h2>${q.r.t}</h2>${q.r.f ? frase(q.r.f) : verso(q.r.v)}<label class="qt" for="tx">${q.q}</label><textarea id="tx" data-k="${q.k}" placeholder="Escreva se quiser">${h(S.nt[q.k] || '')}</textarea><p class="dica">Fica só neste aparelho.</p>`, i);
@@ -50,29 +50,30 @@ function refletir(num, i) {
 
 // ---------- família ----------
 function familia() {
-  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Para a família</h1><p>Você ama alguém que está na dependência. Este espaço é para você.</p></div></div><div class="w cx">${FAM.map((f, k) => `<section class="id"><h2>${f[0]}</h2><p class="e">${f[1]}</p>${cita(CITA.f[k])}${f[2] ? `<p class="pq"><b>Para pensar</b>${f[2]}</p>` : `<p class="ref"><a href="#ajuda">Ver com quem contar</a></p>`}</section>`).join('')}<section class="id"><h2>Estudem os passos juntos</h2><p class="e">Conhecer o caminho ajuda a entender o que a pessoa está vivendo. Comecem pelo vídeo do 1º passo.</p></section>${aviso()}</div>`;
+  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Para a família</h1><p>Você ama alguém que está na dependência. Este espaço é para você.</p></div></div><div class="w cx">${FAM.map((f, k) => `<section class="id"><h2>${f[0]}</h2><p class="e">${f[1]}</p>${cita(CITA.f[k])}${f[2] ? `<p class="pq"><b>Para pensar</b>${f[2]}</p>` : `<p class="ref"><a href="#ajuda">Ver com quem contar</a></p>`}</section>`).join('')}<section class="id"><h2>Estudem os passos juntos</h2><p class="e">Conhecer o caminho ajuda a entender o que a pessoa está vivendo. Comecem pelo vídeo do 1º passo.</p></section>${resumo(RES.f)}</div>`;
   barra(`<a class="bt" href="${REU}" ${fora}>Grupos de apoio</a>`, `<a class="bt y" href="#passo-1">1º passo</a>`);
 }
 
 // ---------- sala ----------
 function roteiro(n) {
-  if (n === 1) return SALA;
+  const fim = ['Em resumo', '2 min', `${n}º passo: ${P[n - 1].t}`, RES[n].e];
+  if (n === 1) return [...SALA.slice(0, -2), fim, ...SALA.slice(-2)];
   const T = TURMA[n - 1], p = P[n - 1];
   return [SALA[0], ['Vídeo', Math.ceil(+p.d.split(':')[0] + 1) + ' min', `Assistam ao vídeo do ${n}º passo`, 'v'],
     ['Conversa', '7 min', T[0], ['O que vocês já viram ou viveram sobre isso?'], 'Dê alguns segundos de silêncio. Se ninguém falar, comece você com um exemplo simples.'],
     ['Ideia central', '8 min', T[3], C(n).entender.map(x => x[0]), 'Peça que a turma explique cada ponto com as próprias palavras. Os textos estão na aba Entender.'],
     ['Escritura', '8 min', `“${T[1][0]}”`, [T[1][1] + '. Leiam o versículo inteiro.', 'O que ele ensina sobre este passo?']],
-    ['Convite', '3 min', 'Nesta semana', [T[2]]], ['Para encerrar', '2 min', 'Ninguém caminha sozinho', ['O bispo e os líderes da ala e da estaca podem ajudar a começar os 12 passos.', 'As reuniões de recuperação da Igreja são gratuitas e confidenciais.'], 'Terminem com uma oração e fique mais alguns minutos na sala, para quem quiser conversar.']];
+    fim, ['Convite', '3 min', 'Nesta semana', [T[2]]], ['Para encerrar', '2 min', 'Ninguém caminha sozinho', ['O bispo e os líderes da ala e da estaca podem ajudar a começar os 12 passos.', 'As reuniões de recuperação da Igreja são gratuitas e confidenciais.'], 'Terminem com uma oração e fique mais alguns minutos na sala, para quem quiser conversar.']];
 }
 function sala(n, t) {
   const topo = (f, a, volta, h1, s) => `<div class="foto"><img src="${img(f, 800)}" alt="${a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="${volta}</div></div>`.replace('</div></div>', `">‹ Voltar</a><h1>${h1}</h1><p>${s}</p></div></div>`);
   if (!n) {
-    v.innerHTML = topo(P[1].f, P[1].a, '#inicio', 'Para a sala', 'Escolha o passo da aula. As telas têm letras grandes para a TV ou o projetor.') + `<div class="w cx"><ol class="rot">${P.map(p => `<li><a href="#sala-${p.n}"><span>${p.n}. ${p.t}</span></a></li>`).join('')}</ol><p class="e">As aulas ajudam a classe a entender e acolher. Elas não substituem as reuniões de recuperação da Igreja.</p>${aviso()}</div>`;
+    v.innerHTML = topo(P[1].f, P[1].a, '#inicio', 'Para a sala', 'Escolha o passo da aula. As telas têm letras grandes para a TV ou o projetor.') + `<div class="w cx"><ol class="rot">${P.map(p => `<li><a href="#sala-${p.n}"><span>${p.n}. ${p.t}</span></a></li>`).join('')}</ol><p class="e">As aulas ajudam a classe a entender e acolher. Elas não substituem as reuniões de recuperação da Igreja.</p></div>`;
     return barra('', '');
   }
   const R = roteiro(n), p = P[n - 1], a = R[t - 1], min = R.reduce((s, x) => s + parseInt(x[1]), 0), b = '#sala-' + n;
   if (!a) {
-    v.innerHTML = topo(p.f, p.a, '#sala', `Aula do ${n}º passo`, `${p.t}, cerca de ${min} minutos`) + `<div class="w cx"><ol class="rot">${R.map((x, i) => `<li><a href="${b}-${i + 1}"><span>${x[0]}</span><em>${x[1]}</em></a></li>`).join('')}</ol>${aviso()}</div>`;
+    v.innerHTML = topo(p.f, p.a, '#sala', `Aula do ${n}º passo`, `${p.t}, cerca de ${min} minutos`) + `<div class="w cx"><ol class="rot">${R.map((x, i) => `<li><a href="${b}-${i + 1}"><span>${x[0]}</span><em>${x[1]}</em></a></li>`).join('')}</ol></div>`;
     return barra(`<a class="bt" href="#sala">Voltar</a>`, `<a class="bt y" href="${b}-1">Começar a aula</a>`);
   }
   v.innerHTML = `<div class="sl"><div class="w2"><div class="slt"><a href="${b}">‹ Roteiro</a><span>${t} de ${R.length}, ${a[1]}</span></div><p class="rt2">${a[0]}</p><h1>${a[2]}</h1>${a[3] === 'v' ? video(p) : `<ul>${a[3].map(x => `<li>${x}</li>`).join('')}</ul>`}${a[4] ? `<details><summary>Dica para quem ensina</summary><p>${a[4]}</p></details>` : ''}</div></div>`;
@@ -81,7 +82,7 @@ function sala(n, t) {
 
 // ---------- falar com o líder ----------
 function lider() {
-  v.innerHTML = `<div class="foto"><img src="${img(P[4].f, 800)}" alt="${P[4].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Caminhe com o seu líder</h1><p>Este lugar ajuda a entender o manual. Para iniciar os 12 passos, converse com um líder da sua ala ou estaca.</p></div></div><div class="w cx"><h2>Encontre a sua ala</h2><p class="e">Veja no site da Igreja qual é a capela mais perto de você e os horários das reuniões.</p><a class="bt y lg" href="https://local.churchofjesuschrist.org/pt" ${fora}>Buscar minha ala</a><section class="id"><h2>Com quem falar</h2><p class="e">Na ala, procure o bispo. No ramo, o presidente de ramo. Você também pode procurar um líder da estaca. Peça uma conversa em particular.</p></section><section class="id"><h2>Mais caminhos</h2><div class="tels"><a href="${REU}" ${fora}><span><strong>Reuniões de recuperação</strong>Gratuitas e confidenciais</span></a><a href="${MANUAL}" ${fora}><span><strong>Manual oficial</strong>A referência para os 12 passos</span></a></div></section></div>`;
+  v.innerHTML = `<div class="foto"><img src="${img(P[4].f, 800)}" alt="${P[4].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Fale com um líder</h1><p>Este lugar ajuda a entender o manual. Para iniciar os 12 passos, converse com um líder da sua ala ou estaca.</p></div></div><div class="w cx"><h2>Encontre a sua ala</h2><p class="e">Veja no site da Igreja qual é a capela mais perto de você e os horários das reuniões.</p><a class="bt y lg" href="https://local.churchofjesuschrist.org/pt" ${fora}>Buscar minha ala</a><section class="id"><h2>Com quem falar</h2><p class="e">Na ala, procure o bispo. No ramo, o presidente de ramo. Você também pode procurar um líder da estaca. Peça uma conversa em particular.</p></section><section class="id"><h2>Mais caminhos</h2><div class="tels"><a href="${REU}" ${fora}><span><strong>Reuniões de recuperação</strong>Gratuitas e confidenciais</span></a><a href="${MANUAL}" ${fora}><span><strong>Manual oficial</strong>A referência para os 12 passos</span></a></div></section></div>`;
   barra('', '');
 }
 
