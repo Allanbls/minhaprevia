@@ -117,4 +117,6 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.dataset.k) { const t = e.target.value.trim(); if (t) S.nt[e.target.dataset.k] = e.target.value; else delete S.nt[e.target.dataset.k]; salva(); } });
 rota();
+// aparece toda vez que o site é aberto
+const bv = $('#bv'); if (bv.showModal) bv.showModal(); else bv.setAttribute('open', '');
 })();
