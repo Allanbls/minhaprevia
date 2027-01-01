@@ -1,79 +1,120 @@
 (() => {
-const $ = s => document.querySelector(s), K = 'recuperacao-v2', v = $('#v'), IG = 'https://www.churchofjesuschrist.org';
-const MAN = IG + '/study/manual/addiction-recovery-program-2023', REU = 'https://addictionrecovery.churchofjesuschrist.org/?lang=por';
-const PDFF = IG + '/bc/content/shared/english/recovery/arp-support/Support_Guide_Help_Spouses_Family_Those_In_Recovery_por.pdf';
+const $ = s => document.querySelector(s), K = 'recuperacao-v3', v = $('#v');
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
-const fora = 'target="_blank" rel="noopener"', P = PASSOS, man = p => `${MAN}/${p.p}?lang=por`;
-let S = { u: 0, f: {} };
+const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let atual = 1, S = { nt: {}, ac: {}, pos: {} };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
-const grade = raiz => P.map(p => `<li><a href="#${raiz}-${p.n}"><img src="${img(p.f, 400)}" alt="" width="400" height="300" loading="lazy"><span>${S.f[p.n] ? '✓' : p.n}</span><b>${p.t}</b></a></li>`).join('');
+const P = PASSOS.map((p, i) => ({ n: i + 1, t: p[0], s: p[1], u: MAN + p[2] + '?lang=por', f: p[3], a: p[4], v: p[5], d: p[6], i: p[7], ac: p[8] }));
+const C = n => n === 1 ? P1 : MAIS[n];
+const perg = n => C(n).refletir.flatMap((r, i) => r.q.map((q, j) => ({ r, q, k: n + '-' + i + '-' + j })));
+const REU = 'https://addictionrecovery.churchofjesuschrist.org/?lang=por';
+const fora = 'target="_blank" rel="noopener"';
+const video = p => `<figure class="vd"><video controls playsinline preload="none" poster="${img(p.n === 7 ? p.f : p.v, 640)}" src="${mp4(p.v)}"></video><figcaption>Vídeo oficial do ${p.n}º passo, ${p.d}</figcaption></figure>`;
+const frase = f => `<blockquote class="fr"><p>“${f[0]}”</p><cite>${f[1]}. <span>${f[2]}</span></cite></blockquote>`;
+const verso = x => `<blockquote class="fr"><p>“${x[0]}”</p><cite><a href="${ESC(x[2])}" ${fora}>${x[1]}</a></cite></blockquote>`;
+const cab = (p, volta = '#passos') => `<div class="foto"><img src="${img(p.f, 800)}" alt="${p.a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="${volta}">‹ Os 12 passos</a><p class="rt">${p.n}º passo</p><h1>${p.t}</h1><p>${p.s}</p></div></div>`;
+const MANUAL = MAN.slice(0, -1) + '?lang=por';
+const aviso = () => `<p class="ln">Caminhe com o <a href="#lider">seu líder</a> e com o <a href="${MANUAL}" ${fora}>manual</a>.</p>`;
+const barra = (a, b) => { const el = $('#barra'); el.hidden = !b; document.documentElement.classList.toggle('com-barra', !!b); if (b) el.firstElementChild.innerHTML = (a || '') + b; };
 
-function casa() {
-  const u = S.u ? P[S.u - 1] : null;
-  $('#ir').href = '#passo-' + (u ? u.n : 1); $('#ir').textContent = u ? `Continuar no ${u.n}º passo` : 'Começar pelo 1º passo';
-  $('#grade').innerHTML = grade('passo');
+// ---------- entrada ----------
+
+$('#lista').innerHTML = FASES.map(([a, b, t, s]) => `<section class="fase"><h3>${t}</h3><p>${s}</p><ol start="${a}">${P.slice(a - 1, b).map(p => `<li><a href="#passo-${p.n}"><img src="${img(p.f, 320)}" alt="" width="112" height="78" loading="lazy"><span><small>${p.n}º passo</small><b>${p.t}</b><em>${p.s}</em></span></a></li>`).join('')}</ol></section>`).join('');
+
+// ---------- os passos ----------
+const ABAS = [['assistir', 'Assistir'], ['entender', 'Entender'], ['agir', 'Agir'], ['refletir', 'Refletir']];
+function passo(num, aba) {
+  const i = Math.max(0, ABAS.findIndex(x => x[0] === aba)), p = P[num - 1], c1 = C(num), prox = `#passo-${num}/`;
+  aba = ABAS[i][0];
+  if (aba === 'refletir') return refletir(num, i);
+  let c = '';
+  if (aba === 'assistir') c = `<h2>${TURMA[num - 1][3]}</h2>${video(p)}${verso(TURMA[num - 1][1])}`;
+  if (aba === 'entender') c = c1.entender.map(x => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${x[3] ? `<p class="ref">Leia: <a href="${ESC(x[3][1])}" ${fora}>${x[3][0]}</a></p>` : ''}</section>`).join('');
+  if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true"></i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>`;
+  pinta(num, c, i);
+  barra(`<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<a class="bt y" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
 }
-
-// ---------- uma ideia por tela ----------
-const foto = (h, a, cls = '') => `<div class="ft ${cls}"><img src="${img(h, 1000)}" alt="${a}"></div>`;
-function telas(p, sala) {
-  const cap = p.cap || p.v, corte = p.cap ? '' : 'corte';
-  return [
-    `${foto(p.f, p.a)}<div class="tx"><small>${p.n}º passo</small><h1>${p.t}</h1><p>${p.i}</p></div>`,
-    `<div class="vi"><video controls playsinline preload="none" poster="${img(cap, 1000)}" src="${mp4(p.v)}"></video></div><div class="tx"><small>Vídeo oficial, ${p.d}</small><p>Assista com calma.</p></div>`,
-    `${foto(cap, '', corte)}<div class="tx"><p class="vs">“${p.e[0]}”</p><a class="lk" href="${IG}/study/scriptures/${p.e[2]}" ${fora}>${p.e[1]}</a></div>`,
-    `<div class="tx so"><small>${sala ? 'Para conversar' : 'Para pensar'}</small><p class="gd">${sala ? p.g : p.q}</p>${sala ? '' : '<p class="lv">Não precisa escrever. Só pense com carinho.</p>'}</div>`,
-    `${foto(p.f, p.a)}<div class="tx"><small>Um passo para hoje</small><p>${p.h}</p><a class="lk" href="${man(p)}" ${fora}>Ler este passo no manual</a></div>`
-  ];
-}
-function familia() { return FAM.map((f, i) => `${foto(P[f[1] - 1].f, P[f[1] - 1].a)}<div class="tx">${i ? '' : '<small>Para a família</small>'}<p>${f[0]}</p>${i === FAM.length - 1 ? `<a class="lk" href="#apoio">Onde encontrar apoio</a> <a class="lk" href="${PDFF}" ${fora}>Guia oficial da família</a>` : ''}</div>`); }
-
-let L = [], at = 0, fim = {};
-function mostra(i, foco) {
-  at = i;
-  v.innerHTML = `<div class="tela"><div class="pt" role="img" aria-label="Tela ${i + 1} de ${L.length}">${L.map((_, n) => `<i${n === i ? ' class="a"' : ''}></i>`).join('')}</div><div class="ca">${L[i]}</div><div class="bo">${i ? '<button class="bt s" data-v="-1">Voltar</button>' : `<a class="bt s" href="${fim.v}">Sair</a>`}${i < L.length - 1 ? '<button class="bt" data-v="1">Continuar</button>' : `<a class="bt" href="${fim.h}">${fim.t}</a>`}</div><p class="ln">Caminhe com o <a href="#lider">seu líder</a> e com o <a href="${fim.m}" ${fora}>manual</a>.</p></div>`;
-  if (i === L.length - 1 && fim.n) { S.f[fim.n] = 1; S.u = Math.min(12, fim.n + 1); salva(); }
-  scrollTo(0, 0); if (foco) v.focus({ preventScroll: true });
-}
-
-// ---------- páginas curtas ----------
-const pag = (f, t, s, c) => `${foto(P[f].f, P[f].a)}<div class="w pg"><h1>${t}</h1><p class="e">${s}</p>${c}<p class="ln"><a href="#inicio">Voltar ao início</a></p></div>`;
-const MSG = ['Oi! Conheci o programa de recuperação de dependências da Igreja e gostaria de começar com a sua ajuda. Podemos conversar em particular?', 'Oi! Gostaria de conhecer o programa de recuperação da Igreja para ajudar alguém da minha família. Podemos conversar em particular?'];
-const zap = i => `https://wa.me/?text=${encodeURIComponent(MSG[i])}`;
-const PAG = {
-  lider: () => pag(4, 'Caminhe com o seu líder', 'Este lugar ajuda a entender o manual. Para iniciar os 12 passos, converse com um líder da sua ala ou estaca.', `<p class="ms">“${MSG[0]}”</p><a class="bt" href="${zap(0)}" ${fora}>Enviar esta mensagem</a><a class="bt s" href="${zap(1)}" ${fora}>É para alguém da família</a><a class="bt s" href="https://local.churchofjesuschrist.org/pt" ${fora}>Encontrar minha ala</a>`),
-  apoio: () => pag(2, 'Você tem com quem contar', 'Escolha com quem quer falar.', `<ul class="li"><li><a href="#lider"><b>Seu líder</b><span>Na ala ou na estaca</span></a></li><li><a href="${REU}" ${fora}><b>Reuniões de recuperação</b><span>Gratuitas e confidenciais</span></a></li><li><a href="tel:188"><b>CVV, 188</b><span>Alguém para ouvir você, a qualquer hora, de graça</span></a></li><li><a href="tel:192"><b>SAMU, 192</b><span>Para uma emergência de saúde</span></a></li><li><a href="tel:190"><b>Polícia, 190</b><span>Se alguém estiver em perigo</span></a></li></ul><details><summary>Cuidando da saúde</summary><p>Quem usa álcool ou calmantes todos os dias deve falar com um médico antes de parar, porque parar de uma vez pode fazer mal. O posto de saúde e o CAPS AD atendem de graça.</p><p>Depois de um tempo sem usar, o corpo aguenta menos do que antes. Se houver uma recaída, conte a alguém e procure atendimento se passar mal.</p></details>`),
-  sala: () => pag(1, 'Para a sala', 'Escolham um passo. As telas têm letras grandes para a TV e uma pergunta para a turma.', `<p class="cb">Aqui a gente ouve com respeito, e ninguém é obrigado a falar. O que é dito aqui fica aqui.</p><ul class="gr">${grade('sala')}</ul>`)
-};
-
-function rota(ev) {
-  const r = decodeURIComponent(location.hash.slice(1)) || 'inicio', m = r.match(/^(passo|sala)-(\d+)/);
-  document.querySelectorAll('video').forEach(x => x.pause());
-  const n = m && Math.min(12, Math.max(1, +m[2])), ok = m || PAG[r] || r === 'familia';
-  $('#ini').hidden = ok; v.hidden = !ok; L = [];
-  document.documentElement.classList.toggle('sala', !!m && m[1] === 'sala');
-  if (m) {
-    const p = P[n - 1], sala = m[1] === 'sala';
-    L = telas(p, sala); fim = { v: sala ? '#sala' : '#inicio', h: sala ? '#sala' : n < 12 ? '#passo-' + (n + 1) : '#lider', t: sala ? 'Terminar' : n < 12 ? `Ir para o ${n + 1}º passo` : 'Falar com meu líder', m: man(p), n: sala ? 0 : n };
-    if (!sala) { S.u = n; salva(); }
-    return mostra(0, ev);
+function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}${aviso()}</div>`; }
+function refletir(num, i) {
+  const Q = perg(num), n = Math.min(S.pos[num] || 0, Q.length), q = Q[n], p = P[num - 1];
+  if (!q) {
+    const feitas = Q.filter(x => S.nt[x.k]);
+    pinta(num, `<h2>Você concluiu o estudo do ${num}º passo</h2><p class="e">Volte quantas vezes quiser. Cada pessoa tem o seu tempo.</p>${feitas.length ? `<h3 class="st">O que você escreveu</h3>${feitas.map(x => `<div class="rs"><b>${x.q}</b><p>${h(S.nt[x.k])}</p></div>`).join('')}` : ''}<button class="lk" data-volta="0">Ver as perguntas de novo</button>`, i);
+    return barra(`<button class="bt" data-volta="${Q.length - 1}">Voltar</button>`, num < 12 ? `<a class="bt y" href="#passo-${num + 1}">${num + 1}º passo</a>` : `<a class="bt y" href="#lider">Falar com meu líder</a>`);
   }
-  if (r === 'familia') { L = familia(); fim = { v: '#inicio', h: '#lider', t: 'Falar com meu líder', m: MAN + '?lang=por' }; return mostra(0, ev); }
-  if (PAG[r]) v.innerHTML = PAG[r](); else { v.innerHTML = ''; casa(); }
-  if (r === 'passos') return $('#passos').scrollIntoView();
-  scrollTo(0, 0); if (ev && ok) v.focus({ preventScroll: true });
+  pinta(num, `<p class="pg">Pergunta ${n + 1} de ${Q.length}</p><div class="tr" aria-hidden="true">${Q.map((_, x) => `<i${x <= n ? ' class="a"' : ''}></i>`).join('')}</div><h2>${q.r.t}</h2>${q.r.f ? frase(q.r.f) : verso(q.r.v)}<label class="qt" for="tx">${q.q}</label><textarea id="tx" data-k="${q.k}" placeholder="Escreva se quiser">${h(S.nt[q.k] || '')}</textarea><p class="dica">Fica só neste aparelho.</p>`, i);
+  barra(n ? `<button class="bt" data-volta="${n - 1}">Voltar</button>` : `<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<button class="bt y" data-volta="${n + 1}">${n + 1 === Q.length ? 'Concluir' : 'Próxima'}</button>`);
 }
-const anda = d => { if (L.length && at + d >= 0 && at + d < L.length) mostra(at + d, 1); };
+
+// ---------- família ----------
+function familia() {
+  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Para a família</h1><p>Você ama alguém que está na dependência. Este espaço é para você.</p></div></div><div class="w cx">${FAM.map(f => `<section class="id"><h2>${f[0]}</h2><p class="e">${f[1]}</p>${f[2] ? `<p class="pq"><b>Para pensar</b>${f[2]}</p>` : `<p class="ref"><a href="#ajuda">Ver com quem contar</a></p>`}<p class="ref"><a href="${PDFF}#page=${f[3]}" ${fora}>Ler no guia da família</a></p></section>`).join('')}<section class="id"><h2>Estudem os passos juntos</h2><p class="e">Conhecer o caminho ajuda a entender o que a pessoa está vivendo. Comecem pelo vídeo do 1º passo.</p></section>${aviso()}</div>`;
+  barra(`<a class="bt" href="${REU}" ${fora}>Grupos de apoio</a>`, `<a class="bt y" href="#passo-1">1º passo</a>`);
+}
+
+// ---------- sala ----------
+function roteiro(n) {
+  if (n === 1) return SALA;
+  const T = TURMA[n - 1], p = P[n - 1];
+  return [SALA[0], ['Vídeo', Math.ceil(+p.d.split(':')[0] + 1) + ' min', `Assistam ao vídeo do ${n}º passo`, 'v'],
+    ['Conversa', '7 min', T[0], ['O que vocês já viram ou viveram sobre isso?'], 'Dê alguns segundos de silêncio. Se ninguém falar, comece você com um exemplo simples.'],
+    ['Ideia central', '8 min', T[3], C(n).entender.map(x => x[0]), 'Peça que a turma explique cada ponto com as próprias palavras. Os textos estão na aba Entender.'],
+    ['Escritura', '8 min', `“${T[1][0]}”`, [T[1][1] + '. Leiam o versículo inteiro.', 'O que ele ensina sobre este passo?']],
+    ['Convite', '3 min', 'Nesta semana', [T[2]]], ['Para encerrar', '2 min', 'Ninguém caminha sozinho', ['O bispo e os líderes da ala e da estaca podem ajudar a começar os 12 passos.', 'As reuniões de recuperação da Igreja são gratuitas e confidenciais.'], 'Terminem com uma oração e fique mais alguns minutos na sala, para quem quiser conversar.']];
+}
+function sala(n, t) {
+  const topo = (f, a, volta, h1, s) => `<div class="foto"><img src="${img(f, 800)}" alt="${a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="${volta}</div></div>`.replace('</div></div>', `">‹ Voltar</a><h1>${h1}</h1><p>${s}</p></div></div>`);
+  if (!n) {
+    v.innerHTML = topo(P[1].f, P[1].a, '#inicio', 'Para a sala', 'Escolha o passo da aula. As telas têm letras grandes para a TV ou o projetor.') + `<div class="w cx"><ol class="rot">${P.map(p => `<li><a href="#sala-${p.n}"><span>${p.n}. ${p.t}</span></a></li>`).join('')}</ol><p class="e">As aulas ajudam a classe a entender e acolher. Elas não substituem as reuniões de recuperação da Igreja.</p>${aviso()}</div>`;
+    return barra('', '');
+  }
+  const R = roteiro(n), p = P[n - 1], a = R[t - 1], min = R.reduce((s, x) => s + parseInt(x[1]), 0), b = '#sala-' + n;
+  if (!a) {
+    v.innerHTML = topo(p.f, p.a, '#sala', `Aula do ${n}º passo`, `${p.t}, cerca de ${min} minutos`) + `<div class="w cx"><ol class="rot">${R.map((x, i) => `<li><a href="${b}-${i + 1}"><span>${x[0]}</span><em>${x[1]}</em></a></li>`).join('')}</ol>${aviso()}</div>`;
+    return barra(`<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<a class="bt y" href="${b}-1">Começar a aula</a>`);
+  }
+  v.innerHTML = `<div class="sl"><div class="w2"><div class="slt"><a href="${b}">‹ Roteiro</a><span>${t} de ${R.length}, ${a[1]}</span></div><p class="rt2">${a[0]}</p><h1>${a[2]}</h1>${a[3] === 'v' ? video(p) : `<ul>${a[3].map(x => `<li>${x}</li>`).join('')}</ul>`}${a[4] ? `<details><summary>Dica para quem ensina</summary><p>${a[4]}</p></details>` : ''}</div></div>`;
+  barra(`<a class="bt" href="${b}${t > 1 ? '-' + (t - 1) : ''}">Voltar</a>`, R[t] ? `<a class="bt y" href="${b}-${t + 1}">Próximo</a>` : `<a class="bt y" href="#sala">Terminar</a>`);
+}
+
+// ---------- falar com o líder ----------
+function lider() {
+  v.innerHTML = `<div class="foto"><img src="${img(P[4].f, 800)}" alt="${P[4].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Caminhe com o seu líder</h1><p>Este lugar ajuda a entender o manual. Para iniciar os 12 passos, converse com um líder da sua ala ou estaca.</p></div></div><div class="w cx"><h2>Encontre a sua ala</h2><p class="e">Veja no site da Igreja qual é a capela mais perto de você e os horários das reuniões.</p><a class="bt y lg" href="https://local.churchofjesuschrist.org/pt" ${fora}>Buscar minha ala</a><section class="id"><h2>Com quem falar</h2><p class="e">Na ala, procure o bispo. No ramo, o presidente de ramo. Você também pode procurar um líder da estaca. Peça uma conversa em particular.</p></section><section class="id"><h2>Mais caminhos</h2><div class="tels"><a href="${REU}" ${fora}><span><strong>Reuniões de recuperação</strong>Gratuitas e confidenciais</span></a><a href="${MANUAL}" ${fora}><span><strong>Manual oficial</strong>A referência para os 12 passos</span></a></div></section></div>`;
+  barra('', '');
+}
+
+// ---------- apoio ----------
+function ajuda() {
+  const L = [['#lider', 'Seu líder', 'Na ala ou na estaca'], [REU, 'Reuniões de recuperação', 'Gratuitas e confidenciais'], ['tel:188', 'CVV, 188', 'Alguém para ouvir você, a qualquer hora, de graça'], ['tel:192', 'SAMU, 192', 'Para uma emergência de saúde'], ['tel:190', 'Polícia, 190', 'Se alguém estiver em perigo']];
+  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Você tem com quem contar</h1><p>Escolha com quem quer falar.</p></div></div><div class="w cx"><div class="tels">${L.map(x => `<a href="${x[0]}" ${x[0].startsWith('http') ? fora : ''}><span><strong>${x[1]}</strong>${x[2]}</span></a>`).join('')}</div><section class="id"><h2>Cuidando da saúde</h2><p class="e">Quem usa álcool ou calmantes todos os dias deve falar com um médico antes de parar, porque parar de uma vez pode fazer mal. O posto de saúde e o CAPS AD atendem de graça.</p><p class="e">Depois de um tempo sem usar, o corpo aguenta menos do que antes. Se houver uma recaída, conte a alguém e procure atendimento se passar mal.</p></section></div>`;
+  barra('', '');
+}
+
+// ---------- rotas ----------
+function rota(ev) {
+  const r = decodeURIComponent(location.hash.slice(1)) || 'inicio', m = r.match(/^passo-(\d+)(?:\/(\w+))?$/), s = r.match(/^sala(?:-(\d+))?(?:-(\d+))?$/);
+  const casa = !m && !s && !['familia', 'ajuda', 'lider'].includes(r);
+  $('#ini').hidden = !casa; v.hidden = casa;
+  document.querySelectorAll('video').forEach(x => x.pause());
+  if (casa) { v.innerHTML = ''; barra('', ''); }
+  else if (m) { const n = Math.min(12, Math.max(1, +m[1])); atual = n; passo(n, m[2]); }
+  else if (s) sala(Math.min(12, +s[1] || 0), +s[2] || 0);
+  else ({ familia, ajuda, lider })[r]();
+  $('#sos').hidden = r === 'ajuda';
+  if (r === 'passos') return $('#passos').scrollIntoView();
+  const ab = $('.abas'); // ao trocar de aba, não volta para a foto
+  window.scrollTo(0, m && m[2] && ab ? ab.offsetTop - $('.top').offsetHeight : 0);
+  if (ev && !casa) v.focus({ preventScroll: true });
+}
 addEventListener('hashchange', rota);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.v) anda(+b.dataset.v);
-  if (b.id === 'apaga') { try { localStorage.removeItem(K); localStorage.removeItem('recuperacao-v1'); } catch (x) {} S = { u: 0, f: {} }; casa(); b.textContent = 'Pronto, apagado'; }
+  if (b.dataset.ac) { const n = b.dataset.ac; S.ac[n] = !S.ac[n]; salva(); b.setAttribute('aria-pressed', S.ac[n]); b.lastChild.textContent = S.ac[n] ? 'Feito' : 'Marcar como feito'; }
+  if (b.dataset.volta) { S.pos[atual] = +b.dataset.volta; salva(); rota(1); }
+  
+  if (b.id === 'apaga') { if (b.dataset.ok) { try { localStorage.removeItem(K); ['recuperacao-v1', 'recuperacao-v2'].forEach(x => localStorage.removeItem(x)); } catch (x) {} S = { nt: {}, ac: {}, pos: {} }; delete b.dataset.ok; b.textContent = 'Tudo apagado'; } else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar tudo'; } }
 });
-addEventListener('keydown', e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowRight') anda(1); if (e.key === 'ArrowLeft') anda(-1); });
-let tx0 = null, ty0 = 0; // passar com o dedo
-v.addEventListener('touchstart', e => { tx0 = e.target.closest('video') || e.touches.length > 1 ? null : e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
-v.addEventListener('touchend', e => { if (tx0 === null) return; const x = e.changedTouches[0].clientX - tx0, y = e.changedTouches[0].clientY - ty0; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) anda(x < 0 ? 1 : -1); tx0 = null; }, { passive: true });
+document.addEventListener('input', e => { if (e.target.dataset.k) { const t = e.target.value.trim(); if (t) S.nt[e.target.dataset.k] = e.target.value; else delete S.nt[e.target.dataset.k]; salva(); } });
 rota();
 })();
