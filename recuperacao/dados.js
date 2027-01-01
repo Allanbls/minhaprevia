@@ -31,12 +31,12 @@ const P1 = {
   ['Participar de uma reunião', 'As reuniões de recuperação da Igreja são gratuitas e confidenciais, presenciais ou on-line. Lá você encontra quem está no mesmo caminho e quem já passou por ele.', 'Hoje: procure a reunião mais perto de você, ou uma on-line.']
  ],
  refletir: [
-  { t: 'Perdi o controle?', f: ['Pode roubar-nos a capacidade de decidir', 'Boyd K. Packer, sobre a dependência', 'A Liahona, novembro de 1989'], q: ['Que sinais mostram que já não consigo controlar isso sozinho?', 'O que a dependência está fazendo com a minha vida?', 'O que ainda escondo das pessoas?', 'Até onde já fui por causa disso?', 'Quais valores meus eu deixei de lado?', 'Que desculpas eu dou para mim mesmo?'] },
-  { t: 'Fome e sede', v: ['Bem-aventurados os que têm fome e sede de justiça, porque eles serão fartos.', 'Mateus 5:6', 'nt/matt/5?lang=por&id=p6#p6'], q: ['Já senti um vazio que não era fome de comida? De onde ele vem?', 'Como a vontade de estar perto de Deus pode me ajudar a ser mais honesto?'] },
+  { t: 'Perdi o controle?', f: ['Pode roubar-nos a capacidade de decidir', 'Boyd K. Packer, sobre a dependência', 'A Liahona, novembro de 1989'], q: ['O que a dependência está fazendo com a minha vida?'] },
+  { t: 'Fome e sede', v: ['Bem-aventurados os que têm fome e sede de justiça, porque eles serão fartos.', 'Mateus 5:6', 'nt/matt/5?lang=por&id=p6#p6'], q: ['Já senti um vazio que não era fome de comida? De onde ele vem?'] },
   { t: 'Honestidade', f: ['a própria essência do evangelho', 'Gordon B. Hinckley, sobre a honestidade', 'Ensign, outubro de 1990'], q: ['Como menti para esconder a dependência, dos outros e de mim? O que isso causou?'] },
-  { t: 'Humildade', v: ['E quem encontrar misericórdia e perseverar até o fim, será salvo.', 'Alma 32:13', 'bofm/alma/32?lang=por&id=p13#p13'], q: ['O que aconteceu na minha vida que me fez querer mudar?', 'Que esperança encontro nessas palavras de Alma? Como posso recebê-la?'] },
-  { t: 'Cercado por tentações', v: ['Sei em quem confiei. Meu Deus tem sido meu apoio.', '2 Néfi 4:19–20', 'bofm/2-ne/4?lang=por&id=p19-p20#p19'], q: ['Quando Néfi se sentiu sobrecarregado, em quem ele confiou?', 'O que posso fazer para confiar mais no Senhor?'] },
-  { t: 'Meu valor', v: ['Por esta razão sei que o homem nada é, coisa que nunca havia imaginado.', 'Moisés 1:10', 'pgp/moses/1?lang=por&id=p10#p10'], q: ['O que não consigo fazer sem a ajuda de Deus?', 'De que maneiras eu tenho valor infinito?', 'Como precisar de Deus pode me deixar humilde como uma criança?'] }
+  { t: 'Humildade', v: ['E quem encontrar misericórdia e perseverar até o fim, será salvo.', 'Alma 32:13', 'bofm/alma/32?lang=por&id=p13#p13'], q: ['O que aconteceu na minha vida que me fez querer mudar?'] },
+  { t: 'Cercado por tentações', v: ['Sei em quem confiei. Meu Deus tem sido meu apoio.', '2 Néfi 4:19–20', 'bofm/2-ne/4?lang=por&id=p19-p20#p19'], q: ['O que posso fazer para confiar mais no Senhor?'] },
+  { t: 'Meu valor', v: ['Por esta razão sei que o homem nada é, coisa que nunca havia imaginado.', 'Moisés 1:10', 'pgp/moses/1?lang=por&id=p10#p10'], q: ['De que maneiras eu tenho valor infinito?'] }
  ]
 };
 const FAM = [

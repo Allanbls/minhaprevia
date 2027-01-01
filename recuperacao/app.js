@@ -7,7 +7,7 @@ try { S = { ...S, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) 
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 const P = PASSOS.map((p, i) => ({ n: i + 1, t: p[0], s: p[1], u: MAN + p[2] + '?lang=por', f: p[3], a: p[4], v: p[5], d: p[6], i: p[7], ac: p[8] }));
 const C = n => n === 1 ? P1 : MAIS[n];
-const perg = n => C(n).refletir.flatMap((r, i) => r.q.map((q, j) => ({ r, q, k: n + '-' + i + '-' + j })));
+const perg = n => C(n).refletir.flatMap((r, i) => r.q.map((q, j) => ({ r, q, k: (n === 1 ? '1b' : n) + '-' + i + '-' + j })));
 const REU = 'https://addictionrecovery.churchofjesuschrist.org/?lang=por';
 const fora = 'target="_blank" rel="noopener"';
 const video = p => `<figure class="vd"><video controls playsinline preload="none" poster="${img(p.n === 7 ? p.f : p.v, 640)}" src="${mp4(p.v)}"></video><figcaption>Vídeo oficial do ${p.n}º passo, ${p.d}</figcaption></figure>`;
