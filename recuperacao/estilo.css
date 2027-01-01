@@ -159,3 +159,8 @@ textarea:focus{border-color:var(--azul);outline:2px solid var(--azul);outline-of
 @media(max-height:620px){#bv{padding:16px 20px}#bv>img{display:none}#bv h2{font-size:1.35rem;margin-bottom:6px}#bv p{line-height:1.4}#bv .lks a{padding:6px 0}}
 .rot em,.pg,.slt,.vd figcaption,.pt,.tot,.lks strong{font-variant-numeric:tabular-nums}
 #seguir>.lg:first-child{margin-top:0}
+
+/* ---------- ouvir e partes ---------- */
+.ov{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin:6px 0 -4px;padding:0;border:0;background:none;color:var(--azul);font-weight:600}
+.ov .ic{width:1.35em;height:1.35em}
+.rsm{padding-left:20px;margin-top:var(--e-1);list-style:disc;font-size:var(--t-3);line-height:1.45}.rsm li{padding:9px 0 9px 4px}.rsm li::marker{color:var(--azul)}

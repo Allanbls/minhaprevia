@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), K = 'recuperacao-v3', v = $('#v');
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let atual = 1, S = { nt: {}, ac: {}, pos: {}, ok: {}, u: null };
+let atual = 1, S = { nt: {}, ac: {}, pos: {}, ent: {}, ok: {}, u: null };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 const P = PASSOS.map((p, i) => ({ n: i + 1, t: p[0], s: p[1], u: MAN + p[2] + '?lang=por', f: p[3], a: p[4], v: p[5], d: p[6] }));
@@ -38,6 +38,27 @@ function casa() {
 }
 
 const cita = x => !x ? '' : x.l ? frase(x.l) : verso(x.e);
+// ---------- ouvir: voz do próprio aparelho, em português ----------
+const fala = window.speechSynthesis;
+let lendo = 0;
+const vozes = () => fala ? fala.getVoices().filter(x => /^pt/i.test(x.lang)) : [];
+const voz = () => { const l = vozes(); return l.find(x => /^pt.BR/i.test(x.lang) && /natural|neural|enhanced|premium|google/i.test(x.name)) || l.find(x => /^pt.BR/i.test(x.lang)) || l[0]; };
+const SOM = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3L10.5 15.5v-11L6.5 8zM13.5 7.5a3.5 3.5 0 0 1 0 5M15.8 5a7 7 0 0 1 0 10"/></svg>', PARA = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5h9v9h-9z"/></svg>';
+const ouvir = () => `<button class="ov" data-ouvir${vozes().length ? '' : ' hidden'}>${SOM}<span>Ouvir</span></button>`;
+const botaoOuvir = () => { const b = $('.ov'); if (b) { b.hidden = !vozes().length; b.innerHTML = lendo ? PARA + '<span>Parar</span>' : SOM + '<span>Ouvir</span>'; } };
+function calar() { lendo = 0; if (fala) fala.cancel(); botaoOuvir(); }
+function ler() {
+  calar();
+  const vez = lendo = Date.now(), frases = [...document.querySelectorAll('#ler h2, #ler p, #ler li, #ler cite a')].flatMap(x => x.textContent.replace('(…)', '').replace(/(\d+):(\d+)/, '$1, versículo $2').match(/[^.!?]+[.!?”]*/g) || []).map(x => x.trim()).filter(x => /[a-zà-ú0-9]/i.test(x));
+  botaoOuvir();
+  // uma frase por vez: alguns celulares param no meio de textos longos
+  const proxima = () => { if (lendo !== vez) return; const t = frases.shift(); if (!t) return calar(); const f = new SpeechSynthesisUtterance(t), x = voz(); f.lang = 'pt-BR'; if (x) f.voice = x; f.rate = .95; f.onend = proxima; f.onerror = () => { if (lendo === vez) calar(); }; ler.f = f; fala.speak(f); };
+  proxima();
+}
+if (fala && fala.addEventListener) fala.addEventListener('voiceschanged', botaoOuvir);
+addEventListener('pagehide', calar);
+document.addEventListener('visibilitychange', () => { if (document.hidden && lendo) calar(); });
+
 // ---------- os passos ----------
 function passo(num, aba) {
   const i = Math.max(0, ABAS.findIndex(x => x[0] === aba)), p = P[num - 1], c1 = C(num), prox = `#passo-${num}/`;
@@ -45,12 +66,19 @@ function passo(num, aba) {
   if (aba === 'refletir') return refletir(num, i);
   let c = '';
   if (aba === 'assistir') c = `<h2>${TURMA[num - 1][3]}</h2>${video(p)}${verso(TURMA[num - 1][1])}${resumo(RES[num].a)}`;
-  if (aba === 'entender') c = `<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>` + c1.entender.map((x, k) => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][k])}</section>`).join('') + resumo(RES[num].e);
+  if (aba === 'entender') return entender(num, i);
   if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true">${VISTO}</i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>${resumo(RES[num].g)}`;
   pinta(num, c, i);
   barra(i ? `<a class="bt" href="${prox}${ABAS[i - 1][0]}">Voltar</a>` : '', `<a class="bt y" data-ok="${num}${aba}" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
 }
 function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}${S.ok[num + x[0]] ? '<i role="img" aria-label="feito">'+VISTO+'</i>' : ''}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}</div>`; }
+function passadas(nome, n, t) { return `<p class="pg">${nome} ${n + 1} de ${t}</p><div class="tr" aria-hidden="true">${Array.from({ length: t }, (_, x) => `<i${x <= n ? ' class="a"' : ''}></i>`).join('')}</div>`; }
+function entender(num, i) {
+  const E = C(num).entender, t = E.length + 1, n = Math.min(S.ent[num] || 0, t - 1), x = E[n];
+  const corpo = x ? `<h2>${x[0]}</h2>${ouvir()}<p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][n])}` : `<h2>Em resumo</h2>${ouvir()}<ul class="rsm">${RES[num].e.map(y => `<li>${y}</li>`).join('')}</ul>`;
+  pinta(num, (n ? '' : '<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>') + passadas('Parte', n, t) + `<div id="ler">${corpo}</div>`, i);
+  barra(n ? `<button class="bt" data-parte="${n - 1}">Voltar</button>` : `<a class="bt" href="#passo-${num}/assistir">Voltar</a>`, x ? `<button class="bt y" data-parte="${n + 1}">Próxima</button>` : `<a class="bt y" data-ok="${num}entender" href="#passo-${num}/agir">Agir</a>`);
+}
 function refletir(num, i) {
   const Q = perg(num), n = Math.min(S.pos[num] || 0, Q.length), q = Q[n], p = P[num - 1];
   if (!q) {
@@ -59,7 +87,7 @@ function refletir(num, i) {
     pinta(num, `<h2>Você concluiu o estudo do ${num}º passo</h2><p class="e">Volte quantas vezes quiser. Cada pessoa tem o seu tempo.</p>${resumo(RES[num].e)}${feitas.length ? `<h3 class="st">O que você escreveu</h3>${feitas.map(x => `<div class="rs"><b>${x.q}</b><p>${h(S.nt[x.k])}</p></div>`).join('')}` : ''}<button class="lk" data-volta="0">Ver as perguntas de novo</button>`, i);
     return barra(`<button class="bt" data-volta="${Q.length - 1}">Voltar</button>`, num < 12 ? `<a class="bt y" href="#passo-${num + 1}">${num + 1}º passo</a>` : `<a class="bt y" href="#lider">Falar com meu líder</a>`);
   }
-  pinta(num, `<p class="pg">Pergunta ${n + 1} de ${Q.length}</p><div class="tr" aria-hidden="true">${Q.map((_, x) => `<i${x <= n ? ' class="a"' : ''}></i>`).join('')}</div><h2>${q.r.t}</h2>${q.r.f ? frase(q.r.f) : verso(q.r.v)}<label class="qt" for="tx">${q.q}</label><textarea id="tx" data-k="${q.k}" placeholder="Escreva se quiser">${h(S.nt[q.k] || '')}</textarea>${n ? '' : '<p class="dica">Suas respostas ficam só neste aparelho.</p>'}`, i);
+  pinta(num, `${passadas('Pergunta', n, Q.length)}<h2>${q.r.t}</h2>${q.r.f ? frase(q.r.f) : verso(q.r.v)}<label class="qt" for="tx">${q.q}</label><textarea id="tx" data-k="${q.k}" placeholder="Escreva se quiser">${h(S.nt[q.k] || '')}</textarea>${n ? '' : '<p class="dica">Suas respostas ficam só neste aparelho.</p>'}`, i);
   barra(n ? `<button class="bt" data-volta="${n - 1}">Voltar</button>` : `<a class="bt" href="#passo-${num}/agir">Voltar</a>`, `<button class="bt y" data-volta="${n + 1}">${n + 1 === Q.length ? 'Concluir' : 'Próxima'}</button>`);
 }
 
@@ -111,6 +139,7 @@ function ajuda() {
 // ---------- rotas ----------
 function rota(ev) {
   const r = decodeURIComponent(location.hash.slice(1)) || 'inicio', m = r.match(/^passo-(\d+)(?:\/(\w+))?$/), s = r.match(/^sala(?:-(\d+))?(?:-(\d+))?$/);
+  if (lendo) calar();
   const emCasa = !m && !s && !['familia', 'ajuda', 'lider'].includes(r);
   $('#ini').hidden = !emCasa; v.hidden = emCasa;
   document.querySelectorAll('video').forEach(x => x.pause());
@@ -127,19 +156,23 @@ function rota(ev) {
 }
 addEventListener('hashchange', rota);
 document.addEventListener('click', e => {
-  const k = e.target.closest('[data-ok]'); if (k && k.tagName === 'A') marca(k.dataset.ok);
+  const k = e.target.closest('[data-ok]'); if (k && k.tagName === 'A') { marca(k.dataset.ok); if (k.dataset.ok === atual + 'entender') { S.ent[atual] = 0; salva(); } }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ac) { const n = b.dataset.ac; S.ac[n] = !S.ac[n]; salva(); b.setAttribute('aria-pressed', S.ac[n]); b.classList.toggle('agora', S.ac[n]); b.lastChild.textContent = S.ac[n] ? 'Feito' : 'Marcar como feito'; }
+  if (b.dataset.parte) { S.ent[atual] = +b.dataset.parte; salva(); rota(1); }
+  if ('ouvir' in b.dataset) return lendo ? calar() : ler();
   if (b.dataset.volta) { S.pos[atual] = +b.dataset.volta; salva(); rota(1); }
-  if (b.id === 'apaga') { if (b.dataset.ok) { try { localStorage.removeItem(K); ['recuperacao-v1', 'recuperacao-v2'].forEach(x => localStorage.removeItem(x)); } catch (x) {} S = { nt: {}, ac: {}, pos: {}, ok: {}, u: null }; delete b.dataset.ok; b.textContent = 'Tudo apagado'; casa(); } else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar tudo'; } }
+  if (b.id === 'apaga') { if (b.dataset.ok) { try { localStorage.removeItem(K); ['recuperacao-v1', 'recuperacao-v2'].forEach(x => localStorage.removeItem(x)); } catch (x) {} S = { nt: {}, ac: {}, pos: {}, ent: {}, ok: {}, u: null }; delete b.dataset.ok; b.textContent = 'Tudo apagado'; casa(); } else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar tudo'; } }
 });
 document.addEventListener('input', e => { if (e.target.dataset.k) { const t = e.target.value.trim(); if (t) S.nt[e.target.dataset.k] = e.target.value; else delete S.nt[e.target.dataset.k]; salva(); } });
 // vídeo esperando a internet: avisa embaixo dele
 const leg = (e, t) => { const c = e.target.tagName === 'VIDEO' && e.target.parentNode.querySelector('figcaption'); if (!c) return; c.dataset.t = c.dataset.t || c.textContent; c.textContent = t || c.dataset.t; };
 ['play', 'waiting'].forEach(x => document.addEventListener(x, e => { if (e.target.readyState < 3) leg(e, 'Carregando o vídeo…'); }, true));
 ['playing', 'pause'].forEach(x => document.addEventListener(x, e => leg(e), true));
-document.addEventListener('error', e => { if (e.target.tagName === 'VIDEO') leg(e, 'O vídeo não abriu. Confira a internet e toque de novo.'); }, true);
+document.addEventListener('error', e => { if (e.target.tagName === 'VIDEO') leg(e, navigator.onLine ? 'O vídeo não abriu. Toque de novo.' : 'O vídeo precisa de internet. Os textos continuam funcionando.'); }, true);
 rota();
+// sem internet: guarda o site e as 12 fotos pequenas depois que a página abriu
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/recuperacao/sw.js', { scope: '/recuperacao' }).then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([...new Set(P.map(p => img(p.f, 320)))])).catch(() => {}));
 // aparece toda vez que o site é aberto
 const bv = $('#bv'); if (bv.showModal) { bv.showModal(); $('#bvt').focus(); } else bv.setAttribute('open', '');
 })();
