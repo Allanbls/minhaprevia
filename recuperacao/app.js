@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), K = 'recuperacao-v3', v = $('#v');
 const img = (h, w) => `${IG}/imgs/${h}/full/!${w}%2C/0/default.webp`, mp4 = h => `https://binary-lookup.churchofjesuschrist.org/v1/assets/${h}/360/default.mp4`;
 const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let atual = 1, S = { nt: {}, ac: {}, pos: {} };
+let atual = 1, S = { nt: {}, ac: {}, pos: {}, ok: {}, u: null };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) {}
 const salva = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
 const P = PASSOS.map((p, i) => ({ n: i + 1, t: p[0], s: p[1], u: MAN + p[2] + '?lang=por', f: p[3], a: p[4], v: p[5], d: p[6], i: p[7], ac: p[8] }));
@@ -18,13 +18,27 @@ const MANUAL = MAN.slice(0, -1) + '?lang=por';
 const resumo = x => `<section class="res"><h2>Em resumo</h2>${Array.isArray(x) ? `<ul>${x.map(y => `<li>${y}</li>`).join('')}</ul>` : `<p>${x}</p>`}</section>`;
 const barra = (a, b) => { const el = $('#barra'); el.hidden = !b; document.documentElement.classList.toggle('com-barra', !!b); if (b) el.firstElementChild.innerHTML = (a || '') + b; };
 
-// ---------- entrada ----------
+// ---------- progresso (só neste aparelho) ----------
+const ABAS = [['assistir', 'Assistir'], ['entender', 'Entender'], ['agir', 'Agir'], ['refletir', 'Refletir']];
+const feitas = n => ABAS.filter(x => S.ok[n + x[0]]).length;
+const partes = n => { const f = feitas(n); return !f ? '' : f === 4 ? '<strong class="pt ok">✓ Concluído</strong>' : `<strong class="pt">${f} de 4 partes</strong>`; };
+const marca = k => { if (!S.ok[k]) { S.ok[k] = 1; salva(); } };
+function casa() {
+  // próxima parte a estudar: a última aberta ou, se ela já foi feita, a seguinte que falta
+  let [n, t] = S.u || [0, 0], c = '';
+  if (n) {
+    const ordem = P.flatMap(p => ABAS.map((x, i) => [p.n, i])), ini = ordem.findIndex(x => x[0] === n && x[1] === t);
+    const falta = [...ordem.slice(ini), ...ordem.slice(0, ini)].find(x => !S.ok[x[0] + ABAS[x[1]][0]]), total = P.filter(p => feitas(p.n) === 4).length;
+    c = falta ? `<a class="seg" href="#passo-${falta[0]}/${ABAS[falta[1]][0]}"><img src="${img(P[falta[0] - 1].f, 320)}" alt="" width="96" height="96"><span><small>Continuar de onde parei</small><b>${falta[0]}º passo: ${P[falta[0] - 1].t}</b><em>${ABAS[falta[1]][1]}</em></span></a>` : '<p class="e">Você passou pelos 12 passos. Volte a qualquer um quando quiser.</p>';
+    if (total && falta) c += `<p class="tot">${total === 1 ? '1 passo concluído' : total + ' passos concluídos'} de 12</p>`;
+  }
+  $('#seguir').innerHTML = c;
+  $('#lista').innerHTML = FASES.map(([a, b, t, s]) => `<section class="fase"><h3>${t}</h3><p>${s}</p><ol start="${a}">${P.slice(a - 1, b).map(p => `<li><a href="#passo-${p.n}"><img src="${img(p.f, 320)}" alt="" width="112" height="78" loading="lazy"><span><small>${p.n}º passo</small><b>${p.t}</b><em>${p.s}</em>${partes(p.n)}</span></a></li>`).join('')}</ol></section>`).join('');
+}
 
-$('#lista').innerHTML = FASES.map(([a, b, t, s]) => `<section class="fase"><h3>${t}</h3><p>${s}</p><ol start="${a}">${P.slice(a - 1, b).map(p => `<li><a href="#passo-${p.n}"><img src="${img(p.f, 320)}" alt="" width="112" height="78" loading="lazy"><span><small>${p.n}º passo</small><b>${p.t}</b><em>${p.s}</em></span></a></li>`).join('')}</ol></section>`).join('');
 
 const cita = x => !x ? '' : x.l ? frase(x.l) : verso(x.e);
 // ---------- os passos ----------
-const ABAS = [['assistir', 'Assistir'], ['entender', 'Entender'], ['agir', 'Agir'], ['refletir', 'Refletir']];
 function passo(num, aba) {
   const i = Math.max(0, ABAS.findIndex(x => x[0] === aba)), p = P[num - 1], c1 = C(num), prox = `#passo-${num}/`;
   aba = ABAS[i][0];
@@ -34,12 +48,13 @@ function passo(num, aba) {
   if (aba === 'entender') c = `<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>` + c1.entender.map((x, k) => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][k])}</section>`).join('') + resumo(RES[num].e);
   if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true"></i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>${resumo(RES[num].g)}`;
   pinta(num, c, i);
-  barra(i ? `<a class="bt" href="${prox}${ABAS[i - 1][0]}">Voltar</a>` : `<a class="bt" href="#passos">Os 12 passos</a>`, `<a class="bt y" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
+  barra(i ? `<a class="bt" href="${prox}${ABAS[i - 1][0]}">Voltar</a>` : `<a class="bt" href="#passos">Os 12 passos</a>`, `<a class="bt y" data-ok="${num}${aba}" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
 }
-function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}</div>`; }
+function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}${S.ok[num + x[0]] ? '<i role="img" aria-label="feito">✓</i>' : ''}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}</div>`; }
 function refletir(num, i) {
   const Q = perg(num), n = Math.min(S.pos[num] || 0, Q.length), q = Q[n], p = P[num - 1];
   if (!q) {
+    marca(num + 'refletir');
     const feitas = Q.filter(x => S.nt[x.k]);
     pinta(num, `<h2>Você concluiu o estudo do ${num}º passo</h2><p class="e">Volte quantas vezes quiser. Cada pessoa tem o seu tempo.</p>${resumo(RES[num].e)}${feitas.length ? `<h3 class="st">O que você escreveu</h3>${feitas.map(x => `<div class="rs"><b>${x.q}</b><p>${h(S.nt[x.k])}</p></div>`).join('')}` : ''}<button class="lk" data-volta="0">Ver as perguntas de novo</button>`, i);
     return barra(`<button class="bt" data-volta="${Q.length - 1}">Voltar</button>`, num < 12 ? `<a class="bt y" href="#passo-${num + 1}">${num + 1}º passo</a>` : `<a class="bt y" href="#lider">Falar com meu líder</a>`);
@@ -96,11 +111,11 @@ function ajuda() {
 // ---------- rotas ----------
 function rota(ev) {
   const r = decodeURIComponent(location.hash.slice(1)) || 'inicio', m = r.match(/^passo-(\d+)(?:\/(\w+))?$/), s = r.match(/^sala(?:-(\d+))?(?:-(\d+))?$/);
-  const casa = !m && !s && !['familia', 'ajuda', 'lider'].includes(r);
-  $('#ini').hidden = !casa; v.hidden = casa;
+  const emCasa = !m && !s && !['familia', 'ajuda', 'lider'].includes(r);
+  $('#ini').hidden = !emCasa; v.hidden = emCasa;
   document.querySelectorAll('video').forEach(x => x.pause());
-  if (casa) { v.innerHTML = ''; barra('', ''); }
-  else if (m) { const n = Math.min(12, Math.max(1, +m[1])); atual = n; passo(n, m[2]); }
+  if (emCasa) { casa(); v.innerHTML = ''; barra('', ''); }
+  else if (m) { const n = Math.min(12, Math.max(1, +m[1])); atual = n; S.u = [n, Math.max(0, ABAS.findIndex(x => x[0] === m[2]))]; salva(); passo(n, m[2]); }
   else if (s) sala(Math.min(12, +s[1] || 0), +s[2] || 0);
   else ({ familia, ajuda, lider })[r]();
   $('#sos').hidden = r === 'ajuda';
@@ -108,15 +123,16 @@ function rota(ev) {
   // ao trocar de aba ou de pergunta, sobe para o início da parte
   const topo = m && m[2] ? v.querySelector('.cab') : null;
   window.scrollTo(0, topo ? topo.offsetTop + topo.offsetHeight - $('.top').offsetHeight : 0);
-  if (ev && !casa) v.focus({ preventScroll: true });
+  if (ev && !emCasa) v.focus({ preventScroll: true });
 }
 addEventListener('hashchange', rota);
 document.addEventListener('click', e => {
+  const k = e.target.closest('[data-ok]'); if (k && k.tagName === 'A') marca(k.dataset.ok);
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ac) { const n = b.dataset.ac; S.ac[n] = !S.ac[n]; salva(); b.setAttribute('aria-pressed', S.ac[n]); b.lastChild.textContent = S.ac[n] ? 'Feito' : 'Marcar como feito'; }
   if (b.dataset.volta) { S.pos[atual] = +b.dataset.volta; salva(); rota(1); }
   
-  if (b.id === 'apaga') { if (b.dataset.ok) { try { localStorage.removeItem(K); ['recuperacao-v1', 'recuperacao-v2'].forEach(x => localStorage.removeItem(x)); } catch (x) {} S = { nt: {}, ac: {}, pos: {} }; delete b.dataset.ok; b.textContent = 'Tudo apagado'; } else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar tudo'; } }
+  if (b.id === 'apaga') { if (b.dataset.ok) { try { localStorage.removeItem(K); ['recuperacao-v1', 'recuperacao-v2'].forEach(x => localStorage.removeItem(x)); } catch (x) {} S = { nt: {}, ac: {}, pos: {}, ok: {}, u: null }; delete b.dataset.ok; b.textContent = 'Tudo apagado'; casa(); } else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar tudo'; } }
 });
 document.addEventListener('input', e => { if (e.target.dataset.k) { const t = e.target.value.trim(); if (t) S.nt[e.target.dataset.k] = e.target.value; else delete S.nt[e.target.dataset.k]; salva(); } });
 rota();
