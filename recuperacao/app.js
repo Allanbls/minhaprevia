@@ -11,7 +11,7 @@ const perg = n => C(n).refletir.flatMap((r, i) => r.q.map((q, j) => ({ r, q, k: 
 const REU = 'https://addictionrecovery.churchofjesuschrist.org/?lang=por';
 const fora = 'target="_blank" rel="noopener"';
 const video = p => `<figure class="vd"><video controls playsinline preload="none" poster="${img(p.n === 7 ? p.f : p.v, 640)}" src="${mp4(p.v)}"></video><figcaption>Vídeo oficial do ${p.n}º passo, ${p.d}</figcaption></figure>`;
-const frase = f => `<blockquote class="fr"><p>“${f[0]}”</p><cite>${f[1]}. <span>${f[2]}</span></cite></blockquote>`;
+const frase = f => `<blockquote class="fr"><p>“${/^[a-zà-ú]/.test(f[0]) ? "(…) " : ""}${f[0]}”</p><cite>${f[1]}. <span>${f[2]}</span></cite></blockquote>`;
 const verso = x => `<blockquote class="fr"><p>“${x[0]}”</p><cite><a href="${ESC(x[2])}" ${fora}>${x[1]}</a></cite></blockquote>`;
 const cab = (p, volta = '#passos') => `<div class="foto"><img src="${img(p.f, 800)}" alt="${p.a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="${volta}">‹ Os 12 passos</a><p class="rt">${p.n}º passo</p><h1>${p.t}</h1><p>${p.s}</p></div></div>`;
 const MANUAL = MAN.slice(0, -1) + '?lang=por';
@@ -22,6 +22,7 @@ const barra = (a, b) => { const el = $('#barra'); el.hidden = !b; document.docum
 
 $('#lista').innerHTML = FASES.map(([a, b, t, s]) => `<section class="fase"><h3>${t}</h3><p>${s}</p><ol start="${a}">${P.slice(a - 1, b).map(p => `<li><a href="#passo-${p.n}"><img src="${img(p.f, 320)}" alt="" width="112" height="78" loading="lazy"><span><small>${p.n}º passo</small><b>${p.t}</b><em>${p.s}</em></span></a></li>`).join('')}</ol></section>`).join('');
 
+const cita = x => !x ? '' : x.l ? frase(x.l) : verso(x.e);
 // ---------- os passos ----------
 const ABAS = [['assistir', 'Assistir'], ['entender', 'Entender'], ['agir', 'Agir'], ['refletir', 'Refletir']];
 function passo(num, aba) {
@@ -30,10 +31,10 @@ function passo(num, aba) {
   if (aba === 'refletir') return refletir(num, i);
   let c = '';
   if (aba === 'assistir') c = `<h2>${TURMA[num - 1][3]}</h2>${video(p)}${verso(TURMA[num - 1][1])}`;
-  if (aba === 'entender') c = c1.entender.map(x => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${x[3] ? `<p class="ref">Leia: <a href="${ESC(x[3][1])}" ${fora}>${x[3][0]}</a></p>` : ''}</section>`).join('');
+  if (aba === 'entender') c = `<p class="le">Você leu sobre este passo no manual. Aqui está a explicação, parte por parte.</p>` + c1.entender.map((x, k) => `<section class="id"><h2>${x[0]}</h2><p class="e">${x[1]}</p>${x[2] ? frase(x[2]) : ''}${cita(CITA[num][k])}</section>`).join('');
   if (aba === 'agir') c = `<h2>${c1.agir.length > 1 ? 'Escolha um para hoje' : 'Para começar hoje'}</h2><ol class="ac3">${c1.agir.map((x, n) => { const k = num + '-' + n; return `<li><h3>${x[0]}</h3><p class="e">${x[1]}</p><p class="hj">${x[2]}</p>${num === 1 && n === 2 ? `<a class="bt" href="${REU}" ${fora}>Procurar uma reunião</a>` : ''}<button class="mk" data-ac="${k}" aria-pressed="${!!S.ac[k]}"><i aria-hidden="true"></i><span>${S.ac[k] ? 'Feito' : 'Marcar como feito'}</span></button></li>`; }).join('')}</ol>`;
   pinta(num, c, i);
-  barra(`<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<a class="bt y" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
+  barra(i ? `<a class="bt" href="${prox}${ABAS[i - 1][0]}">Voltar</a>` : `<a class="bt" href="#passos">Os 12 passos</a>`, `<a class="bt y" href="${prox}${ABAS[i + 1][0]}">${ABAS[i + 1][1]}</a>`);
 }
 function pinta(num, c, i) { v.innerHTML = cab(P[num - 1]) + `<nav class="abas" aria-label="Partes do ${num}º passo"><div class="w">${ABAS.map((x, n) => `<a href="#passo-${num}/${x[0]}" ${n === i ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div></nav><div class="w cx" id="cx">${c}${aviso()}</div>`; }
 function refletir(num, i) {
@@ -44,12 +45,12 @@ function refletir(num, i) {
     return barra(`<button class="bt" data-volta="${Q.length - 1}">Voltar</button>`, num < 12 ? `<a class="bt y" href="#passo-${num + 1}">${num + 1}º passo</a>` : `<a class="bt y" href="#lider">Falar com meu líder</a>`);
   }
   pinta(num, `<p class="pg">Pergunta ${n + 1} de ${Q.length}</p><div class="tr" aria-hidden="true">${Q.map((_, x) => `<i${x <= n ? ' class="a"' : ''}></i>`).join('')}</div><h2>${q.r.t}</h2>${q.r.f ? frase(q.r.f) : verso(q.r.v)}<label class="qt" for="tx">${q.q}</label><textarea id="tx" data-k="${q.k}" placeholder="Escreva se quiser">${h(S.nt[q.k] || '')}</textarea><p class="dica">Fica só neste aparelho.</p>`, i);
-  barra(n ? `<button class="bt" data-volta="${n - 1}">Voltar</button>` : `<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<button class="bt y" data-volta="${n + 1}">${n + 1 === Q.length ? 'Concluir' : 'Próxima'}</button>`);
+  barra(n ? `<button class="bt" data-volta="${n - 1}">Voltar</button>` : `<a class="bt" href="#passo-${num}/agir">Voltar</a>`, `<button class="bt y" data-volta="${n + 1}">${n + 1 === Q.length ? 'Concluir' : 'Próxima'}</button>`);
 }
 
 // ---------- família ----------
 function familia() {
-  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Para a família</h1><p>Você ama alguém que está na dependência. Este espaço é para você.</p></div></div><div class="w cx">${FAM.map(f => `<section class="id"><h2>${f[0]}</h2><p class="e">${f[1]}</p>${f[2] ? `<p class="pq"><b>Para pensar</b>${f[2]}</p>` : `<p class="ref"><a href="#ajuda">Ver com quem contar</a></p>`}<p class="ref"><a href="${PDFF}#page=${f[3]}" ${fora}>Ler no guia da família</a></p></section>`).join('')}<section class="id"><h2>Estudem os passos juntos</h2><p class="e">Conhecer o caminho ajuda a entender o que a pessoa está vivendo. Comecem pelo vídeo do 1º passo.</p></section>${aviso()}</div>`;
+  v.innerHTML = `<div class="foto"><img src="${img(P[2].f, 800)}" alt="${P[2].a}" width="800" height="450"></div><div class="cab"><div class="w"><a href="#inicio">‹ Início</a><h1>Para a família</h1><p>Você ama alguém que está na dependência. Este espaço é para você.</p></div></div><div class="w cx">${FAM.map((f, k) => `<section class="id"><h2>${f[0]}</h2><p class="e">${f[1]}</p>${cita(CITA.f[k])}${f[2] ? `<p class="pq"><b>Para pensar</b>${f[2]}</p>` : `<p class="ref"><a href="#ajuda">Ver com quem contar</a></p>`}</section>`).join('')}<section class="id"><h2>Estudem os passos juntos</h2><p class="e">Conhecer o caminho ajuda a entender o que a pessoa está vivendo. Comecem pelo vídeo do 1º passo.</p></section>${aviso()}</div>`;
   barra(`<a class="bt" href="${REU}" ${fora}>Grupos de apoio</a>`, `<a class="bt y" href="#passo-1">1º passo</a>`);
 }
 
@@ -72,7 +73,7 @@ function sala(n, t) {
   const R = roteiro(n), p = P[n - 1], a = R[t - 1], min = R.reduce((s, x) => s + parseInt(x[1]), 0), b = '#sala-' + n;
   if (!a) {
     v.innerHTML = topo(p.f, p.a, '#sala', `Aula do ${n}º passo`, `${p.t}, cerca de ${min} minutos`) + `<div class="w cx"><ol class="rot">${R.map((x, i) => `<li><a href="${b}-${i + 1}"><span>${x[0]}</span><em>${x[1]}</em></a></li>`).join('')}</ol>${aviso()}</div>`;
-    return barra(`<a class="bt" href="${p.u}" ${fora}>Ler no manual</a>`, `<a class="bt y" href="${b}-1">Começar a aula</a>`);
+    return barra(`<a class="bt" href="#sala">Voltar</a>`, `<a class="bt y" href="${b}-1">Começar a aula</a>`);
   }
   v.innerHTML = `<div class="sl"><div class="w2"><div class="slt"><a href="${b}">‹ Roteiro</a><span>${t} de ${R.length}, ${a[1]}</span></div><p class="rt2">${a[0]}</p><h1>${a[2]}</h1>${a[3] === 'v' ? video(p) : `<ul>${a[3].map(x => `<li>${x}</li>`).join('')}</ul>`}${a[4] ? `<details><summary>Dica para quem ensina</summary><p>${a[4]}</p></details>` : ''}</div></div>`;
   barra(`<a class="bt" href="${b}${t > 1 ? '-' + (t - 1) : ''}">Voltar</a>`, R[t] ? `<a class="bt y" href="${b}-${t + 1}">Próximo</a>` : `<a class="bt y" href="#sala">Terminar</a>`);

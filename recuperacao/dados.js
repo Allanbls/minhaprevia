@@ -39,9 +39,8 @@ const P1 = {
   { t: 'Meu valor', v: ['Por esta razão sei que o homem nada é, coisa que nunca havia imaginado.', 'Moisés 1:10', 'pgp/moses/1?lang=por&id=p10#p10'], q: ['O que não consigo fazer sem a ajuda de Deus?', 'De que maneiras eu tenho valor infinito?', 'Como precisar de Deus pode me deixar humilde como uma criança?'] }
  ]
 };
-const PDFF = IG + '/bc/content/shared/english/recovery/arp-support/Support_Guide_Help_Spouses_Family_Those_In_Recovery_por.pdf';
 const FAM = [
- ['A escolha não foi sua', 'É comum pensar “onde foi que eu errei?”. O guia é claro: cada pessoa responde pelas próprias escolhas. Você responde só pela sua reação a elas.', 'Que culpa eu carrego que não é minha?', 5],
+ ['A escolha não foi sua', 'É comum pensar “onde foi que eu errei?”. Mas cada pessoa responde pelas próprias escolhas. Você responde só pela sua reação a elas.', 'Que culpa eu carrego que não é minha?', 5],
  ['Você também precisa de cura', 'Medo, cansaço, raiva, vergonha e solidão são normais em quem ama alguém na dependência. Busque primeiro a paz do Salvador para você. Assim você apoia melhor, seja qual for a decisão da outra pessoa.', 'Qual desses sentimentos está mais forte em mim hoje?', 9],
  ['Apoiar não é controlar', 'Forçar, vigiar ou resolver tudo no lugar da pessoa pode até atrasar a recuperação. Ela precisa dar os próprios passos. Você pode caminhar ao lado.', 'O que estou tentando resolver que só a outra pessoa pode resolver?', 5],
  ['Coloque limites claros', 'Limite é dizer com calma o que você não vai aceitar e o que acontece se ele for quebrado. Comece por um simples e específico, e cumpra. Limite também é amor.', 'Qual limite protege a minha casa hoje?', 53],
